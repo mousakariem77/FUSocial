@@ -1,0 +1,120 @@
+@{
+    ViewData["Title"] = "OTP Page";
+    Layout = "~/Views/Shared/_LayoutEmpty.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="bg-gradient-to-tr from-yellow-100 via-white to-blue-100 min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 relative overflow-hidden">
+
+        <!-- Tiêu đề -->
+        <div class="text-center mb-6">
+            <h2 class="text-3xl font-extrabold text-gray-800">🔐 Verify OTP</h2>
+            <p class="text-gray-600 mt-2 text-sm">Enter the 6-digit code we sent to your FPT email.</p>
+        </div>
+
+        <!-- Form -->
+        <form id="otp-form">
+
+            <!-- Input OTP -->
+            <div class="flex justify-between gap-3 mb-8">
+                <input id="otp1" maxlength="1" type="text" class="otp-box" oninput="moveFocus(1)">
+                <input id="otp2" maxlength="1" type="text" class="otp-box" oninput="moveFocus(2)">
+                <input id="otp3" maxlength="1" type="text" class="otp-box" oninput="moveFocus(3)">
+                <input id="otp4" maxlength="1" type="text" class="otp-box" oninput="moveFocus(4)">
+                <input id="otp5" maxlength="1" type="text" class="otp-box" oninput="moveFocus(5)">
+                <input id="otp6" maxlength="1" type="text" class="otp-box" oninput="moveFocus(6)">
+            </div>
+
+            <!-- Lỗi OTP -->
+            <div id="otp-error" class="mb-4 text-red-600 text-sm text-center font-medium hidden">
+                The OTP you entered is incorrect. Please try again.
+            </div>
+
+            <!-- Timer -->
+            <div class="mb-6 text-center text-sm text-gray-600">
+                <p id="timer">Time left: <span id="countdown" class="font-bold text-orange-500">03:00</span></p>
+            </div>
+
+            <!-- Nút xác nhận -->
+            <button type="submit"
+                    class="w-full bg-yellow-500 hover:bg-yellow-600 text-light font-bold py-3 rounded-xl transition-all">
+                Verify OTP
+            </button>
+
+            <!-- Link resend -->
+            <p class="text-center text-gray-600 text-sm mt-4">
+                Didn't receive the code?
+                <a href="#" onclick="resendOTP()" class="text-yellow-600 font-semibold hover:underline">Resend OTP</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+
+<!-- Script để xử lý OTP và bộ đếm thời gian -->
+<script>
+    let countdownTime = 180; // Thời gian đếm ngược (3 phút = 180 giây)
+    const timerElement = document.getElementById('countdown');
+    const otpInputs = document.querySelectorAll('.otp-input');
+
+    // Chức năng di chuyển con trỏ khi người dùng nhập mã OTP
+    function moveFocus(index) {
+        if (otpInputs[index]) {
+            otpInputs[index].focus();
+        }
+    }
+
+    // Chức năng đếm ngược thời gian
+    function updateTimer() {
+        let minutes = Math.floor(countdownTime / 60);
+        let seconds = countdownTime % 60;
+        if (seconds < 10) {
+            seconds = '0' + seconds;
+        }
+        timerElement.textContent = `${minutes}:${seconds}`;
+        if (countdownTime === 0) {
+            clearInterval(timerInterval);
+            document.getElementById('otp-error').classList.remove('hidden');
+            document.getElementById('otp-error').textContent = "Your OTP has expired. Please request a new one.";
+        } else {
+            countdownTime--;
+        }
+    }
+
+    // Thiết lập bộ đếm thời gian
+    let timerInterval = setInterval(updateTimer, 1000);
+
+    // Xử lý gửi form OTP
+    document.getElementById('otp-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        let otp = '';
+        otpInputs.forEach(input => {
+            otp += input.value;
+        });
+
+        if (otp.length === 6) {
+            // Kiểm tra OTP ở đây
+            // Nếu đúng, chuyển hướng hoặc làm hành động khác
+            console.log('OTP Submitted:', otp);
+            alert('OTP Verified!');
+        } else {
+            document.getElementById('otp-error').classList.remove('hidden');
+            document.getElementById('otp-error').textContent = 'Please enter the complete OTP.';
+        }
+    });
+
+    // Xử lý gửi lại OTP
+    function resendOTP() {
+        alert('OTP has been resent to your email.');
+        // Làm lại bộ đếm thời gian sau khi OTP được gửi lại
+        countdownTime = 180;
+        document.getElementById('otp-error').classList.add('hidden');
+        clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimer, 1000);
+    }
+</script>

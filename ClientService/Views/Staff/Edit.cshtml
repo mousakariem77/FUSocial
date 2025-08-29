@@ -1,0 +1,252 @@
+@model ClientService.DTO.EditStaffDTO
+@{
+    ViewData["Title"] = "Edit Staff - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <!-- Header -->
+        <div class="py-3 px-3 bg-gray-50 dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Edit Staff Information
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <!-- Back button -->
+            <div class="flex items-center justify-between mb-4">
+                <a asp-controller="Admin" asp-action="Staff"
+                   class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-white bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-full shadow hover:bg-gray-200 hover:shadow-md hover:-translate-x-1 transition-transform duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Back</span>
+                </a>
+            </div>
+
+            <!-- Form -->
+            <div class="relative bg-gray-50 dark:bg-gray-700 rounded-2xl shadow-lg overflow-hidden">
+                <form asp-action="Edit" asp-controller="Staff" method="post" enctype="multipart/form-data"
+                      class="p-8 space-y-6" id="editStaffForm">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="AdminId"/>
+                    <input type="hidden" asp-for="Username"/>
+                    <input type="hidden" asp-for="Permissions"/>
+                    <input type="hidden" asp-for="ProfilePicture"/>
+
+                    <!-- Avatar Section -->
+                    <div class="w-full flex justify-center mb-6 px-8">
+                        <div class="relative w-24 h-24">
+                            <img id="avatar-preview-staff"
+                                 src="@(!string.IsNullOrEmpty(Model?.ProfilePicture) ? Model.ProfilePicture : "/img/avatar_main.jpg")"
+                                 class="w-full h-full rounded-full border-4 border-primary object-cover shadow-sm">
+                            <label for="avatar-upload-staff"
+                                   class="absolute bottom-0 right-0 primary primary-hover text-white p-1.5 rounded-full cursor-pointer shadow-md">
+                                <i class="bx bx-camera text-sm"></i>
+                            </label>
+                            <input type="file" id="avatar-upload-staff" asp-for="File" class="hidden"
+                                   accept="image/jpeg,image/jpg,image/png,image/gif">
+                        </div>
+                    </div>
+                    <span asp-validation-for="File" class="text-red-500 text-sm block text-center"></span>
+
+                    <!-- Account Info -->
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-semibold text-gray-800 dark:text-white">Account Information</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Full Name -->
+                            <div>
+                                <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">Full Name <span
+                                        class="text-red-500">*</span></label>
+                                <input asp-for="FullName" type="text"
+                                       class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm @(ViewData.ModelState["FullName"]?.Errors.Count > 0 ? "border-red-500" : "")"/>
+                                <span asp-validation-for="FullName" class="text-red-500 text-sm"></span>
+                            </div>
+
+                            <!-- Email -->
+                            <div>
+                                <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">Email <span
+                                        class="text-red-500">*</span></label>
+                                <input asp-for="Email" type="email"
+                                       class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm @(ViewData.ModelState["Email"]?.Errors.Count > 0 ? "border-red-500" : "")"/>
+                                <span asp-validation-for="Email" class="text-red-500 text-sm"></span>
+                            </div>
+
+                            <!-- Phone Number -->
+                            <div>
+                                <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">Phone Number</label>
+                                <input asp-for="PhoneNumber"
+                                       class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm @(ViewData.ModelState["PhoneNumber"]?.Errors.Count > 0 ? "border-red-500" : "")"/>
+                                <span asp-validation-for="PhoneNumber" class="text-red-500 text-sm"></span>
+                            </div>
+
+                            <!-- Date of Birth -->
+                            <div>
+                                <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">Date of Birth</label>
+                                <input asp-for="DateOfBirth" type="date"
+                                       class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm @(ViewData.ModelState["DateOfBirth"]?.Errors.Count > 0 ? "border-red-500" : "")"/>
+                                <span asp-validation-for="DateOfBirth" class="text-red-500 text-sm"></span>
+                            </div>
+
+                            <!-- Gender -->
+                            <div>
+                                <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">Gender</label>
+                                <div class="relative w-full">
+                                    <select asp-for="Gender"
+                                            class="w-full pl-3 pr-10 py-3 text-sm dark:bg-gray-800 dark:text-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none @(ViewData.ModelState["Gender"]?.Errors.Count > 0 ? "border-red-500" : "")">
+                                        <option value="">- Select Gender -</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    <div
+                                        class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M6 9l6 6 6-6"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="Gender" class="text-red-500 text-sm"></span>
+                            </div>
+
+                            <!-- Location -->
+                            <div>
+                                <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">Address</label>
+                                <input asp-for="Location"
+                                       class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm @(ViewData.ModelState["Location"]?.Errors.Count > 0 ? "border-red-500" : "")"/>
+                                <span asp-validation-for="Location" class="text-red-500 text-sm"></span>
+                            </div>
+
+                            <!-- Role -->
+                            <div>
+                                <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">Role <span
+                                        class="text-red-500">*</span></label>
+                                <div class="relative w-full">
+                                    <select asp-for="Role"
+                                            class="w-full pl-3 pr-10 py-3 text-sm dark:bg-gray-800 dark:text-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none @(ViewData.ModelState["Role"]?.Errors.Count > 0 ? "border-red-500" : "")">
+                                        <option value="">- Select Role -</option>
+                                        <option value="Admin">Administrator</option>
+                                        <option value="Staff_Content">Content Staff</option>
+                                        <option value="Staff_Event">Event Staff</option>
+                                    </select>
+                                    <div
+                                        class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M6 9l6 6 6-6"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="Role" class="text-red-500 text-sm"></span>
+                            </div>
+
+                            <!-- Status -->
+                            <div>
+                                <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">Status</label>
+                                <div class="relative w-full">
+                                    <select asp-for="IsActive"
+                                            class="w-full pl-3 pr-10 py-3 text-sm dark:bg-gray-800 dark:text-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none">
+                                        <option value="true">Active</option>
+                                        <option value="false">Disabled</option>
+                                    </select>
+                                    <div
+                                        class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M6 9l6 6 6-6"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Save button -->
+                    <div class="flex justify-end gap-4 pt-6">
+                        <button type="button" onclick="window.location.href='@Url.Action("Staff", "Admin")'"
+                                class="px-6 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition shadow">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition shadow">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const success = '@TempData["Success"]';
+            const successMsg = '@TempData["SuccessMessage"]';
+            const redirectUrl = '@TempData["RedirectUrl"]';
+            const error = '@TempData["Error"]';
+            const errorMsg = '@TempData["ErrorMessage"]';
+
+            if (success === "true") {
+                showSuccessModal({
+                    title: "Success",
+                    message: successMsg,
+                    redirectUrl: redirectUrl
+                });
+            }
+
+            if (error === "true") {
+                showFailureModal({
+                    title: "Error",
+                    message: errorMsg
+                });
+            }
+        });
+
+        // Avatar preview
+        document.getElementById("avatar-upload-staff").addEventListener("change", function (event) {
+            const fileInput = event.target;
+            const preview = document.getElementById("avatar-preview-staff");
+
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+
+                // Check file size (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must not exceed 5MB');
+                    fileInput.value = '';
+                    return;
+                }
+
+                // Check file format
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Only image files are accepted (.jpg, .jpeg, .png, .gif)');
+                    fileInput.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

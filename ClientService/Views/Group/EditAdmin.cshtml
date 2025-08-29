@@ -1,0 +1,308 @@
+﻿@using System.Web
+@model ClientService.DTO.GroupViewDetailDTO
+@{
+    ViewData["Title"] = "Edit Group - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+@{
+    var userAvatar = Model.Members?.FirstOrDefault(m => m.GroupMemberId == Model.Group.GroupId)?.UserProfilePicture ?? Model.CurrentUser?.ProfilePicture ?? "/img/demo.jpg";
+    var userName = Model.Members?.FirstOrDefault(m => m.GroupMemberId == Model.Group.GroupId)?.UserFullName ?? Model.CurrentUser?.FullName ?? "Unknown User";
+}
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <!-- Header Title -->
+        <div class="py-3 px-3 bg-gray-50 dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Edit Group
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <!-- Back button -->
+            <div class="flex items-center justify-between mb-4">
+                <a asp-controller="Group" asp-action="IndexAdmin"
+                   class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-white bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-full shadow hover:bg-gray-200 hover:shadow-md hover:-translate-x-1 transition-transform duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Back</span>
+                </a>
+            </div>
+
+            <!-- Cover Image -->
+            <div class="relative bg-gray-50 dark:bg-gray-700 rounded-2xl shadow-lg overflow-hidden">
+                <div class="h-64 bg-cover bg-center"
+                     style="background-image: url('@(string.IsNullOrEmpty(Model.Group.MediaUrl) ? "/img/demo.jpg" : Model.Group.MediaUrl)')">
+                </div>
+
+                <div class="px-6 pb-6">
+                    <!-- Avatar + Info -->
+                    <div class="-mt-16 flex items-center space-x-4">
+                        <div class="flex mt-20">
+                            <h1 class="text-2xl font-bold text-gray-800 dark:text-white mr-4">@Model.Group.Name</h1>
+                            <div class="flex items-center gap-4 mt-2 text-sm text-gray-500 dark:text-gray-300">
+                                <span class="inline-block px-3 py-1 font-medium rounded-full -mt-2
+                                     @(Model.Group.IsDeleted ?? false ? "bg-red-100 text-red-700" : "bg-green-100 text-green-800")">
+                                    @(Model.Group.IsDeleted ?? false ? "Disabled" : "Active")
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Info -->
+                    <div class="flex flex-wrap gap-4 mt-6 text-sm text-gray-600 dark:text-gray-300">
+                        <div>🔒 Privacy Level: @Model.Group.PrivacyLevel?.ToLower()</div>
+                        <div>📅 Created: @Model.Group.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</div>
+                        <div>♻️ Updated: @Model.Group.UpdatedAt?.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Info -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                <!-- LEFT -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Group Info -->
+                    <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg">
+                        <form asp-controller="Group" asp-action="EditAdmin" method="post">
+                            <!-- Hidden fields để truyền thông tin cần thiết cho controller -->
+                            <input type="hidden" asp-for="Group.GroupId"/>
+                            <input type="hidden" asp-for="Group.Name"/>
+                            <input type="hidden" asp-for="Group.Description"/>
+                            <input type="hidden" asp-for="Group.PrivacyLevel"/>
+                            <input type="hidden" asp-for="Group.CreatedBy"/>
+                            <input type="hidden" asp-for="Group.CreatedAt"/>
+
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="text-lg font-semibold text-gray-800 dark:text-white">🧾 Group Information</h2>
+                                <div class="items-center px-3 text-xs font-medium rounded-full">
+                                    <div>
+                                        <label
+                                            class="block text-sm text-gray-600 dark:text-gray-300 mb-2">Status</label>
+                                        <div class="relative w-full">
+                                            <!-- Sửa lại select để có tên thuộc tính đúng -->
+                                            <select asp-for="Group.IsDeleted"
+                                                    class="w-full pl-3 pr-10 py-2 text-sm dark:bg-gray-800 dark:text-white border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none">
+                                                <option value="false">Active</option>
+                                                <option value="true">Disabled</option>
+                                            </select>
+                                            <!-- Arrow icon -->
+                                            <div
+                                                class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                                     viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          d="M6 9l6 6 6-6"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-end gap-4 pt-2">
+                                        <!-- Button submit được đặt trong form -->
+                                        <button type="submit"
+                                                class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 focus:outline-none transition shadow">
+                                            Save Changes
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700 dark:text-gray-300">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1"><strong>Total
+                                            Members:</strong></p>
+                                    <p class="text-base">@Model.Members?.Count</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1"><strong>Total
+                                            Posts:</strong></p>
+                                    <p class="text-base">@Model.Posts?.Count</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1"><strong>Privacy
+                                            Group:</strong></p>
+                                    <p class="text-base">@Model.Group.PrivacyLevel</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1"><strong>Created:</strong>
+                                    </p>
+                                    <p class="text-base">@Model.Group.CreatedAt?.ToString("dd/MM/yyyy")</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1"><strong>Description:</strong>
+                                    </p>
+                                    <p class="text-base break-all">@Model.Group.Description</p>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Admin Info -->
+                <div class="space-y-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg">
+                        <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">👤 Total Members
+                            (@Model.Members?.Count)</h2>
+                        <div class="divide-y divide-gray-200 dark:divide-gray-600 max-h-96 overflow-y-auto pr-2">
+                            @foreach (var member in Model.Members.Take(5)) // Hiển thị 5 người đầu, hoặc dùng pagination
+                            {
+                                <div class="flex items-center gap-4 py-3">
+                                    <img
+                                        src="@(string.IsNullOrEmpty(member.UserProfilePicture) ? "/img/avatar_main.jpg" : member.UserProfilePicture)"
+                                        class="w-12 h-12 rounded-full object-cover shadow"/>
+                                    <div class="text-sm text-gray-800 dark:text-gray-200">
+                                        <div class="font-semibold">
+                                            <a href="@Url.Action("DetailAdmin", "User", new { id = member.UserId })">@member.UserFullName (@member.Role)</a>
+                                        </div>
+                                        <div class="text-xs text-gray-500 dark:text-gray-400">@member.UserEmail</div>
+                                        <div class="text-xs text-gray-400">
+                                            Joined: @member.JoinedAt?.ToString("dd/MM/yyyy")</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Success Notification Modal -->
+<div id="notification-modal-success"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button id="close-success-notification"
+                class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+
+        <!-- Success Icon -->
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-green-100">
+            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+
+        <h2 id="notification-title-success" class="text-2xl font-semibold mb-4 text-green-600">Group Updated
+            Successfully!</h2>
+        <p id="notification-message-success" class="text-gray-700 mb-6">Your group has been updated successfully.</p>
+        <a asp-action="IndexAdmin" asp-controller="Group" id="ok-success-btn"
+           class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition">View Group List</a>
+    </div>
+</div>
+
+<!-- Error Notification Modal -->
+<div id="notification-modal-failure"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button id="close-failure-notification"
+                class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+
+        <!-- Error Icon -->
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-red-100">
+            <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+                <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+            </svg>
+        </div>
+
+        <h2 id="notification-title-failure" class="text-2xl font-semibold mb-4 text-red-600">Group Update Failed!</h2>
+        <p id="notification-message-failure" class="text-gray-700 mb-6">An error occurred while updating the group.</p>
+        <button id="ok-failure-btn" class="px-6 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">Try
+            Again
+        </button>
+    </div>
+</div>
+
+<script>
+    // JavaScript to handle modal and form submission
+    document.addEventListener('DOMContentLoaded', function () {
+        const openModalBtns = document.querySelectorAll('.open-modal');
+        const closeModalBtns = document.querySelectorAll('.close-modal');
+        const modals = document.querySelectorAll('.modal');
+        const form = document.querySelector('form');
+
+        openModalBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const targetModalId = this.getAttribute('data-target');
+                const targetModal = document.getElementById(targetModalId);
+                if (targetModal) {
+                    targetModal.classList.remove('hidden');
+                }
+            });
+        });
+
+        closeModalBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const modal = this.closest('.modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        // Close modal when clicking outside
+        modals.forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                }
+            });
+        });
+
+        // Handle form submission when confirm button is clicked
+        const confirmBtn = document.querySelector('#confirmModal button[type="submit"]');
+        if (confirmBtn && form) {
+            confirmBtn.addEventListener('click', function () {
+                // Add form id for proper submission
+                form.setAttribute('id', 'groupEditForm');
+                form.submit();
+            });
+        }
+
+        // Handle success/error notifications
+        @if (TempData["Success"] != null && TempData["Success"].ToString().ToLower() == "true")
+        {
+            <text>
+                showSuccessModal();
+            </text>
+        }
+
+        @if (TempData["Error"] != null && TempData["Error"].ToString().ToLower() == "true")
+        {
+            <text>
+                var errorMessage = '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["ErrorMessage"]?.ToString() ?? "An unexpected error occurred"))';
+                showFailureModal(errorMessage);
+            </text>
+        }
+    });
+
+    function showSuccessModal() {
+        const modal = document.getElementById('notification-modal-success');
+        if (modal) {
+            modal.classList.remove('hidden');
+        }
+    }
+
+    function showFailureModal(message) {
+        const modal = document.getElementById('notification-modal-failure');
+        const messageElement = document.getElementById('notification-message-failure');
+        if (modal && messageElement) {
+            messageElement.textContent = message;
+            modal.classList.remove('hidden');
+        }
+    }
+</script>

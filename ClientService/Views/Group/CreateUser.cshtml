@@ -1,0 +1,774 @@
+@model ClientService.DTO.GroupDTO
+@{
+    ViewData["Title"] = "CreateGroup";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+<div class="container mx-auto px-4 sm:px-6 py-8">
+    <div class="flex flex-col-reverse lg:flex-row gap-4">
+
+        <!-- Right Column - Input Form -->
+        <div class="w-full lg:w-1/2 bg-white rounded shadow-2xl p-6 sm:p-8 border border-gray-100">
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-6">🎯 Create New Group</h3>
+            <div class="mb-6">
+                <p class="text-gray-600 text-base sm:text-lg">📝 Fill in the information to create a new group</p>
+            </div>
+
+            <form id="createGroupForm" method="post" enctype="multipart/form-data">
+                <!-- Group Image Upload -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 dark:text-white font-semibold mb-2">Group Image</label>
+                    <div class="flex flex-col sm:flex-row items-center sm:space-x-6">
+                        <div class="relative w-24 h-24">
+                            <img id="imagePreview" src="/img/bg_staff.jpg" alt="Group Image Preview"
+                                 class="w-full h-full object-cover rounded-full border-4 border-gray-200 dark:border-gray-700 shadow-sm">
+                        </div>
+                        <div class="mt-4 sm:mt-0 flex-1">
+                            <label for="File"
+                                   class="cursor-pointer inline-flex items-center px-4 py-2 bg-yellow-600 text-white text-sm font-medium rounded shadow hover:bg-yellow-700 transition duration-200">
+                                <i class="bx bx-upload mr-2"></i>Choose Image
+                            </label>
+                            <input type="file" id="File" name="File" accept="image/*" class="hidden">
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Recommended: Square image (1:1),
+                                max 5MB</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label for="Name" class="block text-gray-700 font-semibold mb-2">Group Name <span
+                            class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <input type="text" id="Name" name="Name" required value="@Model?.Name"
+                               maxlength="255" minlength="3"
+                               class="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+                               placeholder="Enter group name (3-255 characters)"
+                               data-validation="required|min:3|max:255">
+                        <i class="bx bx-pencil absolute right-4 top-3.5 text-gray-400"></i>
+                    </div>
+                    <div class="mt-1 flex justify-between">
+                        <p class="text-sm text-gray-500">Group name must be unique and 3-255 characters long.</p>
+                        <span id="nameCounter" class="text-xs text-gray-400">0/255</span>
+                    </div>
+                    <div id="nameError" class="text-sm text-red-500 mt-1 hidden"></div>
+                </div>
+
+                <div class="mb-5">
+                    <label for="Description" class="block text-gray-700 font-semibold mb-2">Description</label>
+                    <textarea id="Description" name="Description" rows="4" maxlength="1000"
+                              class="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+                              placeholder="Describe your group... (optional, max 1000 characters)"
+                              data-validation="max:1000">@Model?.Description</textarea>
+                    <div class="mt-1 flex justify-between">
+                        <p class="text-sm text-gray-500">Optional description for your group.</p>
+                        <span id="descCounter" class="text-xs text-gray-400">0/1000</span>
+                    </div>
+                    <div id="descError" class="text-sm text-red-500 mt-1 hidden"></div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-gray-700 font-semibold mb-2">Privacy Level <span
+                            class="text-red-500">*</span></label>
+                    <div class="space-y-3 mt-1">
+                        <label class="flex items-start space-x-3 cursor-pointer hover:bg-gray-50 p-2 rounded">
+                            <input type="radio" name="PrivacyLevel" value="public"
+                                   @(Model?.PrivacyLevel == "public" || Model?.PrivacyLevel == null ? "checked" : "")
+                                   class="h-5 w-5 mt-1 text-blue-600" required>
+                            <span>
+                                <span class="text-gray-800 font-medium flex items-center">
+                                    <i class="bx bx-globe mr-2 text-green-500"></i>Public
+                                </span>
+                                <span class="text-sm text-gray-500">Everyone can see this group and join freely</span>
+                            </span>
+                        </label>
+                        <label class="flex items-start space-x-3 cursor-pointer hover:bg-gray-50 p-2 rounded">
+                            <input type="radio" name="PrivacyLevel" value="secret"
+                                   @(Model?.PrivacyLevel == "secret" ? "checked" : "")
+                                   class="h-5 w-5 mt-1 text-blue-600" required>
+                            <span>
+                                <span class="text-gray-800 font-medium flex items-center">
+                                    <i class="bx bx-lock mr-2 text-red-500"></i>Secret
+                                </span>
+                                <span class="text-sm text-gray-500">Only invited people know this group exists</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div id="privacyError" class="text-sm text-red-500 mt-1 hidden"></div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="flex items-center space-x-3">
+                        <input type="checkbox" id="IsActive" name="IsActive" value="true"
+                               @(Model?.IsActive != false ? "checked" : "")
+                               class="h-5 w-5 text-blue-600">
+                        <span class="text-gray-700">Activate group immediately</span>
+                    </label>
+                </div>
+
+                <div class="mt-6 flex flex-col sm:flex-row sm:justify-end gap-4">
+                    <a href="/Group/IndexUser"
+                       class="w-full sm:w-auto px-5 py-2 border rounded text-gray-700 hover:bg-gray-100 transition text-center">
+                        Cancel
+                    </a>
+                    <button type="submit" id="createGroupBtn"
+                            class="w-full sm:w-auto px-5 py-2 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded transition"
+                            data-loading="Creating Group...">
+                        🚀 Create Group
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Left Column - Preview Template -->
+        <div class="w-full lg:w-1/2 bg-white rounded shadow-xl overflow-hidden border border-gray-100">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 h-36 relative">
+                <div class="absolute bottom-0 left-0 w-full flex items-end p-4">
+                    <div class="flex items-end">
+                        <div
+                            class="bg-white rounded h-20 w-20 border-4 border-white flex items-center justify-center overflow-hidden">
+                            <img id="preview-image" src="/img/bg_staff.jpg" alt="Group Image"
+                                 class="h-full w-full object-cover">
+                        </div>
+                        <div class="ml-4 text-white pb-1">
+                            <h2 id="preview-name" class="text-lg sm:text-xl font-bold">Group Name</h2>
+                            <p id="preview-privacy" class="flex items-center text-sm">
+                                <i class="bx bx-globe mr-1"></i> Public
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <div class="mb-5">
+                    <h3 class="text-lg font-semibold mb-1">📘 Introduction</h3>
+                    <p id="preview-description" class="text-gray-600 text-sm leading-relaxed">
+                        The group description will appear here...
+                    </p>
+                </div>
+
+                <div class="border-t pt-4 space-y-2 text-sm text-gray-500">
+                    <div class="flex items-center"><i class="bx bx-time mr-2"></i> Created on: Today</div>
+                    <div class="flex items-center"><i class="bx bx-user mr-2"></i> Created by: @ViewBag.CurrentUserName
+                    </div>
+                    <div id="preview-status" class="flex items-center text-green-500">
+                        <i class="bx bx-check-circle mr-2"></i> Status: Active
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/js/notification-compatibility.js?v=@DateTime.Now.Ticks"></script>
+<!-- Enhanced Notification Integration Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log('🚀 Create Group page loaded, setting up enhanced notifications...');
+
+        // =====================================================
+        // ENHANCED NOTIFICATION HANDLING FOR TEMPDATA
+        // =====================================================
+
+        function handleTempDataNotifications() {
+            @if (TempData["ShowNotification"] as string == "true")
+            {
+                <text>
+                    function waitForEnhancedNotificationSystem() {
+                        if (typeof showNotification === 'function' && window.notificationEnhanced) {
+                            var type = '@TempData["NotificationType"]';
+                            var message = '@Html.Raw(TempData["NotificationMessage"]?.ToString()?.Replace("'", "\\'").Replace("\"", "\\\""))';
+
+                            console.log('📢 Showing TempData notification:', {type: type, message: message});
+
+                            // Use enhanced notification system
+                            showNotification(message, type);
+
+                        } else {
+                            console.log('⏳ Waiting for enhanced notification system...');
+                            setTimeout(waitForEnhancedNotificationSystem, 100);
+                        }
+                    }
+                    waitForEnhancedNotificationSystem();
+                </text>
+            }
+        }
+
+        // =====================================================
+        // ENHANCED VALIDATION BASED ON DATABASE CONSTRAINTS
+        // =====================================================
+
+        function setupDatabaseValidation() {
+            const nameInput = document.getElementById('Name');
+            const descriptionInput = document.getElementById('Description');
+            const nameCounter = document.getElementById('nameCounter');
+            const descCounter = document.getElementById('descCounter');
+            const nameError = document.getElementById('nameError');
+            const descError = document.getElementById('descError');
+            const privacyError = document.getElementById('privacyError');
+
+            // =====================================================
+            // GROUP NAME VALIDATION (NVARCHAR(255), NOT NULL)
+            // =====================================================
+            if (nameInput) {
+                // Character counter
+                nameInput.addEventListener('input', function () {
+                    const length = this.value.length;
+                    if (nameCounter) {
+                        nameCounter.textContent = `${length}/255`;
+                        nameCounter.className = length > 255 ? 'text-xs text-red-500' : 'text-xs text-gray-400';
+                    }
+
+                    // Real-time validation
+                    validateGroupName(this.value, nameError);
+                });
+
+                // Validation on blur
+                nameInput.addEventListener('blur', function () {
+                    validateGroupName(this.value, nameError);
+                });
+
+                // Prevent input beyond 255 characters
+                nameInput.addEventListener('keypress', function (e) {
+                    if (this.value.length >= 255 && e.key !== 'Backspace' && e.key !== 'Delete') {
+                        e.preventDefault();
+                        if (typeof showNotification === 'function') {
+                            showNotification('Group name cannot exceed 255 characters!', 'warning');
+                        }
+                    }
+                });
+            }
+
+            // =====================================================
+            // DESCRIPTION VALIDATION (NTEXT - practical limit 1000)
+            // =====================================================
+            if (descriptionInput) {
+                // Character counter
+                descriptionInput.addEventListener('input', function () {
+                    const length = this.value.length;
+                    if (descCounter) {
+                        descCounter.textContent = `${length}/1000`;
+                        descCounter.className = length > 1000 ? 'text-xs text-red-500' : 'text-xs text-gray-400';
+                    }
+
+                    // Real-time validation
+                    validateDescription(this.value, descError);
+                });
+
+                // Prevent input beyond 1000 characters (practical limit)
+                descriptionInput.addEventListener('keypress', function (e) {
+                    if (this.value.length >= 1000 && e.key !== 'Backspace' && e.key !== 'Delete') {
+                        e.preventDefault();
+                        if (typeof showNotification === 'function') {
+                            showNotification('Description cannot exceed 1000 characters!', 'warning');
+                        }
+                    }
+                });
+            }
+
+            // =====================================================
+            // PRIVACY LEVEL VALIDATION (NVARCHAR(100), NOT NULL)
+            // =====================================================
+            const privacyInputs = document.querySelectorAll('input[name="PrivacyLevel"]');
+            privacyInputs.forEach(input => {
+                input.addEventListener('change', function () {
+                    validatePrivacyLevel(this.value, privacyError);
+                });
+            });
+        }
+
+        // =====================================================
+        // VALIDATION FUNCTIONS BASED ON DATABASE CONSTRAINTS
+        // =====================================================
+
+        function validateGroupName(value, errorElement) {
+            const errors = [];
+
+            // NOT NULL constraint
+            if (!value || value.trim() === '') {
+                errors.push('Group name is required');
+            } else {
+                // Length constraints (3-255 characters)
+                if (value.trim().length < 3) {
+                    errors.push('Group name must be at least 3 characters long');
+                }
+                if (value.length > 255) {
+                    errors.push('Group name cannot exceed 255 characters');
+                }
+
+                // REMOVED: Character validation (no special characters that might cause issues)
+                // The following line has been removed to allow special characters:
+                // if (!/^[a-zA-Z0-9\s\-_!#$%^&*()+={}[\]:";'<>?,.\/]+$/.test(value)) {
+                //     errors.push('Group name contains invalid characters');
+                // }
+
+                // No leading/trailing spaces
+                if (value !== value.trim()) {
+                    errors.push('Group name cannot start or end with spaces');
+                }
+
+                // No multiple consecutive spaces
+                if (/\s{2,}/.test(value)) {
+                    errors.push('Group name cannot contain multiple consecutive spaces');
+                }
+            }
+
+            return displayValidationError(errorElement, errors, 'nameInput');
+        }
+
+        function validateDescription(value, errorElement) {
+            const errors = [];
+
+            if (value) {
+                if (value.length <= 20) {
+                    errors.push('Description must be more than 20 characters');
+                }
+                if (value.length > 1000) {
+                    errors.push('Description cannot exceed 1000 characters');
+                }
+                if (value !== value.trim()) {
+                    errors.push('Description cannot start or end with extra spaces');
+                }
+            }
+
+            return displayValidationError(errorElement, errors, 'descriptionInput');
+        }
+
+        function validatePrivacyLevel(value, errorElement) {
+            const errors = [];
+            const validPrivacyLevels = ['public', 'secret'];
+
+            // NOT NULL constraint (default 'public')
+            if (!value) {
+                errors.push('Privacy level is required');
+            } else if (!validPrivacyLevels.includes(value.toLowerCase())) {
+                errors.push('Invalid privacy level selected');
+            }
+
+            return displayValidationError(errorElement, errors, 'privacyInput');
+        }
+
+        function validateFileConstraints(file) {
+            const errors = [];
+
+            if (file) {
+                // File type validation
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+                if (!allowedTypes.includes(file.type.toLowerCase())) {
+                    errors.push('Invalid file type. Please upload JPG, PNG, GIF, or WebP images only');
+                }
+
+                // File size validation (5MB limit)
+                const maxSize = 5 * 1024 * 1024; // 5MB
+                if (file.size > maxSize) {
+                    errors.push('Image file is too large. Please upload an image smaller than 5MB');
+                }
+
+                // Image dimensions validation (optional)
+                const img = new Image();
+                img.onload = function () {
+                    if (this.width < 100 || this.height < 100) {
+                        if (typeof showNotification === 'function') {
+                            showNotification('Image resolution is too low. Please upload an image at least 100x100 pixels.', 'warning');
+                        }
+                    }
+                };
+                img.src = URL.createObjectURL(file);
+            }
+
+            return errors;
+        }
+
+        function displayValidationError(errorElement, errors, inputClass) {
+            const input = document.getElementById(inputClass === 'nameInput' ? 'Name' :
+                inputClass === 'descriptionInput' ? 'Description' :
+                    'PrivacyLevel');
+
+            if (errors.length > 0) {
+                if (errorElement) {
+                    errorElement.innerHTML = errors.map(error => `• ${error}`).join('<br>');
+                    errorElement.classList.remove('hidden');
+                }
+
+                if (input) {
+                    input.classList.add('border-red-500', 'bg-red-50');
+                    input.classList.remove('border-gray-300');
+                }
+
+                return false;
+            } else {
+                if (errorElement) {
+                    errorElement.classList.add('hidden');
+                }
+
+                if (input) {
+                    input.classList.remove('border-red-500', 'bg-red-50');
+                    input.classList.add('border-green-500', 'bg-green-50');
+
+                    // Remove green styling after 2 seconds
+                    setTimeout(() => {
+                        input.classList.remove('border-green-500', 'bg-green-50');
+                        input.classList.add('border-gray-300');
+                    }, 2000);
+                }
+
+                return true;
+            }
+        }
+
+        function setupEnhancedFormHandling() {
+            const createGroupForm = document.getElementById('createGroupForm');
+            const nameInput = document.getElementById('Name');
+            const submitBtn = document.getElementById('createGroupBtn');
+
+            if (createGroupForm) {
+                console.log('🔧 Setting up enhanced form handling...');
+
+                createGroupForm.addEventListener('submit', function (e) {
+                    console.log('📝 Form submission started...');
+
+                    // Enhanced validation
+                    if (!validateForm()) {
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    // Setup loading state
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        const originalText = submitBtn.innerHTML;
+                        submitBtn.innerHTML = '<i class="bx bx-loader-alt animate-spin mr-2"></i>Creating Group...';
+
+                        // Store original text for restoration
+                        submitBtn.setAttribute('data-original-text', originalText);
+
+                        // Reset button after 15 seconds (fallback)
+                        setTimeout(() => {
+                            if (submitBtn.disabled) {
+                                submitBtn.disabled = false;
+                                submitBtn.innerHTML = originalText;
+                                console.log('🔄 Form submission timeout, button restored');
+                            }
+                        }, 15000);
+                    }
+
+                    console.log('✅ Form validation passed, submitting...');
+                });
+
+                // Real-time validation
+                nameInput?.addEventListener('blur', function () {
+                    if (!this.value.trim()) {
+                        this.classList.add('border-red-500');
+                        this.classList.remove('border-gray-300');
+                    } else {
+                        this.classList.remove('border-red-500');
+                        this.classList.add('border-gray-300');
+                    }
+                });
+            }
+        }
+
+        function validateForm() {
+            console.log('🔍 Starting comprehensive form validation...');
+
+            const nameInput = document.getElementById('Name');
+            const descriptionInput = document.getElementById('Description');
+            const fileInput = document.getElementById('File');
+            const privacyInputs = document.querySelectorAll('input[name="PrivacyLevel"]:checked');
+            const nameError = document.getElementById('nameError');
+            const descError = document.getElementById('descError');
+            const privacyError = document.getElementById('privacyError');
+
+            let isValid = true;
+            const validationResults = [];
+
+            // =====================================================
+            // DATABASE CONSTRAINT VALIDATIONS
+            // =====================================================
+
+            // 1. Group Name Validation (NVARCHAR(255) NOT NULL)
+            const nameValid = validateGroupName(nameInput?.value || '', nameError);
+            validationResults.push({field: 'name', valid: nameValid});
+            if (!nameValid) isValid = false;
+
+            // 2. Description Validation (NTEXT - optional)
+            const descValid = validateDescription(descriptionInput?.value || '', descError);
+            validationResults.push({field: 'description', valid: descValid});
+            if (!descValid) isValid = false;
+
+            // 3. Privacy Level Validation (NVARCHAR(100) DEFAULT 'public')
+            const selectedPrivacy = privacyInputs.length > 0 ? privacyInputs[0].value : '';
+            const privacyValid = validatePrivacyLevel(selectedPrivacy, privacyError);
+            validationResults.push({field: 'privacy', valid: privacyValid});
+            if (!privacyValid) isValid = false;
+
+            // 4. File Validation (MediaUrl - optional but validate if provided)
+            if (fileInput && fileInput.files.length > 0) {
+                const fileErrors = validateFileConstraints(fileInput.files[0]);
+                if (fileErrors.length > 0) {
+                    if (typeof showNotification === 'function') {
+                        showNotification(fileErrors[0], 'error');
+                    } else {
+                        alert(fileErrors[0]);
+                    }
+                    isValid = false;
+                    validationResults.push({field: 'file', valid: false, errors: fileErrors});
+                } else {
+                    validationResults.push({field: 'file', valid: true});
+                }
+            }
+
+            // =====================================================
+            // BUSINESS LOGIC VALIDATIONS (MODIFIED)
+            // =====================================================
+
+            // 5. Additional business rules
+            if (nameInput?.value) {
+                // Check for potentially offensive or inappropriate names
+                const inappropriateWords = ['test', 'admin', 'system', 'null', 'undefined'];
+                const nameLower = nameInput.value.toLowerCase();
+
+                if (inappropriateWords.some(word => nameLower.includes(word))) {
+                    if (typeof showNotification === 'function') {
+                        showNotification('Group name contains restricted words. Please choose a different name.', 'warning');
+                    }
+                    // This is a warning, not a blocking error
+                }
+
+                // REMOVED: SQL injection pattern check - keeping basic protection but not blocking special characters
+                // Only check for obvious SQL injection attempts, not regular special characters
+                const sqlPatterns = /(\bdrop\b|\bdelete\b|\btruncate\b|\balter\b).*\btable\b/i;
+                if (sqlPatterns.test(nameInput.value)) {
+                    if (typeof showNotification === 'function') {
+                        showNotification('Group name contains potentially harmful content. Please choose a different name.', 'error');
+                    }
+                    isValid = false;
+                }
+            }
+
+            // =====================================================
+            // VALIDATION SUMMARY
+            // =====================================================
+
+            console.log('📊 Validation Results:', validationResults);
+
+            if (!isValid) {
+                console.log('❌ Form validation failed');
+
+                // Focus on first invalid field
+                const firstInvalidField = validationResults.find(r => !r.valid);
+                if (firstInvalidField) {
+                    const fieldElement = document.getElementById(
+                        firstInvalidField.field === 'name' ? 'Name' :
+                            firstInvalidField.field === 'description' ? 'Description' :
+                                'Name' // Default fallback
+                    );
+                    if (fieldElement) {
+                        fieldElement.focus();
+                        fieldElement.scrollIntoView({behavior: 'smooth', block: 'center'});
+                    }
+                }
+
+                // Show summary notification
+                if (typeof showNotification === 'function') {
+                    const invalidCount = validationResults.filter(r => !r.valid).length;
+                    showNotification(`Please fix ${invalidCount} validation error${invalidCount > 1 ? 's' : ''} before submitting.`, 'error');
+                }
+            } else {
+                console.log('✅ Form validation passed');
+            }
+
+            return isValid;
+        }
+
+        // =====================================================
+        // PREVIEW FUNCTIONALITY
+        // =====================================================
+
+        function setupPreviewFunctionality() {
+            const nameInput = document.getElementById('Name');
+            const descriptionInput = document.getElementById('Description');
+            const privacyInputs = document.querySelectorAll('input[name="PrivacyLevel"]');
+            const isActiveInput = document.getElementById('IsActive');
+            const fileInput = document.getElementById('File');
+
+            const previewName = document.getElementById('preview-name');
+            const previewDescription = document.getElementById('preview-description');
+            const previewPrivacy = document.getElementById('preview-privacy');
+            const previewStatus = document.getElementById('preview-status');
+            const imagePreview = document.getElementById('imagePreview');
+            const previewImage = document.getElementById('preview-image');
+
+            // File upload and preview
+            if (fileInput) {
+                fileInput.addEventListener('change', function (event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        // Validate file type
+                        if (!file.type.startsWith('image/')) {
+                            if (typeof showNotification === 'function') {
+                                showNotification('Please select an image file!', 'error');
+                            } else {
+                                alert('Please select an image file.');
+                            }
+                            this.value = '';
+                            return;
+                        }
+
+                        // Validate file size (5MB)
+                        if (file.size > 5 * 1024 * 1024) {
+                            if (typeof showNotification === 'function') {
+                                showNotification('Image file must be less than 5MB!', 'error');
+                            } else {
+                                alert('File size must be less than 5MB.');
+                            }
+                            this.value = '';
+                            return;
+                        }
+
+                        const reader = new FileReader();
+                        reader.onload = function (e) {
+                            if (imagePreview) imagePreview.src = e.target.result;
+                            if (previewImage) previewImage.src = e.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+
+            // Name preview
+            if (nameInput && previewName) {
+                nameInput.addEventListener('input', function () {
+                    previewName.textContent = this.value || 'Group Name';
+                });
+            }
+
+            // Description preview
+            if (descriptionInput && previewDescription) {
+                descriptionInput.addEventListener('input', function () {
+                    previewDescription.textContent = this.value || 'The group description will appear here...';
+                });
+            }
+
+            // Privacy preview
+            privacyInputs.forEach(input => {
+                input.addEventListener('change', function () {
+                    if (!previewPrivacy) return;
+
+                    let icon = '', text = '';
+                    switch (this.value) {
+                        case 'public':
+                            icon = '<i class="bx bx-globe mr-1"></i>';
+                            text = 'Public';
+                            break;
+                        case 'secret':
+                            icon = '<i class="bx bx-lock mr-1"></i>';
+                            text = 'Secret';
+                            break;
+                    }
+                    previewPrivacy.innerHTML = icon + ' ' + text;
+                });
+            });
+
+            // Status preview
+            if (isActiveInput && previewStatus) {
+                isActiveInput.addEventListener('change', function () {
+                    if (this.checked) {
+                        previewStatus.innerHTML = '<i class="bx bx-check-circle mr-2"></i>Status: Active';
+                        previewStatus.className = 'flex items-center text-green-500';
+                    } else {
+                        previewStatus.innerHTML = '<i class="bx bx-x-circle mr-2"></i>Status: Inactive';
+                        previewStatus.className = 'flex items-center text-red-500';
+                    }
+                });
+            }
+        }
+
+        // =====================================================
+        // INITIALIZATION
+        // =====================================================
+
+        function initialize() {
+            console.log('🔧 Initializing Create Group page with database constraints...');
+
+            // Setup all functionality
+            handleTempDataNotifications();
+            setupDatabaseValidation();        // New: Database constraint validation
+            setupEnhancedFormHandling();
+            setupPreviewFunctionality();
+
+            console.log('✅ Create Group page enhancements ready!');
+            console.log('🔍 Database constraints enforced:');
+            console.log('  • Group Name: Required, 3-255 characters (NVARCHAR(255) NOT NULL) - Special characters allowed');
+            console.log('  • Description: Optional, max 1000 characters (NTEXT)');
+            console.log('  • Privacy Level: Required, public/secret (NVARCHAR(100))');
+            console.log('  • Media File: Optional, image only, max 5MB');
+
+            // Debug info
+            if (typeof debugNotificationSystem === 'function') {
+                setTimeout(() => {
+                    console.log('🔍 Running notification system debug...');
+                    debugNotificationSystem();
+                }, 1000);
+            }
+        }
+
+        // Start initialization
+        initialize();
+    });
+
+    // =====================================================
+    // GLOBAL HELPER FUNCTIONS
+    // =====================================================
+
+    // Function to show success notification for successful creation
+    window.showGroupCreationSuccess = function (groupName, redirectUrl) {
+        console.log('🎉 Group creation success:', {groupName, redirectUrl});
+
+        if (typeof showGroupCreationNotification === 'function') {
+            showGroupCreationNotification(true, `Group "${groupName}" has been created successfully! 🎉`, {
+                redirectUrl: redirectUrl || '/Group/IndexUser'
+            });
+        } else if (typeof showNotification === 'function') {
+            showNotification(`Group "${groupName}" has been created successfully! 🎉`, 'success');
+            if (redirectUrl) {
+                setTimeout(() => {
+                    window.location.href = redirectUrl;
+                }, 2000);
+            }
+        } else {
+            alert(`Group "${groupName}" has been created successfully!`);
+            if (redirectUrl) {
+                window.location.href = redirectUrl;
+            }
+        }
+    };
+
+    // Function to show error notification for failed creation
+    window.showGroupCreationError = function (errorMessage) {
+        console.log('❌ Group creation error:', errorMessage);
+
+        if (typeof showGroupCreationNotification === 'function') {
+            showGroupCreationNotification(false, errorMessage || 'Failed to create group. Please check your information and try again.');
+        } else if (typeof showNotification === 'function') {
+            showNotification(errorMessage || 'Failed to create group. Please check your information and try again.', 'error');
+        } else {
+            alert(errorMessage || 'Failed to create group. Please try again.');
+        }
+
+        // Re-enable submit button
+        const submitBtn = document.getElementById('createGroupBtn');
+        if (submitBtn && submitBtn.disabled) {
+            submitBtn.disabled = false;
+            const originalText = submitBtn.getAttribute('data-original-text') || '🚀 Create Group';
+            submitBtn.innerHTML = originalText;
+        }
+    };
+
+    console.log('📦 Create Group page script loaded');
+    console.log('🔧 Enhanced with notification system integration');
+    console.log('🔧 Use showGroupCreationSuccess(name, url) for success');
+    console.log('🔧 Use showGroupCreationError(message) for errors');
+    console.log('✅ Special character validation removed from group name');
+</script>

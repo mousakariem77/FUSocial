@@ -1,0 +1,216 @@
+@model ClientService.DTO.ReportDetailDTO
+@{
+    ViewData["Title"] = "Post Report Details - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <!-- Header Title -->
+        <div class="py-3 px-3 bg-gray-50 dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                View Post Report Details
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-4">
+                <a asp-action="ReportPost" asp-controller="Admin"
+                   class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-white bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-full shadow hover:bg-gray-200 hover:shadow-md hover:-translate-x-1 transition-transform duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Back</span>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left: Main Post Details -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Post Card -->
+                    <div
+                        class="bg-white dark:bg-zinc-800 rounded-2xl shadow border border-gray-200 dark:border-zinc-700">
+                        <div
+                            class="p-4 border-b border-gray-200 dark:border-zinc-700 flex items-center justify-between">
+                            <h2 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center">
+                                <i class="bx bx-detail text-blue-500 mr-2"></i> Post Details
+                            </h2>
+                            <span class="text-xs text-gray-500 dark:text-gray-400">
+                                Updated: @Model.TargetPost.UpdatedAt?.ToString("dd/MM/yyyy HH:mm")
+                            </span>
+                        </div>
+
+                        <article class="p-6">
+                            <!-- User Info -->
+                            <header class="flex items-center justify-between mb-5">
+                                <div class="flex items-center gap-4">
+                                    <img
+                                        src="@(string.IsNullOrEmpty(Model.TargetPost.UserProfilePicture) ? "/img/avatar_main.jpg" : Model.TargetPost.UserProfilePicture)"
+                                        class="w-12 h-12 rounded-full object-cover border shadow" alt="User Avatar">
+                                    <div>
+                                        <h3 class="font-semibold text-gray-800 dark:text-white">
+                                            <a href="@Url.Action("DetailAdmin", "User", new { id = Model.TargetPost.UserId })"
+                                               class="hover:text-blue-600">@Model.TargetPost.UserFullName</a>
+                                        </h3>
+                                        <div class="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2">
+                                            @switch (Model.TargetPost.AccessModifier)
+                                            {
+                                                case "Public":
+                                                    <span class="flex items-center gap-1">
+                                                        🌍 Public
+                                                    </span>
+                                                    break;
+                                                case "Friends":
+                                                    <span class="flex items-center gap-1">
+                                                        👥 Friends
+                                                    </span>
+                                                    break;
+                                                case "Private":
+                                                    <span class="flex items-center gap-1">
+                                                        🔒 Only Me
+                                                    </span>
+                                                    break;
+                                                default:
+                                                    <span class="flex items-center gap-1">
+                                                        <i class="bx bx-help-circle text-gray-500"></i>
+                                                        <span>@Model.TargetPost.AccessModifier</span>
+                                                    </span>
+                                                    break;
+                                            }
+                                            <span>·</span>
+                                            <span>@Model.TargetPost.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </header>
+
+                            <!-- Content -->
+                            <div class="text-gray-800 dark:text-gray-200 leading-relaxed space-y-2 mb-4">
+                                <p>@Model.TargetPost.Content</p>
+
+                                @if (!string.IsNullOrWhiteSpace(Model.TargetPost.CustomContent))
+                                {
+                                    <div
+                                        class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded text-sm text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800 italic">
+                                        <i class="bx bx-info-circle mr-1"></i> Note: @Model.TargetPost.CustomContent
+                                    </div>
+                                }
+
+                                @if (Model.TargetPost.GroupId.HasValue)
+                                {
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                                        <i class="bx bx-group mr-1 text-purple-500"></i> In group
+                                        ID: @Model.TargetPost.GroupId
+                                    </p>
+                                }
+                            </div>
+
+                            <!-- Images -->
+                            @if (Model.TargetPost.ImageUrls?.Any() == true)
+                            {
+                                <div class="mt-6">
+                                    @foreach (var img in Model.TargetPost.ImageUrls)
+                                    {
+                                        <div class="relative flex items-center mb-2 px-2">
+                                            <img src="@img"
+                                                 class="rounded-lg border border-gray-200 dark:border-zinc-700 shadow-md object-cover w-full h-96 hover:scale-105 transition cursor-pointer"
+                                                 onclick="openImageModal('@img')"/>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+
+                            <!-- Post Stats -->
+                            <div
+                                class="flex justify-between items-center text-sm text-gray-600 dark:text-gray-400 pt-5 mt-6 border-t border-gray-200 dark:border-zinc-700">
+                                <div class="flex gap-6">
+                                    <span><i
+                                            class="bx bx-like text-blue-500 mr-1"></i>@Model.TargetPost.LikeCount</span>
+                                    <span><i
+                                            class="bx bx-comment text-green-500 mr-1"></i>@Model.TargetPost.CommentCount</span>
+                                    <span><i
+                                            class="bx bx-share text-orange-500 mr-1"></i>@Model.TargetPost.ShareCount</span>
+                                </div>
+                                <span class="text-xs">Post ID: @Model.TargetPost.PostId</span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- Right: Sidebar -->
+                <div class="space-y-6">
+                    <!-- Info Block (Always Show) -->
+                    <div
+                        class="bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-2xl shadow">
+                        <div class="p-4 border-b border-gray-200 dark:border-zinc-700 flex items-center">
+                            <i class="bx bx-bar-chart-alt mr-2 text-indigo-500"></i>
+                            <h3 class="text-base font-semibold text-gray-800 dark:text-white">Report Insights</h3>
+                        </div>
+                        <div class="p-4 text-sm text-gray-700 dark:text-gray-300 space-y-3">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <img
+                                    src="@(string.IsNullOrEmpty(Model.Report.Reporter?.ProfilePicture) ? "/img/avatar_main.jpg" : Model.Report.Reporter.ProfilePicture)"
+                                    class="w-16 h-16 rounded-full object-cover border bg-white shadow"/>
+                                <div>
+                                    <h4 class="text-lg font-semibold text-gray-800 dark:text-white">Reporter</h4>
+                                    <h1 class="text-xl font-bold text-gray-800 dark:text-white">
+                                        <a href="@Url.Action("DetailAdmin", "User", new { id = Model.Report.ReporterId })">@Model.Report.Reporter?.FullName</a>
+                                    </h1>
+                                    <p class="text-sm text-gray-500 dark:text-gray-300">@Model.Report.Reporter?.Email</p>
+                                </div>
+                            </div>
+
+                            <p><span class="font-semibold">🌐 Reason:</span> @Model.Report.Reason</p>
+                            <p><span
+                                    class="font-semibold">📅 Created:</span> @Model.Report.CreatedAt?.ToString("dd/MM/yyyy HH:mm")
+                            </p>
+                            <p><span
+                                    class="font-semibold">🛠️ Updated:</span> @Model.Report.UpdatedAt?.ToString("dd/MM/yyyy HH:mm")
+                            </p>
+                            <p>
+                                <span class="font-semibold">🧾 Status:</span> <span class="inline-block px-2 py-1 rounded-full text-xs font-semibold
+                                    @(Model.Report.IsDeleted == true ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700")">
+                                    @(Model.Report.IsDeleted == true ? "Deleted" : "Active")
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+
+<!-- Image Modal -->
+<div id="imageModal" class="modal fixed inset-0 bg-black bg-opacity-90 flex justify-center items-center z-50 hidden">
+    <div class="relative max-w-4xl max-h-[90vh]">
+        <button onclick="closeImageModal()"
+                class="absolute top-4 right-4 text-white bg-black bg-opacity-50 rounded-full p-2 hover:bg-opacity-70 transition">
+            <i class="bx bx-x text-2xl"></i>
+        </button>
+        <img id="modalImage" src="" alt="Full Image" class="max-w-full max-h-full object-contain rounded">
+    </div>
+</div>
+
+<script>
+    function openImageModal(url) {
+        document.getElementById("modalImage").src = url;
+        document.getElementById("imageModal").classList.remove("hidden");
+    }
+
+    function closeImageModal() {
+        document.getElementById("imageModal").classList.add("hidden");
+        document.getElementById("modalImage").src = "";
+    }
+</script>

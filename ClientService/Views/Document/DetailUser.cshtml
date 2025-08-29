@@ -1,0 +1,243 @@
+﻿@model ClientService.DTO.DocumentDTO
+@{
+    ViewData["Title"] = "Document Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+
+<div class="w-full px-2 sm:px-6 lg:px-8 mt-6 pb-10">
+    <div class="max-w-7xl mx-auto bg-white dark:bg-zinc-900 rounded-md shadow-xl overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <!-- LEFT: Document Content -->
+            <div class="lg:col-span-7 xl:col-span-8 p-6 sm:p-10">
+                <div class="flex justify-start mb-6 lg:-mt-6 lg:-ml-6">
+                    <a asp-action="IndexUser" asp-controller="Document"
+                       class="inline-flex items-center gap-2 px-4 py-2 border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-500 dark:hover:text-white rounded-md text-sm font-medium transition">
+                        <i class="bx bx-arrow-back text-lg"></i>
+                        Back to Documents
+                    </a>
+                </div>
+
+
+                <!-- Title + Actions -->
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-8">
+                    <h1 class="text-center md:text-left text-3xl md:text-4xl font-extrabold text-gray-800 dark:text-white">
+                        @(!string.IsNullOrWhiteSpace(Model.Title) ? Model.Title : "📄 No Title Provided")
+                    </h1>
+                    <div class="flex flex-wrap justify-center md:justify-end gap-3">
+                        @if (ViewBag.CurrentUserId != null && Model.UserId == (int)ViewBag.CurrentUserId)
+                        {
+                            <a asp-action="EditUser" asp-route-id="@Model.DocumentId"
+                               class="inline-flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg shadow font-semibold transition">
+                                <i class="bx bx-edit text-lg"></i> Edit
+                            </a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.FilePath))
+                        {
+                            <a href="@Model.FilePath" target="_blank"
+                               class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg shadow font-semibold transition">
+                                <i class="bx bx-download text-lg"></i> Download
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <!-- Metadata -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8 text-sm">
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            Document ID
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @Model.DocumentId
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            Subject
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @(Model.SubjectName ?? "No Subject")
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            File Type
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @Model.FileType
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            Created At
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @Model.CreatedAt?.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            Updated At
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "Never")
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            Visibility
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @if (Model.Visibility?.ToLower() == "public")
+                            {
+                                <span>Public</span>
+                            }
+                            else
+                            {
+                                <span>Private</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            Download Count
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @Model.DownloadCount
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            Status
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @if (Model.Status?.ToLower() == "active" || Model.Status?.ToLower() == "approved")
+                            {
+                                <span class="text-green-600 font-semibold">@Model.Status</span>
+                            }
+                            else
+                            {
+                                <span class="text-red-500 font-semibold">@Model.Status</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                        Description
+                    </h3>
+                    <div
+                        class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                        @(!string.IsNullOrWhiteSpace(Model.Description) ? Model.Description : "No description provided.")
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Document Info Sidebar -->
+            <div class="lg:col-span-5 xl:col-span-4 bg-zinc-100 dark:bg-zinc-800 px-6 py-10">
+                <div class="space-y-6">
+
+                    <h2 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">📄 Share Academic Documents
+                        Properly</h2>
+                    <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 text-sm">
+                        <li>Use a clear title to describe the document (e.g., Final Report - AI Project).</li>
+                        <li>Make sure the content is clean, relevant, and not plagiarized.</li>
+                        <li>Only upload educational materials that benefit others.</li>
+                        <li>Choose "Private" visibility if you want limited access.</li>
+                    </ul>
+
+                    <hr class="border-gray-300 dark:border-gray-600">
+
+                    <h3 class="text-lg font-medium text-gray-800 dark:text-white">🎯 Why Upload Documents?</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                        Sharing your documents helps other students learn and prepare better.
+                        You’re contributing to a knowledge-sharing environment and building academic support among
+                        peers.
+                    </p>
+
+                    <hr class="border-gray-300 dark:border-gray-600">
+
+                    <h3 class="text-lg font-medium text-gray-800 dark:text-white">📌 Notes</h3>
+                    <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 text-sm">
+                        <li>Do not upload copyrighted or sensitive materials.</li>
+                        <li>You can update or delete your document anytime.</li>
+                        <li>Documents are reviewed before being publicly visible.</li>
+                        <li>Repeated abuse may lead to restrictions on your account.</li>
+                    </ul>
+
+                    @if (ViewBag.CurrentUserId != null && Model.UserId == (int)ViewBag.CurrentUserId)
+                    {
+                        <hr class="border-gray-300 dark:border-gray-600">
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+                            <h4 class="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-2">
+                                <i class="bx bx-user-check mr-1"></i> Document Owner Actions
+                            </h4>
+                            <p class="text-xs text-blue-700 dark:text-blue-300 mb-3">
+                                As the owner of this document, you can edit its information, update the file, or delete
+                                it anytime.
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <a asp-action="EditUser" asp-route-id="@Model.DocumentId"
+                                   class="inline-flex items-center justify-center gap-2 text-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded transition">
+                                    <i class="bx bx-edit"></i>
+                                    Edit Document
+                                </a>
+                                <button onclick="confirmDelete(@Model.DocumentId)"
+                                        class="inline-flex items-center justify-center gap-2 text-sm bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded transition">
+                                    <i class="bx bx-trash"></i>
+                                    Delete Document
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // Add smooth scroll animation for better UX
+    document.addEventListener('DOMContentLoaded', function () {
+        // Animate info items on load
+        const infoItems = document.querySelectorAll('.info-item');
+        infoItems.forEach((item, index) => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateY(20px)';
+
+            setTimeout(() => {
+                item.style.transition = 'all 0.5s ease';
+                item.style.opacity = '1';
+                item.style.transform = 'translateY(0)';
+            }, index * 50);
+        });
+    });
+
+    // Print functionality
+    window.addEventListener('beforeprint', function () {
+        document.querySelector('.action-buttons').style.display = 'none';
+        document.querySelector('.breadcrumb').style.display = 'none';
+    });
+
+    window.addEventListener('afterprint', function () {
+        document.querySelector('.action-buttons').style.display = 'flex';
+        document.querySelector('.breadcrumb').style.display = 'block';
+    });
+</script>

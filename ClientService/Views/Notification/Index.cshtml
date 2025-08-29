@@ -1,0 +1,326 @@
+@{
+    ViewData["Title"] = "Notification Page";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+
+<div class="main-container bg-gray-50 text-light flex min-h-screen mx-auto flex items-center justify-center p-2">
+    <div class="notification-panel w-full max-w-md rounded-lg shadow-lg p-4">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl text-dark font-bold">Notification</h2>
+            <div class="relative ml-auto ">
+                <button class="text-gray-600 hover:text-black focus:outline-none mr-5"
+                        onclick="toggleDropdown(this)">
+                    <i class="bx bx-dots-vertical-rounded"></i>
+                </button>
+                <!-- Dropdown -->
+                <div
+                    class="chat-dropdown absolute hidden mt-2 right-0 z-50 w-52 translate-x-2 rounded-xl bg-white shadow-xl ring-1 ring-gray-200 transition-all">
+                    <button
+                        class="open-modal flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                        <i class="bx bx-check text-base"></i>
+                        <span>Make all as read</span>
+                    </button>
+                    <button
+                        class="open-modal flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                        <i class="bx bx-cog text-base"></i>
+                        <span>Notification setting</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex space-x-2 mb-4">
+            <button id="btnAll"
+                    class="primary hover:bg-gray-500 text-light px-3 py-1 rounded-full text-sm filter-btn active">All
+            </button>
+            <button id="btnUnread"
+                    class="bg-gray-300 hover:bg-gray-500 text-light px-3 py-1 rounded-full text-sm filter-btn">Unread
+            </button>
+        </div>
+
+        <div class="text-gray-400 text-sm mb-2">Before</div>
+
+        <div id="notificationContainer" class="space-y-2">
+            <!-- Notification 1 (Unread) -->
+            <div class="flex items-start gap-3 bg-white hover:bg-gray-50 p-3 rounded-xl shadow-sm transition cursor-pointer border 
+                border-transparent hover:border-gray-200 notification unread">
+
+                <!-- Avatar + Icon -->
+                <div class="flex-shrink-0 relative">
+                    <img src="/img/avatar.jpg" alt="Avatar"
+                         class="w-12 h-12 rounded-full border-2 border-gray-300 shadow-md">
+
+                    <!-- Icon tròn đều, căn giữa hoàn hảo -->
+                    <div
+                        class="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-blue-600 rounded-full shadow-md flex items-center justify-center">
+                        <i class="bx bx-movie-play text-white text-[10px]"></i>
+                    </div>
+                </div>
+
+
+                <!-- Content -->
+                <div class="flex-grow text-sm text-gray-700 leading-relaxed">
+                    <p>
+                        <span class="font-semibold text-gray-900">Trạm Phát Sóng</span> đã đăng thước phim mới:
+                        <span
+                            class="italic text-gray-600">"Nỗi Đau Minh Anh - Châu Khải Phong x Trịnh Đình Quang"</span>.
+                    </p>
+                    <p class="text-xs text-gray-400 mt-1">1 ngày trước</p>
+                </div>
+
+                <!-- Unread dot -->
+                <div class="flex-shrink-0 mt-1">
+                    <div class="w-2.5 h-2.5 bg-blue-500 rounded-full shadow-sm"></div>
+                </div>
+            </div>
+
+
+            <!-- Notification 2 (Read) -->
+            <div class="flex items-start gap-3 bg-white hover:bg-gray-50 p-3 rounded-xl shadow-sm transition cursor-pointer border 
+                border-transparent hover:border-gray-200 notification read">
+
+                <!-- Avatar + Icon -->
+                <div class="flex-shrink-0 relative">
+                    <img src="/img/avatar.jpg" alt="Avatar"
+                         class="w-12 h-12 rounded-full border-2 border-gray-300 shadow-md">
+
+                    <!-- Icon tròn đều, căn giữa hoàn hảo -->
+                    <div
+                        class="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-blue-600 rounded-full shadow-md flex items-center justify-center">
+                        <i class="bx bx-user-plus text-white text-[10px]"></i>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="flex-grow text-sm text-gray-700 leading-relaxed">
+                    <p class="text-dark text-sm">
+                        Bạn có một gợi ý kết bạn mới: <span class="font-semibold">Thanh Hùng</span>.
+                    </p>
+                    <p class="text-gray-500 text-xs mt-1">3 ngày</p>
+                </div>
+
+                <!-- Unread dot -->
+                <div class="flex-shrink-0 mt-1">
+                    <div class="w-2.5 h-2.5 bg-blue-500 rounded-full shadow-sm"></div>
+                </div>
+            </div>
+
+
+            <!-- Notification 3 (Unread) -->
+            <div class="flex items-start gap-3 bg-white hover:bg-gray-50 p-3 rounded-xl shadow-sm transition cursor-pointer border 
+                border-transparent hover:border-gray-200 notification unread">
+
+                <!-- Avatar + Icon -->
+                <div class="flex-shrink-0 relative">
+                    <img src="/img/avatar.jpg" alt="Avatar"
+                         class="w-12 h-12 rounded-full border-2 border-gray-300 shadow-md">
+
+                    <!-- Icon tròn đều, căn giữa hoàn hảo -->
+                    <div
+                        class="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-blue-600 rounded-full shadow-md flex items-center justify-center">
+                        <i class="bx bx-group text-white text-[10px]"></i>
+                    </div>
+                </div>
+
+
+                <!-- Content -->
+                <div class="flex-grow text-sm text-gray-700 leading-relaxed">
+                    <p class="text-dark text-sm">
+                        <span class="font-semibold">Code Thuê Đồ Án, Đồ Án Tốt Nghiệp, Bài Tập Lớn CNTT</span> đã gắn
+                        thẻ bạn và những người khác vào một bài viết trong CODE THUÊ ĐỒ ÁN TỐT NGHIỆP - CODE WEB - APP -
+                        TOOL
+                    </p>
+                    <p class="text-gray-500 text-xs mt-1">6 ngày</p>
+                </div>
+
+                <!-- Unread dot -->
+                <div class="flex-shrink-0 mt-1">
+                    <div class="w-2.5 h-2.5 bg-blue-500 rounded-full shadow-sm"></div>
+                </div>
+            </div>
+
+            <!-- Notification 6 (Unread) -->
+            <div class="flex items-start gap-3 bg-white hover:bg-gray-50 p-3 rounded-xl shadow-sm transition cursor-pointer border 
+                border-transparent hover:border-gray-200 notification unread">
+
+                <!-- Avatar + Icon -->
+                <div class="flex-shrink-0 relative">
+                    <img src="/img/avatar.jpg" alt="Avatar"
+                         class="w-12 h-12 rounded-full border-2 border-gray-300 shadow-md">
+
+                    <!-- Icon tròn đều, căn giữa hoàn hảo -->
+                    <div
+                        class="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-green-500 rounded-full shadow-md flex items-center justify-center">
+                        <i class="bx bx-message-rounded-dots text-white text-[10px]"></i>
+                    </div>
+                </div>
+
+
+                <!-- Content -->
+                <div class="flex-grow text-sm text-gray-700 leading-relaxed">
+                    <p class="text-dark text-sm">
+                        <span class="font-semibold">FS Bình</span> đã nhắc đến bạn và những người khác ở một bình luận
+                        trong <span class="font-semibold">Hỗ Trợ Học Tập Community & Students</span>.
+                    </p>
+                    <p class="text-gray-500 text-xs mt-1">2 tuần</p>
+                </div>
+
+                <!-- Unread dot -->
+                <div class="flex-shrink-0 mt-1">
+                    <div class="w-2.5 h-2.5 bg-blue-500 rounded-full shadow-sm"></div>
+                </div>
+            </div>
+
+
+            <!-- Additional notifications (initially hidden) -->
+            <div class="flex items-start gap-3 bg-white hover:bg-gray-50 p-3 rounded-xl shadow-sm transition cursor-pointer border 
+                border-transparent hover:border-gray-200 notification unread hidden-notification">
+
+                <!-- Avatar + Icon -->
+                <div class="flex-shrink-0 relative">
+                    <img src="/img/avatar.jpg" alt="Avatar"
+                         class="w-12 h-12 rounded-full border-2 border-gray-300 shadow-md">
+
+                    <!-- Icon tròn đều, căn giữa hoàn hảo -->
+                    <div
+                        class="absolute -bottom-1.5 -right-1.5 w-7 h-7 bg-gray-600 rounded-full shadow-md flex items-center justify-center">
+                        <i class="bx bx-calendar-event text-white text-[10px]"></i>
+                    </div>
+                </div>
+
+
+                <!-- Content -->
+                <div class="flex-grow text-sm text-gray-700 leading-relaxed">
+                    <p class="text-dark text-sm">
+                        <span class="font-semibold">Cuộc thi lập trình ICPC</span> sẽ diễn ra vào tuần tới. Đăng ký ngay
+                        để tham gia!
+                    </p>
+                    <p class="text-gray-500 text-xs mt-1">2 tuần</p>
+                </div>
+
+                <!-- Unread dot -->
+                <div class="flex-shrink-0 mt-1">
+                    <div class="w-2.5 h-2.5 bg-blue-500 rounded-full shadow-sm"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-gray-700">
+            <button id="loadMoreBtn"
+                    class="w-full py-3 rounded-md primary bg-primary-hover text-light text-center font-semibold shadow-lg 
+                    transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                Load More Notifications
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Add JavaScript for filter functionality -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const btnAll = document.getElementById('btnAll');
+        const btnUnread = document.getElementById('btnUnread');
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        const notifications = document.querySelectorAll('.notification');
+        const hiddenNotifications = document.querySelectorAll('.hidden-notification');
+        let hiddenNotificationsVisible = false;
+
+        // Set initial active state
+        btnAll.classList.add('active');
+        btnUnread.classList.remove('active');
+
+        // Show all notifications by default (except hidden ones)
+        showAllNotifications();
+
+        // Add event listeners to buttons
+        btnAll.addEventListener('click', function () {
+            setActiveButton(btnAll);
+            showAllNotifications();
+        });
+
+        btnUnread.addEventListener('click', function () {
+            setActiveButton(btnUnread);
+            showUnreadNotifications();
+        });
+
+        // Add event listener for "Load More" button
+        loadMoreBtn.addEventListener('click', function () {
+            if (!hiddenNotificationsVisible) {
+                // Show hidden notifications
+                hiddenNotifications.forEach(notification => {
+                    notification.classList.remove('hidden-notification');
+
+                    // If we're in "Unread" mode, only show unread notifications
+                    if (btnUnread.classList.contains('active') && !notification.classList.contains('unread')) {
+                        notification.style.display = 'none';
+                    } else {
+                        notification.style.display = 'flex';
+                    }
+                });
+
+                // Change button text to indicate no more notifications
+                loadMoreBtn.textContent = 'No more notifications';
+                loadMoreBtn.disabled = true;
+                loadMoreBtn.classList.add('opacity-70');
+                hiddenNotificationsVisible = true;
+            }
+        });
+
+        function setActiveButton(activeBtn) {
+            // Update button styles
+            btnAll.classList.remove('active', 'primary');
+            btnUnread.classList.remove('active', 'primary');
+            btnAll.classList.add('bg-gray-400');
+            btnUnread.classList.add('bg-gray-400');
+
+            activeBtn.classList.add('active', 'primary');
+            activeBtn.classList.remove('bg-gray-400');
+        }
+
+        function showAllNotifications() {
+            notifications.forEach(notification => {
+                // Show all non-hidden notifications
+                if (!notification.classList.contains('hidden-notification')) {
+                    notification.style.display = 'flex';
+                }
+            });
+
+            // If hidden notifications are already visible, show them too
+            if (hiddenNotificationsVisible) {
+                hiddenNotifications.forEach(notification => {
+                    notification.style.display = 'flex';
+                });
+            }
+        }
+
+        function showUnreadNotifications() {
+            notifications.forEach(notification => {
+                // For non-hidden notifications, show only unread ones
+                if (!notification.classList.contains('hidden-notification')) {
+                    if (notification.classList.contains('unread')) {
+                        notification.style.display = 'flex';
+                    } else {
+                        notification.style.display = 'none';
+                    }
+                }
+            });
+
+            // If hidden notifications are already visible, apply the same filter
+            if (hiddenNotificationsVisible) {
+                hiddenNotifications.forEach(notification => {
+                    if (notification.classList.contains('unread')) {
+                        notification.style.display = 'flex';
+                    } else {
+                        notification.style.display = 'none';
+                    }
+                });
+            }
+        }
+    });
+</script>

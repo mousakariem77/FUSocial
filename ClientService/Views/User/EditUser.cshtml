@@ -1,0 +1,1047 @@
+@using System.Web
+@model ClientService.DTO.EditUserViewModel
+@{
+    ViewData["Title"] = "Setting Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/css/settingprofile.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+
+<div class="w-full px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-2 mt-6 pb-10">
+    <div
+        class="left-panel w-full lg:w-1/3 lg:min-h-screen border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-[#111827] shadow-lg rounded-lg">
+        <!-- Account Center Section -->
+        <div class="p-6">
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-light mb-2">Account Center</h2>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">
+                Manage account settings and connection experiences across FUSocial technologies like Facebook,
+                Instagram, and FUSocial Horizon.
+            </p>
+            <button data-target="settings-modal" class="open-modal text-primary hover:underline font-medium">Learn
+                more
+            </button>
+        </div>
+
+        <!-- Menu Items -->
+        <div class="px-4">
+            <div class="p-4 rounded space-y-1">
+
+                <!-- Personal Page -->
+                <div id="btn-personalPage"
+                     class="menu-item flex items-center gap-3 px-3 py-3 rounded text-gray-700 dark:text-gray-200 primary-hover hover:text-gray-50
+                        mb-2 dark:hover:bg-gray-800 hover:shadow transition-all duration-200 cursor-pointer group">
+                    <i class="bx bx-user text-xl group-hover:scale-110 transform transition"></i>
+                    <span class="text-base font-medium group-hover:text-primary transition">Change Information</span>
+                </div>
+
+                <!-- Password and Security -->
+                <div id="btn-passwordSecurity"
+                     class="menu-item flex items-center gap-3 px-3 py-3 rounded text-gray-700 dark:text-gray-200 primary-hover hover:text-gray-50
+                        mb-2 dark:hover:bg-gray-800 hover:shadow transition-all duration-200 cursor-pointer group">
+                    <i class="bx bx-shield text-xl group-hover:scale-110 transition"></i>
+                    <span
+                        class="text-base font-medium group-hover:text-primary transition">Passwords and Security</span>
+                </div>
+
+@*                 <div id="btn-myReports" *@
+@*                      class="menu-item flex items-center gap-3 px-3 py-3 rounded text-gray-700 dark:text-gray-200 primary-hover hover:text-gray-50 *@
+@*                         mb-2 dark:hover:bg-gray-800 hover:shadow transition-all duration-200 cursor-pointer group"> *@
+@*                     <i class="bx bx-flag text-xl group-hover:scale-110 transition"></i> *@
+@*                     <span class="text-base font-medium group-hover:text-primary transition">My Reports</span> *@
+@*                 </div> *@
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Right Panel -->
+    <div class="right-panel w-full lg:w-2/3 rounded-lg">
+        <div id="content-personalPage"
+             class="content p-6 bg-white dark:bg-[#111827] min-h-screen text-gray-800 dark:text-gray-100 rounded">
+            <!-- Section Header -->
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">Edit Profile</h2>
+                <div class="flex justify-between">
+                    <p class="text-gray-500 dark:text-gray-400 mb-4">
+                        Update your personal information and profile preferences
+                    </p>
+                </div>
+            </div>
+
+            <!-- Profile Form -->
+            <div class="mt-8">
+                <!-- Profile Photos -->
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-6">Profile Photos</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Avatar -->
+                        <div class="space-y-3">
+                            <label class="block text-gray-600 dark:text-gray-300 font-medium">Avatar</label>
+                            <div class="flex items-center gap-4">
+                                <div class="h-40 w-40 rounded-full overflow-hidden border-2 border-gray-300">
+                                    <img id="profile-picture-preview"
+                                         src="@(Model.User.ProfilePicture ?? "/img/avatar_main.jpg")"
+                                         class="h-full w-full object-cover" alt="Profile Avatar">
+                                </div>
+                                <form asp-action="UploadAvatar" asp-controller="User" method="post"
+                                      enctype="multipart/form-data">
+                                    <input id="avatarImg" type="file" name="file" hidden/>
+                                    <div class="flex flex-col gap-2">
+                                        <button type="button"
+                                                onclick="document.getElementById('profile-picture-input').click()"
+                                                class="bg-blue-100 text-blue-700 px-4 py-2 rounded hover:bg-blue-200 text-sm">
+                                            Upload Image
+                                        </button>
+                                        <input id="profile-picture-input" type="file" accept="image/*"
+                                               class="hidden"
+                                               onchange="previewProfilePicture(event)">
+                                    </div>
+                                </form>
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Recommended: 400x400 pixels</p>
+                        </div>
+
+                        <!-- Cover Photo -->
+                        <div class="space-y-3">
+                            <label class="block text-gray-600 dark:text-gray-300 font-medium">Cover Photo</label>
+                            <div
+                                class="w-full h-48 sm:h-56 md:h-64 rounded overflow-hidden border-2 border-gray-300">
+                                <img id="cover-picture-preview"
+                                     src="@(Model.User.CoverPicture ?? "/img/bg_staff.jpg")"
+                                     class="w-full h-full object-cover"
+                                     alt="Cover Photo">
+                            </div>
+                            <form asp-action="UploadCover" asp-controller="User" method="post"
+                                  enctype="multipart/form-data">
+                                <input id="coverImg" type="file" name="file" hidden/>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button"
+                                            onclick="document.getElementById('cover-picture-input').click()"
+                                            class="bg-blue-100 text-blue-700 px-4 py-2 rounded hover:bg-blue-200 text-sm">
+                                        Upload Image
+                                    </button>
+                                    <input id="cover-picture-input" type="file" accept="image/*"
+                                           class="hidden"
+                                           onchange="previewCoverPicture(event)">
+                                </div>
+                            </form>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Recommended: 820x312 pixels</p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <form asp-action="EditUser" asp-controller="User" method="post"
+                      id="profile-edit-form" class="p-6 space-y-10 -mt-18">
+
+                    <!-- Personal Info -->
+                    <input type="hidden" asp-for="@Model.User.UserId"/>
+                    <input type="hidden" asp-for="@Model.User.Password"/>
+                    <input type="hidden" asp-for="@Model.User.StudentId"/>
+                    <input type="hidden" asp-for="@Model.User.IsDeleted"/>
+                    <input type="hidden" asp-for="@Model.User.ProfilePicture"/>
+                    <input type="hidden" asp-for="@Model.User.CoverPicture"/>
+
+
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Personal Information</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-600 mb-1">Full Name <span
+                                        class="text-red-500">*</span></label>
+                                <input asp-for="@Model.User.FullName" type="text"
+                                       class="w-full px-3 py-2 sm:px-4 sm:py-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                                <span asp-validation-for="@Model.User.FullName"
+                                      class="text-red-500 text-xs block mt-1"></span>
+                            </div>
+                            <div>
+                                <label class="block text-gray-600 mb-1">Username</label>
+                                <input asp-for="@Model.User.Username" type="text"
+                                       class="w-full px-3 py-2 sm:px-4 sm:py-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                                       readonly>
+                                <span asp-validation-for="@Model.User.Username"
+                                      class="text-red-500 text-xs block mt-1"></span>
+                            </div>
+                            <div>
+                                <label class="block text-gray-600 mb-1">Gender</label>
+                                <div class="relative w-full">
+                                    <select asp-for="@Model.User.Gender"
+                                            class="w-full pl-3 pr-10 py-3 text-sm border border-gray-300 dark:border-gray-700 rounded focus:ring-2 focus:outline-none shadow-sm appearance-none bg-white dark:bg-zinc-800 dark:text-white">
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                    <!-- Arrow icon -->
+                                    <div
+                                        class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M6 9l6 6 6-6"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="@Model.User.Gender"
+                                      class="text-red-500 text-xs block mt-1"></span>
+                            </div>
+                            <div>
+                                <label class="block text-gray-600 mb-1">Date of Birth</label>
+                                <input asp-for="@Model.User.DateOfBirth" type="date"
+                                       class="w-full px-3 py-2 sm:px-4 sm:py-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                                <span asp-validation-for="@Model.User.DateOfBirth"
+                                      class="text-red-500 text-xs block mt-1"></span>
+                            </div>
+                            <div>
+                                <label class="block text-gray-600 mb-1">Email <span
+                                        class="text-red-500">*</span></label>
+                                <input asp-for="@Model.User.Email" type="email"
+                                       class="w-full px-3 py-2 sm:px-4 sm:py-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                                <span asp-validation-for="@Model.User.Email"
+                                      class="text-red-500 text-xs block mt-1"></span>
+                            </div>
+                            <div>
+                                <label class="block text-gray-600 mb-1">Phone Number</label>
+                                <input asp-for="@Model.User.PhoneNumber" type="tel"
+                                       class="w-full px-3 py-2 sm:px-4 sm:py-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 focus:outline-none">
+                                <span asp-validation-for="@Model.User.PhoneNumber"
+                                      class="text-red-500 text-xs block mt-1"></span>
+                            </div>
+                            <div>
+                                <label class="block text-gray-600 mb-1">Role</label>
+                                <div class="relative w-full">
+                                    <select asp-for="@Model.User.IsAlumni"
+                                            class="w-full pl-3 pr-10 py-3 text-sm border border-gray-300 rounded focus:ring-2 focus:outline-none shadow-sm appearance-none bg-white">
+                                        <option value="False">Student</option>
+                                        <option value="True">Alumni</option>
+                                    </select>
+                                    <div
+                                        class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M6 9l6 6 6-6"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="@Model.User.IsAlumni"
+                                      class="text-red-500 text-xs block mt-1"></span>
+                            </div>
+                            <div>
+                                <label class="block text-gray-600 mb-1">Campus</label>
+                                <div class="relative w-full">
+                                    <select asp-for="@Model.User.CampusId"
+                                            class="w-full pl-3 pr-10 py-3 text-sm border border-gray-300 rounded focus:ring-2 focus:outline-none shadow-sm appearance-none bg-white">
+                                        @foreach (var campus in Model.Campus)
+                                        {
+                                            <option value="@campus.CampusId">@campus.CampusName</option>
+                                        }
+                                    </select>
+                                    <!-- Arrow icon -->
+                                    <div
+                                        class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M6 9l6 6 6-6"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="@Model.User.CampusId"
+                                      class="text-red-500 text-xs block mt-1"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Actions -->
+                    <div class="flex flex-row justify-end gap-x-3 mt-6 flex-wrap">
+                        <a asp-action="Profile" asp-controller="User"
+                           class="px-6 py-2 border border-gray-300 text-gray-700 rounded hover:bg-gray-100 transition">
+                            Cancel
+                        </a>
+                        <button type="submit"
+                                class="px-6 py-2 primary primary-hover text-light rounded transition">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+
+                <a data-target="deleteConfirmModal"
+                   class="open-modal cursor-pointer text-red-500 hover:text-red-600 text-sm ml-6 -mt-16">
+                    Delete My Account
+                </a>
+            </div>
+        </div>
+
+
+        <form asp-controller="User" asp-action="ChangePassword" method="post">
+
+            <div id="content-passwordSecurity"
+                 class="content hidden p-6 bg-white dark:bg-[#111827] min-h-screen text-gray-800 dark:text-gray-100">
+                <!-- Header -->
+                <h1 class="text-2xl font-semibold mb-6">Passwords and Security</h1>
+
+                <!-- Section: Change Password -->
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-light">Change Password</h2>
+                    </div>
+
+                    <!-- Input fields -->
+                    <div class="space-y-4">
+                        <div class="relative">
+                            <label class="label-floating">Current Password</label>
+                            <input type="password" name="oldPassword" id="Current-password" class="w-full mt-1 p-3 border border-gray-300 rounded focus:ring-2
+                                focus:outline-none" placeholder="••••••••"/>
+                            <button type="button"
+                                    onclick="togglePasswordVisibility('Current-password', 'Current-password-eye')"
+                                    class="absolute top-0 right-3 text-gray-500" tabindex="-1">
+                                <i id="Current-password-eye" class="bx bx-hide mt-5"></i>
+                            </button>
+                            <span class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <div class="relative">
+                            <label class="label-floating">New password</label>
+                            <input type="password" name="newPassword" id="new-password" class="w-full mt-1 p-3 border border-gray-300 rounded focus:ring-2
+                                focus:outline-none" placeholder="••••••••"/>
+                            <button type="button" onclick="togglePasswordVisibility('new-password', 'new-password-eye')"
+                                    class="absolute top-0 right-3 text-gray-500" tabindex="-1">
+                                <i id="new-password-eye" class="bx bx-hide mt-5"></i>
+                            </button>
+                            <span class="text-red-500 text-sm"></span>
+
+                            <!-- Strength Bar -->
+                            <div class="flex items-center mt-2 gap-2">
+                                <div id="password-strength"
+                                     class="password-strength w-full h-2 bg-gray-200 rounded-full">
+                                    <div id="password-strength-bar"
+                                         class="password-strength-bar h-full rounded-full"></div>
+                                </div>
+                                <div id="password-strength-text"
+                                     class="password-strength-text text-sm font-semibold"></div>
+                            </div>
+                        </div>
+
+
+                        <div class="relative">
+                            <label class="label-floating">Confirm Password</label>
+                            <input type="password" name="confirmPassword" id="confirm-password" class="w-full mt-1 p-3 border border-gray-300 rounded focus:ring-2
+                                focus:outline-none" placeholder="••••••••"/>
+                            <button type="button"
+                                    onclick="togglePasswordVisibility('confirm-password', 'confirm-password-eye')"
+                                    class="absolute top-0 right-3 text-gray-500" tabindex="-1">
+                                <i id="confirm-password-eye" class="bx bx-hide mt-5"></i>
+                            </button>
+                            <span class="text-red-500 text-sm"></span>
+                        </div>
+                    </div>
+
+                    <!-- Forgot password link -->
+                    <div class="text-sm font-bold text-end">
+                        <a asp-controller="Auth" asp-action="ForgotPassword" class="text-blue-500 hover:underline">Forgot
+                            your password?</a>
+                    </div>
+
+                    <!-- Save Button -->
+                    <button type="submit"
+                            class="w-full primary primary-hover text-light font-semibold py-3 rounded shadow-sm transition duration-300">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Add this content section after your existing content sections -->
+<div id="content-myReports"
+     class="content hidden p-6 bg-white dark:bg-[#111827] min-h-screen text-gray-800 dark:text-gray-100">
+
+    <!-- Section Header -->
+    <div class="mb-6 flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold mb-2">My Reports</h2>
+            <p class="text-gray-500 dark:text-gray-400">
+                View all reports you have submitted and their current status
+            </p>
+        </div>
+        <button onclick="refreshMyReports()"
+                class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition flex items-center gap-2">
+            <i class="bx bx-refresh"></i>
+            Refresh
+        </button>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="mb-6">
+        <div class="flex flex-wrap border-b border-gray-200 text-sm">
+            <button id="all-reports-tab"
+                    class="report-tab-btn px-4 py-2 font-medium text-blue-600 border-b-2 border-blue-600 bg-blue-50">
+                All Reports (<span id="all-count">0</span>)
+            </button>
+            <button id="pending-reports-tab"
+                    class="report-tab-btn px-4 py-2 font-medium text-gray-500 hover:text-gray-700">
+                Pending (<span id="pending-reports-count">0</span>)
+            </button>
+            <button id="approved-reports-tab"
+                    class="report-tab-btn px-4 py-2 font-medium text-gray-500 hover:text-gray-700">
+                Approved (<span id="approved-count">0</span>)
+            </button>
+            <button id="rejected-reports-tab"
+                    class="report-tab-btn px-4 py-2 font-medium text-gray-500 hover:text-gray-700">
+                Rejected (<span id="rejected-count">0</span>)
+            </button>
+        </div>
+    </div>
+
+    <!-- Reports Container -->
+    <div id="my-reports-container">
+        <div class="text-center py-12 text-gray-500">
+            <i class="bx bx-loader-alt text-5xl mb-4 animate-spin"></i>
+            <p class="text-lg">Loading your reports...</p>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div id="reports-pagination" class="hidden mt-6 flex justify-center items-center gap-2">
+        <button id="prev-page" class="px-3 py-2 border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+            <i class="bx bx-chevron-left"></i>
+        </button>
+        <span id="page-info" class="px-4 py-2 text-gray-600">Page 1 of 1</span>
+        <button id="next-page" class="px-3 py-2 border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+            <i class="bx bx-chevron-right"></i>
+        </button>
+    </div>
+</div>
+<!-- Modal: Account Settings Info -->
+<div id="settings-modal"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6">
+        <!-- Header -->
+        <div class="flex justify-between items-center border-b pb-3 mb-4">
+            <h2 class="text-xl font-semibold text-primary">Account Settings</h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 text-lg font-bold">&times;</button>
+        </div>
+
+        <!-- Content -->
+        <div class="text-gray-700 text-sm space-y-3">
+            <p class="leading-relaxed">
+                This section allows you to manage your personal account preferences.
+            </p>
+
+            <ul class="list-disc list-inside space-y-1">
+                <li><span class="font-medium text-gray-800">Change Information:</span> Update your name, email, and
+                    profile images.
+                </li>
+                <li><span class="font-medium text-gray-800">Change Password:</span> Secure your account by updating your
+                    current password.
+                </li>
+            </ul>
+
+            <p class="italic text-gray-500 text-xs">
+                Any changes you make will take effect immediately after saving.
+            </p>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-right mt-6">
+            <button class="close-modal px-4 py-2 primary primary-hover text-white rounded text-sm">Close</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal -->
+<div id="deleteConfirmModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg shadow-lg w-96 p-6 animate-slideDownFade">
+        <h2 class="text-xl font-semibold text-red-600">Delete Account</h2>
+        <p class="text-gray-700 dark:text-gray-300 mt-2">
+            Are you sure you want to delete your account? This action can’t be undone.
+        </p>
+
+        <!-- Form phải để action ở đây nhưng không được submit nếu chưa nhấn Delete -->
+        <form asp-action="DeleteAccount" asp-controller="Auth" method="post" class="mt-6 flex justify-end gap-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="deleteUserId"/>
+
+            <!-- Nút Cancel phải là type="button", không được mặc định -->
+            <button type="button"
+                    class="close-modal bg-gray-400 hover:bg-gray-500 text-white py-2 px-4 rounded">
+                Cancel
+            </button>
+
+            <!-- Nút Delete là submit -->
+            <button type="submit"
+                    class="bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded">
+                Delete
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<!-- Modal thông báo thành công -->
+<div id="notification-modal-success"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button id="close-success-notification"
+                class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+
+        <!-- Icon thành công -->
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-green-100">
+            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+
+        <h2 id="notification-title-success" class="text-2xl font-semibold mb-4 text-green-600">Update
+            Successful</h2>
+        <p id="notification-message-success" class="text-gray-700 mb-6">Your account has been update
+            successfully.</p>
+        <a id="ok-success-btn"
+           class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition">OK
+        </a>
+    </div>
+</div>
+
+
+<!-- Modal thông báo không thành công -->
+<div id="notification-modal-failure"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button id="close-failure-notification"
+                class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+
+        <!-- Icon không thành công -->
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-red-100">
+            <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+                <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+            </svg>
+        </div>
+
+        <h2 id="notification-title-failure" class="text-2xl font-semibold mb-4 text-red-600">Update Failed</h2>
+        <p id="notification-message-failure" class="text-gray-700 mb-6">There was a problem update your account.
+            Please try again.</p>
+        <button id="ok-failure-btn" class="px-6 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">
+            OK
+        </button>
+    </div>
+</div>
+<script src="~/js/password.js"></script>
+<script src="~/js/notificationScripts.js"></script>
+<script>
+    @if (TempData["Success"] != null && TempData["Success"].ToString().ToLower() == "true")
+    {
+        <text>
+            document.addEventListener('DOMContentLoaded', function () {
+                showSuccessModal();
+            });
+        </text>
+    }
+
+    @if (TempData["Error"] != null && TempData["Error"].ToString().ToLower() == "true")
+    {
+        <text>
+            document.addEventListener('DOMContentLoaded', function () {
+                var errorMessage = '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["ErrorMessage"]?.ToString() ?? "An unknown error occurred!"))';
+                showFailureModal(errorMessage);
+            });
+        </text>
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const menuItems = document.querySelectorAll(".menu-item");
+        const contentItems = document.querySelectorAll(".content");
+
+        function hideAllContents() {
+            contentItems.forEach(item => item.classList.add("hidden"));
+        }
+
+        function updateActiveMenu(selectedItem) {
+            menuItems.forEach(item => {
+                item.classList.remove("active", "primary", "primary-hover");
+            });
+
+            selectedItem.classList.add("active", "primary", "primary-hover");
+        }
+
+        menuItems.forEach(item => {
+            item.addEventListener("click", function () {
+                const contentId = "content-" + this.id.replace("btn-", "");
+                hideAllContents();
+                document.getElementById(contentId).classList.remove("hidden");
+                updateActiveMenu(this);
+            });
+        });
+
+        // Hiển thị mặc định trang cá nhân
+        document.getElementById("content-personalPage").classList.remove("hidden");
+        updateActiveMenu(document.getElementById("btn-personalPage"));
+    });
+
+    setupPasswordStrength('new-password', 'password-strength-bar', 'password-strength-text');
+
+    // Function để preview và upload ảnh avatar
+    function previewProfilePicture(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('profile-picture-preview');
+        const formFileInput = document.getElementById('avatarImg');
+
+        if (file) {
+            if (file.type.startsWith('image/')) {
+                // Validate file size (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    event.target.value = '';
+                    return;
+                }
+
+                // Validate file type
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+                if (!allowedTypes.includes(file.type)) {
+                    event.target.value = '';
+                    return;
+                }
+
+                // Preview image
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+
+                // Transfer file to form input
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                formFileInput.files = dataTransfer.files;
+
+                // Auto submit form
+                formFileInput.closest('form').submit();
+            } else {
+                event.target.value = '';
+            }
+        }
+    }
+
+    // Function để preview và upload ảnh cover
+    function previewCoverPicture(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('cover-picture-preview');
+        const formFileInput = document.getElementById('coverImg');
+
+        if (file) {
+            if (file.type.startsWith('image/')) {
+                // Validate file size (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    event.target.value = '';
+                    return;
+                }
+
+                // Validate file type
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+                if (!allowedTypes.includes(file.type)) {
+                    event.target.value = '';
+                    return;
+                }
+
+                // Preview image
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+
+                // Transfer file to form input
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                formFileInput.files = dataTransfer.files;
+
+                // Auto submit form
+                formFileInput.closest('form').submit();
+            } else {
+                event.target.value = '';
+            }
+        }
+    }
+
+    // Function để xóa ảnh profile
+    function removeProfilePicture() {
+        const preview = document.getElementById('profile-picture-preview');
+        const hiddenInput = document.getElementById('profile-picture-input');
+        const formFileInput = document.getElementById('avatarImg');
+
+        // Reset về ảnh mặc định
+        preview.src = '@(Model.User.ProfilePicture ?? "~/img/avatar_main.jpg")';
+        hiddenInput.value = '';
+        formFileInput.value = '';
+    }
+
+    // Function để xóa ảnh cover
+    function removeCoverPicture() {
+        const preview = document.getElementById('cover-picture-preview');
+        const hiddenInput = document.getElementById('cover-picture-input');
+        const formFileInput = document.getElementById('coverImg');
+
+        // Reset về ảnh mặc định
+        preview.src = '@(Model.User.CoverPicture ?? "~/img/avatar_main.jpg")';
+        hiddenInput.value = '';
+        formFileInput.value = '';
+    }
+
+    // Alternative: Nếu muốn hiển thị loading khi submit
+    document.addEventListener('DOMContentLoaded', function () {
+        // Avatar form submit handler
+        const avatarForm = document.querySelector('form[action*="UploadAvatar"]');
+        if (avatarForm) {
+            avatarForm.addEventListener('submit', function () {
+                showLoading('Đang upload ảnh đại diện...');
+            });
+        }
+
+        // Cover form submit handler
+        const coverForm = document.querySelector('form[action*="UploadCover"]');
+        if (coverForm) {
+            coverForm.addEventListener('submit', function () {
+                showLoading('Đang upload ảnh bìa...');
+            });
+        }
+    });
+
+    // Loading functions
+    function showLoading(message) {
+        const loadingDiv = document.createElement('div');
+        loadingDiv.id = 'loading-overlay';
+        loadingDiv.innerHTML = `
+            <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div class="bg-white rounded-lg p-6 flex items-center gap-3">
+                    <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                    <span class="text-gray-700">${message}</span>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(loadingDiv);
+    }
+
+    function hideLoading() {
+        const loadingDiv = document.getElementById('loading-overlay');
+        if (loadingDiv) {
+            loadingDiv.remove();
+        }
+    }
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentFilter = 'all';
+    let currentPage = 1;
+    let totalPages = 1;
+    const pageSize = 10;
+
+    // Setup report tabs
+    function setupReportTabs() {
+        const tabButtons = document.querySelectorAll('.report-tab-btn');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active state from all tabs
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('text-blue-600', 'border-blue-600', 'bg-blue-50');
+                    btn.classList.add('text-gray-500', 'hover:text-gray-700');
+                });
+
+                // Add active state to clicked tab
+                this.classList.remove('text-gray-500', 'hover:text-gray-700');
+                this.classList.add('text-blue-600', 'border-blue-600', 'bg-blue-50');
+
+                // Set filter and reload
+                if (this.id === 'all-reports-tab') {
+                    currentFilter = 'all';
+                } else if (this.id === 'pending-reports-tab') {
+                    currentFilter = 'pending';
+                } else if (this.id === 'approved-reports-tab') {
+                    currentFilter = 'approved';
+                } else if (this.id === 'rejected-reports-tab') {
+                    currentFilter = 'rejected';
+                }
+
+                currentPage = 1;
+                loadMyReports();
+            });
+        });
+    }
+
+    // Load user's reports
+    window.loadMyReports = async function() {
+        const container = document.getElementById('my-reports-container');
+        
+        try {
+            // Show loading
+            container.innerHTML = `
+                <div class="text-center py-12 text-gray-500">
+                    <i class="bx bx-loader-alt text-5xl mb-4 animate-spin"></i>
+                    <p class="text-lg">Loading your reports...</p>
+                </div>
+            `;
+
+            const response = await fetch(`https://localhost:9999/api/Report/user/@ViewContext.HttpContext.User.Identity.Name?page=${currentPage}&pageSize=${pageSize}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                credentials: 'include'
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const responseText = await response.text();
+            if (!responseText) {
+                throw new Error('Empty response from server');
+            }
+
+            const data = JSON.parse(responseText);
+
+            if (!data.isSuccess) {
+                throw new Error(data.message || 'Failed to load reports');
+            }
+
+            const allReports = data.result || [];
+            
+            // Filter reports based on current filter
+            let filteredReports = allReports;
+            if (currentFilter !== 'all') {
+                filteredReports = allReports.filter(report => 
+                    report.status.toLowerCase() === currentFilter.toLowerCase()
+                );
+            }
+
+            // Update counts
+            updateReportCounts(allReports);
+            
+            // Display reports
+            displayMyReports(filteredReports);
+
+            // Update pagination
+            updatePagination(filteredReports.length);
+
+        } catch (error) {
+            console.error('Error loading reports:', error);
+            container.innerHTML = `
+                <div class="text-center py-12 text-red-500">
+                    <i class="bx bx-error text-5xl mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">Error Loading Reports</h3>
+                    <p class="mb-4">${error.message}</p>
+                    <button onclick="loadMyReports()" 
+                            class="px-6 py-3 bg-blue-500 text-white rounded hover:bg-blue-600 transition">
+                        <i class="bx bx-refresh mr-2"></i>Try Again
+                    </button>
+                </div>
+            `;
+        }
+    };
+
+    // Display reports
+    function displayMyReports(reports) {
+        const container = document.getElementById('my-reports-container');
+
+        if (!reports || reports.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-12 text-gray-500">
+                    <i class="bx bx-file-blank text-5xl mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">No Reports Found</h3>
+                    <p>You haven't submitted any reports${currentFilter !== 'all' ? ` with status "${currentFilter}"` : ''}.</p>
+                </div>
+            `;
+            return;
+        }
+
+        const reportsHtml = reports.map(report => {
+            const statusColor = getStatusColor(report.status);
+            const targetTypeIcon = getTargetTypeIcon(report.targetType);
+            
+            return `
+                <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow mb-4">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="flex-shrink-0">
+                                <i class="${targetTypeIcon} text-2xl text-gray-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800 dark:text-gray-200">
+                                    ${getTargetTypeDisplay(report.targetType)} Report
+                                </h4>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                    Submitted: ${new Date(report.createdAt).toLocaleDateString('en-US', {
+                                        year: 'numeric',
+                                        month: 'short',
+                                        day: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    })}
+                                </p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-medium ${statusColor}">
+                            ${report.status.charAt(0).toUpperCase() + report.status.slice(1)}
+                        </span>
+                    </div>
+
+                    <div class="mb-3">
+                        <p class="text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-3 rounded border-l-4 border-blue-400">
+                            ${report.reason}
+                        </p>
+                    </div>
+
+                    ${report.updatedAt && report.updatedAt !== report.createdAt ? `
+                        <div class="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                            Last updated: ${new Date(report.updatedAt).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            })}
+                        </div>
+                    ` : ''}
+
+                    <div class="flex justify-between items-center">
+                        <div class="text-xs text-gray-500 dark:text-gray-400">
+                            Report ID: #${report.reportId}
+                        </div>
+                        <button onclick="viewReportDetails(${report.reportId})" 
+                                class="px-3 py-1.5 bg-blue-500 text-white text-sm rounded hover:bg-blue-600 transition">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        container.innerHTML = reportsHtml;
+    }
+
+    // Update report counts
+    function updateReportCounts(reports) {
+        const allCount = reports.length;
+        const pendingCount = reports.filter(r => r.status.toLowerCase() === 'pending').length;
+        const approvedCount = reports.filter(r => r.status.toLowerCase() === 'approved').length;
+        const rejectedCount = reports.filter(r => r.status.toLowerCase() === 'rejected').length;
+
+        document.getElementById('all-count').textContent = allCount;
+        document.getElementById('pending-reports-count').textContent = pendingCount;
+        document.getElementById('approved-count').textContent = approvedCount;
+        document.getElementById('rejected-count').textContent = rejectedCount;
+    }
+
+    // Get status color
+    function getStatusColor(status) {
+        switch(status.toLowerCase()) {
+            case 'pending': return 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300';
+            case 'approved': return 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300';
+            case 'rejected': return 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300';
+            case 'read': return 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300';
+            default: return 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300';
+        }
+    }
+
+    // Get target type icon
+    function getTargetTypeIcon(targetType) {
+        switch(targetType.toLowerCase()) {
+            case 'user': return 'bx bx-user';
+            case 'post': return 'bx bx-file';
+            case 'comment': return 'bx bx-comment';
+            case 'group': return 'bx bx-group';
+            case 'membergroup': return 'bx bx-user-check';
+            case 'document': return 'bx bx-file-blank';
+            default: return 'bx bx-flag';
+        }
+    }
+
+    // Get target type display name
+    function getTargetTypeDisplay(targetType) {
+        switch(targetType.toLowerCase()) {
+            case 'user': return 'User';
+            case 'post': return 'Post';
+            case 'comment': return 'Comment';
+            case 'group': return 'Group';
+            case 'membergroup': return 'Group Member';
+            case 'document': return 'Document';
+            default: return 'Content';
+        }
+    }
+
+    // Update pagination
+    function updatePagination(totalItems) {
+        totalPages = Math.ceil(totalItems / pageSize);
+        const paginationDiv = document.getElementById('reports-pagination');
+        const pageInfo = document.getElementById('page-info');
+        const prevBtn = document.getElementById('prev-page');
+        const nextBtn = document.getElementById('next-page');
+
+        if (totalPages <= 1) {
+            paginationDiv.classList.add('hidden');
+        } else {
+            paginationDiv.classList.remove('hidden');
+            pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+            
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= totalPages;
+        }
+    }
+
+    // Pagination handlers
+    document.getElementById('prev-page').addEventListener('click', function() {
+        if (currentPage > 1) {
+            currentPage--;
+            loadMyReports();
+        }
+    });
+
+    document.getElementById('next-page').addEventListener('click', function() {
+        if (currentPage < totalPages) {
+            currentPage++;
+            loadMyReports();
+        }
+    });
+
+    // View report details
+    window.viewReportDetails = function(reportId) {
+        // You can customize this based on your routing
+        window.open(`/Report/Details/${reportId}`, '_blank');
+    };
+
+    // Refresh reports
+    window.refreshMyReports = function() {
+        currentPage = 1;
+        loadMyReports();
+    };
+
+    // Initialize when My Reports section is activated
+    setupReportTabs();
+
+    // Load reports when My Reports tab is first shown
+    const myReportsBtn = document.getElementById('btn-myReports');
+    if (myReportsBtn) {
+        myReportsBtn.addEventListener('click', function() {
+            // Small delay to ensure content is visible
+            setTimeout(() => {
+                if (document.getElementById('my-reports-container').innerHTML.includes('Loading')) {
+                    loadMyReports();
+                }
+            }, 100);
+        });
+    }
+});
+</script>

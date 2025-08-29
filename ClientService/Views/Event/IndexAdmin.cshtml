@@ -1,0 +1,883 @@
+@model ClientService.DTO.AdminEventIndexViewModel
+@{
+    ViewData["Title"] = "Event Management - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+
+@{
+    var pendingPage = Model.PendingPagination?.Page ?? 1;
+    var pendingTotal = Model.PendingPagination?.TotalPages ?? 1;
+
+    var approvedPage = Model.ApprovedPagination?.Page ?? 1;
+    var approvedTotal = Model.ApprovedPagination?.TotalPages ?? 1;
+
+    var rejectedPage = Model.RejectedPagination?.Page ?? 1;
+    var rejectedTotal = Model.RejectedPagination?.TotalPages ?? 1;
+}
+
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Manage Events
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <!-- Search & Filter Container -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- Search & Title -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-2xl font-semibold text-gray-800 dark:text-white">Search & Filter</h3>
+                        </div>
+
+                        <form asp-action="SearchEvent" method="get" class="flex gap-3">
+                            <div class="relative w-full">
+                                <input type="text" name="searchTerm" value="@ViewData["searchTerm"]"
+                                       placeholder="Search by title Event"
+                                       class="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-gray-100 dark:bg-zinc-700 border border-gray-300 dark:border-zinc-600 focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800 dark:text-white placeholder:text-gray-400 dark:placeholder:text-zinc-400" />
+                                <i class="bx bx-search-alt absolute left-3 top-2.5 text-lg text-gray-500 dark:text-zinc-300"></i>
+                            </div>
+
+                            <!-- Hidden field để lưu active tab hiện tại -->
+                            <input type="hidden" name="activeTab" id="currentActiveTab" value="approved" />
+
+                            <button type="submit"
+                                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
+                                Search
+                            </button>
+
+                            <a asp-controller="Event" asp-action="IndexAdmin"
+                               class="p-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg flex items-center justify-center transition"
+                               title="Reset Filters">
+                                <i class="bx bx-refresh text-xl"></i>
+                            </a>
+                        </form>
+                    </div>
+
+                    <!-- Filter Button -->
+                    <div class="flex lg:justify-end items-start pt-6 lg:pt-0">
+                        <button data-target="filterModal"
+                                class="open-modal inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 px-4 rounded-lg transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 13.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 019 17v-3.586L3.293 6.707A1 1 0 013 6V4z" />
+                            </svg>
+                            Filter
+                        </button>
+                    </div>
+                </div>
+                <nav class="mt-5 flex space-x-8" aria-label="Tabs">
+                    <button onclick="showTab('pending')" id="pending-tab"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                        🕒 Pending Events (@Model.PendingEvents.Count)
+                    </button>
+                    <button onclick="showTab('approved')" id="approved-tab"
+                            class="tab-button border-blue-500 text-blue-600 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                        ✅ Approved Events (@Model.ApprovedEvents.Count)
+                    </button>
+                    <button onclick="showTab('rejected')" id="rejected-tab"
+                            class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                        ❌ Rejected Events (@Model.RejectedEvents.Count)
+                    </button>
+                </nav>
+            </div>
+
+
+            <!-- Pending Events Tab -->
+            <div id="pending-content" class="tab-content bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg"
+                 style="min-height: 310px; display: none;">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                    🕒 Pending Events - Awaiting Review
+                </h3>
+                <div class="overflow-x-auto" style="min-height: 340px;">
+                    <table class="w-full border-collapse border border-gray-200">
+                        <thead>
+                        <tr class="bg-yellow-100 dark:bg-yellow-900 text-gray-600 dark:text-gray-300 text-sm">
+                            <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Title</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Location</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Start Time</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">End Time</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Creator</th>
+                            <th class="border border-gray-200 px-4 py-2 text-center">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-sm text-gray-700 dark:text-gray-300">
+                        @if (Model.PendingEvents.Any())
+                        {
+                            @foreach (var item in Model.PendingEvents)
+                            {
+                                <tr class="hover:bg-gray-100 dark:hover:bg-gray-800">
+                                    <td class="border border-gray-200 px-4 py-2">@item.EventId</td>
+                                    <td class="border border-gray-200 px-4 py-2 font-semibold">
+                                        <span class="inline-flex items-center gap-2">
+                                            @item.Name
+                                            <span
+                                                class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                Pending
+                                            </span>
+                                        </span>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2">@item.Location</td>
+                                    <td class="border border-gray-200 px-4 py-2">@item.StartDate?.ToString("MMM dd, yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">@item.EndDate?.ToString("MMM dd, yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        <div class="flex items-center">
+                                            <!-- Avatar -->
+                                            <img
+                                                src="@(string.IsNullOrEmpty(item.CreatorAvatar) ? "/img/avatar_main.jpg" : item.CreatorAvatar)"
+                                                alt="Avatar"
+                                                class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-300">
+
+                                            <!-- Thông tin người dùng -->
+                                            <div>
+                                                <span class="font-semibold text-gray-800 dark:text-white block">
+                                                    <a href="@Url.Action("DetailAdmin", "User", new { id = item.CreateBy })">@item.CreatorFullName</a>
+                                                </span>
+                                                <span
+                                                    class="text-sm text-gray-600 dark:text-gray-300">@item.CreatorEmail</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2 text-center">
+                                        <div class="relative">
+                                            <button class="px-2 py-1 text-black focus:outline-none"
+                                                    onclick="toggleDropdown(this)">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <div
+                                                class="absolute hidden mt-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 rounded shadow-lg w-40 z-50"
+                                                style="margin-left: -7rem; top: 1.3rem;">
+                                                <a asp-controller="Event" asp-action="DetailsAdmin"
+                                                   asp-route-id="@item.EventId"
+                                                   class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">
+                                                    Details</a>
+                                                <a asp-controller="Event" asp-action="EditAdmin"
+                                                   asp-route-id="@item.EventId"
+                                                   class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">
+                                                    Edit</a>
+                                                <button data-target="deleteConfirmModal" data-event-id="@item.EventId"
+                                                        data-event-name="@item.Name"
+                                                        class="block w-full px-4 py-2 text-sm text-center
+                                                    @(item.IsDelete
+                                                                                                                       ? "text-gray-400 cursor-not-allowed pointer-events-none cursor-not-allowed"
+                                                                                                                       : "open-modal text-red-700 hover:bg-red-700 hover:text-white hover:font-bold dark:hover:bg-gray-600 cursor-pointer")">
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">There is currently no information to display in this
+                                            table.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination for each tab -->
+                <div class="pt-2">
+                    @if (Model.PendingEvents.Any())
+                    {
+                        <!-- Pagination -->
+                        <div class="flex justify-end items-center mt-4">
+                            <!-- Nút trước -->
+                            <a href="@Url.Action("IndexAdmin", new { pendingPage = pendingPage - 1, approvedPage, rejectedPage, activeTab = "pending" })"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 hover:text-gray-50 rounded hover:bg-blue-600 dark:hover:text-gray-5 dark:hover:bg-gray-600
+                            @(pendingPage <= 1 ? "pointer-events-none opacity-50" : "")">
+                                Prev
+                            </a>
+
+                            <!-- Nút số trang -->
+                            @for (var i = 1; i <= pendingTotal; i++)
+                            {
+                                <a href="@Url.Action("IndexAdmin", new { pendingPage = i, approvedPage, rejectedPage, activeTab = "pending" })"
+                                   class="px-4 py-2 mx-1 @(i == pendingPage ? "bg-blue-500 text-gray-50 dark:hover:text-gray-50 dark:hover:bg-gray-600 dark:bg-gray-900" : "bg-gray-100 hover:text-gray-50 text-gray-600 dark:hover:text-gray-50 dark:hover:bg-gray-600") rounded hover:bg-blue-600">
+                                    @i
+                                </a>
+                            }
+
+                            <!-- Nút tiếp -->
+                            <a href="@Url.Action("IndexAdmin", new { pendingPage = pendingPage + 1, approvedPage, rejectedPage, activeTab = "pending" })"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 hover:text-gray-50 rounded hover:bg-blue-600 dark:hover:text-gray-5 dark:hover:bg-gray-600
+                            @(pendingPage >= pendingTotal ? "pointer-events-none opacity-50" : "")">
+                                Next
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Approved Events Tab -->
+            <div id="approved-content" class="tab-content bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg"
+                 style="min-height: 310px;">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                    ✅ Approved Events - Live & Active
+                </h3>
+                <div class="overflow-x-auto" style="min-height: 340px;">
+                    <table class="w-full border-collapse border border-gray-200">
+                        <thead>
+                        <tr class="bg-green-100 dark:bg-green-900 text-gray-600 dark:text-gray-300 text-sm">
+                            <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Title</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Location</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Start Time</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">End Time</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Creator</th>
+                            <th class="border border-gray-200 px-4 py-2 text-center">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-sm text-gray-700 dark:text-gray-300">
+                        @if (Model.ApprovedEvents.Any())
+                        {
+                            @foreach (var item in Model.ApprovedEvents)
+                            {
+                                <tr class="hover:bg-gray-100 dark:hover:bg-gray-800">
+                                    <td class="border border-gray-200 px-4 py-2">@item.EventId</td>
+                                    <td class="border border-gray-200 px-4 py-2 font-semibold">
+                                        <span class="inline-flex items-center gap-2">
+                                            @item.Name
+                                            <span
+                                                class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                Approved
+                                            </span>
+                                        </span>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2">@item.Location</td>
+                                    <td class="border border-gray-200 px-4 py-2">@item.StartDate?.ToString("MMM dd, yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">@item.EndDate?.ToString("MMM dd, yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        <div class="flex items-center">
+                                            <!-- Avatar -->
+                                            <img
+                                                src="@(string.IsNullOrEmpty(item.CreatorAvatar) ? "/img/avatar_main.jpg" : item.CreatorAvatar)"
+                                                alt="Avatar"
+                                                class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-300">
+
+                                            <!-- Thông tin người dùng -->
+                                            <div>
+                                                <span class="font-semibold text-gray-800 dark:text-white block">
+                                                    <a href="@Url.Action("DetailAdmin", "User", new { id = item.CreateBy })">@item.CreatorFullName</a>
+                                                </span>
+                                                <span
+                                                    class="text-sm text-gray-600 dark:text-gray-300">@item.CreatorEmail</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2 text-center">
+                                        <div class="relative">
+                                            <button class="px-2 py-1 text-black focus:outline-none"
+                                                    onclick="toggleDropdown(this)">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <div
+                                                class="absolute hidden mt-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 rounded shadow-lg w-40 z-50"
+                                                style="margin-left: -7rem; top: 1.3rem;">
+                                                <a asp-controller="Event" asp-action="DetailsAdmin"
+                                                   asp-route-id="@item.EventId"
+                                                   class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">
+                                                    View Details</a>
+                                                <a asp-controller="Event" asp-action="EditAdmin"
+                                                   asp-route-id="@item.EventId"
+                                                   class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">
+                                                    Edit</a>
+                                                <button data-target="deleteConfirmModal" data-event-id="@item.EventId"
+                                                        data-event-name="@item.Name"
+                                                        class="block w-full px-4 py-2 text-sm text-center
+                                                    @(item.IsDelete
+                                                                                                                       ? "text-gray-400 cursor-not-allowed pointer-events-none cursor-not-allowed"
+                                                                                                                       : "open-modal text-red-700 hover:bg-red-700 hover:text-white hover:font-bold dark:hover:bg-gray-600 cursor-pointer")">
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">There is currently no information to display in this
+                                            table.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination for each tab -->
+                <div class="pt-2">
+                    @if (Model.ApprovedEvents.Any())
+                    {
+                        <!-- Pagination -->
+                        <div class="flex justify-end items-center mt-4">
+                            <!-- Nút trước -->
+                            <a href="@Url.Action("IndexAdmin", new { pendingPage, approvedPage = approvedPage - 1, rejectedPage, activeTab = "approved" })"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 hover:text-gray-50 rounded hover:bg-blue-600 dark:hover:text-gray-5 dark:hover:bg-gray-600
+                            @(approvedPage <= 1 ? "pointer-events-none opacity-50" : "")">
+                                Prev
+                            </a>
+
+                            <!-- Nút số trang -->
+                            @for (var i = 1; i <= approvedTotal; i++)
+                            {
+                                <a href="@Url.Action("IndexAdmin", new { pendingPage, approvedPage = i, rejectedPage, activeTab = "approved" })"
+                                   class="px-4 py-2 mx-1 @(i == approvedPage ? "bg-blue-500 text-gray-50 dark:hover:text-gray-50 dark:hover:bg-gray-600 dark:bg-gray-900" : "bg-gray-100 hover:text-gray-50 text-gray-600 dark:hover:text-gray-50 dark:hover:bg-gray-600") rounded hover:bg-blue-600">
+                                    @i
+                                </a>
+                            }
+
+                            <!-- Nút tiếp -->
+                            <a href="@Url.Action("IndexAdmin", new { pendingPage, approvedPage = approvedPage + 1, rejectedPage, activeTab = "approved" })"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 hover:text-gray-50 rounded hover:bg-blue-600 dark:hover:text-gray-5 dark:hover:bg-gray-600
+                            @(approvedPage >= approvedTotal ? "pointer-events-none opacity-50" : "")">
+                                Next
+                            </a>
+                        </div>
+                    }
+                </div>
+
+            </div>
+
+            <!-- Rejected Events Tab -->
+            <div id="rejected-content" class="tab-content bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg"
+                 style="min-height: 310px; display: none;">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex items-center gap-2">
+                    ❌ Rejected Events - Not Approved
+                </h3>
+                <div class="overflow-x-auto" style="min-height: 340px;">
+                    <table class="w-full border-collapse border border-gray-200">
+                        <thead>
+                        <tr class="bg-red-100 dark:bg-red-900 text-gray-600 dark:text-gray-300 text-sm">
+                            <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Title</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Location</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Start Time</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">End Time</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Creator</th>
+                            <th class="border border-gray-200 px-4 py-2 text-center">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-sm text-gray-700 dark:text-gray-300">
+                        @if (Model.RejectedEvents.Any())
+                        {
+                            @foreach (var item in Model.RejectedEvents)
+                            {
+                                <tr class="hover:bg-gray-100 dark:hover:bg-gray-800">
+                                    <td class="border border-gray-200 px-4 py-2">@item.EventId</td>
+                                    <td class="border border-gray-200 px-4 py-2 font-semibold">
+                                        <span class="inline-flex items-center gap-2">
+                                            @item.Name
+                                            <span
+                                                class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                Rejected
+                                            </span>
+                                        </span>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2">@item.Location</td>
+                                    <td class="border border-gray-200 px-4 py-2">@item.StartDate?.ToString("MMM dd, yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">@item.EndDate?.ToString("MMM dd, yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        <div class="flex items-center">
+                                            <!-- Avatar -->
+                                            <img
+                                                src="@(string.IsNullOrEmpty(item.CreatorAvatar) ? "/img/avatar_main.jpg" : item.CreatorAvatar)"
+                                                alt="Avatar"
+                                                class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-300">
+
+                                            <!-- Thông tin người dùng -->
+                                            <div>
+                                                <span class="font-semibold text-gray-800 dark:text-white block">
+                                                    <a href="@Url.Action("DetailAdmin", "User", new { id = item.CreateBy })">@item.CreatorFullName</a>
+                                                </span>
+                                                <span
+                                                    class="text-sm text-gray-600 dark:text-gray-300">@item.CreatorEmail</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2 text-center">
+                                        <div class="relative">
+                                            <button class="px-2 py-1 text-black focus:outline-none"
+                                                    onclick="toggleDropdown(this)">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <div
+                                                class="absolute hidden mt-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 rounded shadow-lg w-40 z-50"
+                                                style="margin-left: -7rem; top: 1.3rem;">
+                                                <a asp-controller="Event" asp-action="DetailsAdmin"
+                                                   asp-route-id="@item.EventId"
+                                                   class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">
+                                                    View Details</a>
+                                                <a asp-controller="Event" asp-action="EditAdmin"
+                                                   asp-route-id="@item.EventId"
+                                                   class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">
+                                                    Edit</a>
+                                                <button data-target="deleteConfirmModal" data-event-id="@item.EventId"
+                                                        data-event-name="@item.Name"
+                                                        class="block w-full px-4 py-2 text-sm text-center
+                                                    @(item.IsDelete
+                                                                                                                       ? "text-gray-400 cursor-not-allowed pointer-events-none cursor-not-allowed"
+                                                                                                                       : "open-modal text-red-700 hover:bg-red-700 hover:text-white hover:font-bold dark:hover:bg-gray-600 cursor-pointer")">
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">There is currently no information to display in this
+                                            table.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination for each tab -->
+                <div class="pt-2">
+                    @if (Model.RejectedEvents.Any())
+                    {
+                        <!-- Pagination -->
+                        <div class="flex justify-end items-center mt-4">
+                            <!-- Nút trước -->
+                            <a href="@Url.Action("IndexAdmin", new { pendingPage, approvedPage, rejectedPage = rejectedPage - 1, activeTab = "rejected" })"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 hover:text-gray-50 rounded hover:bg-blue-600 dark:hover:text-gray-5 dark:hover:bg-gray-600
+                @(rejectedPage <= 1 ? "pointer-events-none opacity-50" : "")">
+                                Prev
+                            </a>
+
+                            <!-- Nút số trang -->
+                            @for (var i = 1; i <= rejectedTotal; i++)
+                            {
+                                <a href="@Url.Action("IndexAdmin", new { pendingPage, approvedPage, rejectedPage = i, activeTab = "rejected" })"
+                                   class="px-4 py-2 mx-1 @(i == rejectedPage ? "bg-blue-500 text-gray-50 dark:hover:text-gray-50 dark:hover:bg-gray-600 dark:bg-gray-900" : "bg-gray-100 hover:text-gray-50 text-gray-600 dark:hover:text-gray-50 dark:hover:bg-gray-600") rounded hover:bg-blue-600">
+                                    @i
+                                </a>
+                            }
+
+                            <!-- Nút tiếp -->
+                            <a href="@Url.Action("IndexAdmin", new { pendingPage, approvedPage, rejectedPage = rejectedPage + 1, activeTab = "rejected" })"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 hover:text-gray-50 rounded hover:bg-blue-600 dark:hover:text-gray-5 dark:hover:bg-gray-600
+                @(rejectedPage >= rejectedTotal ? "pointer-events-none opacity-50" : "")">
+                                Next
+                            </a>
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteConfirmModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 rounded-xl shadow-lg w-96 p-6">
+        <h2 class="text-xl font-semibold text-red-600">Confirm Event Deletion</h2>
+        <p class="text-gray-700 dark:text-gray-300 mt-2">
+            Are you sure you want to delete the event "<strong id="eventNameToDelete"></strong>"? This action cannot be
+            undone.
+        </p>
+
+        <!-- Form with POST method -->
+        <form method="post" asp-controller="Event" asp-action="Delete" id="deleteEventForm" class="mt-6">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="eventIdToDelete"/>
+            <div class="flex justify-end gap-3">
+                <button type="button" class="close-modal bg-gray-400 hover:bg-gray-500 text-white py-2 px-4 rounded-lg">
+                    Cancel
+                </button>
+                <button type="submit" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg">Delete Event
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Filter Modal và các modal khác giữ nguyên như cũ -->
+<div id="filterModal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 w-full max-w-2xl rounded-md shadow-xl relative px-6 py-8 animate-slideDownFade">
+        <!-- Close Button -->
+        <button class="close-modal absolute top-4 right-4 text-gray-400 hover:text-red-500 text-2xl font-bold">
+            ✕
+        </button>
+
+        <!-- Header -->
+        <h2 class="text-2xl font-semibold mb-6 text-gray-800 dark:text-white flex items-center gap-2">
+            <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 13.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 019 17v-3.586L3.293 6.707A1 1 0 013 6V4z" />
+            </svg>
+            Advanced Filters
+        </h2>
+
+        <!-- Filter Form -->
+        <form asp-action="SearchEvent" method="get" class="space-y-6" id="filterForm">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Search Term -->
+                <div class="md:col-span-2">
+                    <label for="searchTerm" class="block mb-1 text-sm text-gray-600 dark:text-gray-300">
+                        Search
+                    </label>
+                    <input type="text" name="searchTerm" id="searchTerm" value="@ViewData["searchTerm"]"
+                           placeholder="Search by event title..."
+                           class="w-full px-4 py-2 border border-gray-300 dark:bg-gray-800 dark:text-white rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                </div>
+
+                <!-- Event Type -->
+                <div>
+                    <label for="eventType" class="block mb-1 text-sm text-gray-600 dark:text-gray-300">Event Type</label>
+                    <select name="eventType" id="eventType"
+                            class="w-full px-4 py-2 border border-gray-300 dark:bg-gray-800 dark:text-white rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="all"
+                                selected="@(string.IsNullOrEmpty(ViewBag.SelectedEventType?.ToString()) || ViewBag.SelectedEventType?.ToString() == "all")">
+                            All Types
+                        </option>
+                        <option value="Workshop" selected="@(ViewBag.SelectedEventType?.ToString() == "Workshop")">Workshop</option>
+                        <option value="Seminar" selected="@(ViewBag.SelectedEventType?.ToString() == "Seminar")">Seminar</option>
+                        <option value="Meetup" selected="@(ViewBag.SelectedEventType?.ToString() == "Meetup")">Meetup</option>
+                        <option value="Competition" selected="@(ViewBag.SelectedEventType?.ToString() == "Competition")">Competition</option>
+                        <option value="Conference" selected="@(ViewBag.SelectedEventType?.ToString() == "Conference")">Conference</option>
+                        <option value="Training" selected="@(ViewBag.SelectedEventType?.ToString() == "Training")">Training</option>
+                        <option value="Hackathon" selected="@(ViewBag.SelectedEventType?.ToString() == "Hackathon")">Hackathon</option>
+                        <option value="Networking" selected="@(ViewBag.SelectedEventType?.ToString() == "Networking")">Networking</option>
+                        <option value="Talkshow" selected="@(ViewBag.SelectedEventType?.ToString() == "Talkshow")">Talkshow</option>
+                        <option value="Webinar" selected="@(ViewBag.SelectedEventType?.ToString() == "Webinar")">Webinar</option>
+                    </select>
+                </div>
+
+                <!-- Location -->
+                <div>
+                    <label for="campus" class="block mb-1 text-sm text-gray-600 dark:text-gray-300">Location</label>
+                    <select name="campus" id="campus"
+                            class="w-full px-4 py-2 border border-gray-300 dark:bg-gray-800 dark:text-white rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="all"
+                                selected="@(ViewBag.SelectedCampus?.ToString() == "all" || string.IsNullOrEmpty(ViewBag.SelectedCampus?.ToString()))">
+                            All Campuses
+                        </option>
+                        <option value="Ha Noi" selected="@(ViewBag.SelectedCampus?.ToString() == "Ha Noi")">Ha Noi</option>
+                        <option value="Da Nang" selected="@(ViewBag.SelectedCampus?.ToString() == "Da Nang")">Da Nang</option>
+                        <option value="Quy Nhon" selected="@(ViewBag.SelectedCampus?.ToString() == "Quy Nhon")">Quy Nhon</option>
+                        <option value="TP.Ho Chi Minh" selected="@(ViewBag.SelectedCampus?.ToString() == "TP.Ho Chi Minh")">TP.Ho Chi Minh</option>
+                        <option value="Can Tho" selected="@(ViewBag.SelectedCampus?.ToString() == "Can Tho")">Can Tho</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Hidden field để lưu active tab hiện tại cho filter form -->
+            <input type="hidden" name="activeTab" id="filterActiveTab" value="approved" />
+
+            <!-- Buttons -->
+            <div class="flex justify-end gap-3 pt-4">
+                <a asp-action="IndexAdmin"
+                   class="bg-gray-300 hover:bg-gray-400 text-gray-800 dark:bg-zinc-600 dark:hover:bg-zinc-500 dark:text-white px-4 py-2 rounded-md transition">
+                    Reset
+                </a>
+                <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-md transition">
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+<!-- Success/Error modals giữ nguyên như code cũ -->
+
+<script>
+    // Tab functionality
+    function showTab(tabName) {
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.style.display = 'none';
+        });
+
+        // Remove active styles from all tabs
+        document.querySelectorAll('.tab-button').forEach(tab => {
+            tab.classList.remove('border-blue-500', 'text-blue-600');
+            tab.classList.add('border-transparent', 'text-gray-500');
+        });
+
+        // Show selected tab content
+        document.getElementById(tabName + '-content').style.display = 'block';
+
+        // Add active styles to selected tab
+        const activeTab = document.getElementById(tabName + '-tab');
+        activeTab.classList.remove('border-transparent', 'text-gray-500');
+        activeTab.classList.add('border-blue-500', 'text-blue-600');
+    }
+
+    // Initialize with approved tab shown
+    document.addEventListener('DOMContentLoaded', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const activeTab = urlParams.get("activeTab");
+
+        if (activeTab === "pending") {
+            showTab("pending");
+        } else if (activeTab === "approved") {
+            showTab("approved");
+        } else if (activeTab === "rejected") {
+            showTab("rejected");
+        } else {
+            showTab("approved"); // default
+        }
+
+        // Modal logic giữ nguyên...
+        const openModalBtns = document.querySelectorAll('.open-modal');
+        const closeModalBtns = document.querySelectorAll('.close-modal');
+        const modals = document.querySelectorAll('.modal');
+
+        openModalBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const targetModalId = this.getAttribute('data-target');
+                const eventId = this.getAttribute('data-event-id');
+                const eventName = this.getAttribute('data-event-name');
+
+                if (targetModalId === 'deleteConfirmModal') {
+                    document.getElementById('eventIdToDelete').value = eventId;
+                    document.getElementById('eventNameToDelete').textContent = eventName;
+                }
+
+                const targetModal = document.getElementById(targetModalId);
+                if (targetModal) {
+                    targetModal.classList.remove('hidden');
+                }
+            });
+        });
+
+        closeModalBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const modal = this.closest('.modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        modals.forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                }
+            });
+        });
+    });
+
+
+    // Dropdown toggle function
+    function toggleDropdown(button) {
+        const dropdown = button.nextElementSibling;
+
+        // Close all other dropdowns
+        document.querySelectorAll('.absolute.mt-2').forEach(dd => {
+            if (dd !== dropdown) {
+                dd.classList.add('hidden');
+            }
+        });
+
+        // Toggle current dropdown
+        dropdown.classList.toggle('hidden');
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (e) {
+            if (!button.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    }
+</script>
+
+<script>
+    // Tab functionality với tracking active tab
+    function showTab(tabName) {
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.style.display = 'none';
+        });
+
+        // Remove active styles from all tabs
+        document.querySelectorAll('.tab-button').forEach(tab => {
+            tab.classList.remove('border-blue-500', 'text-blue-600');
+            tab.classList.add('border-transparent', 'text-gray-500');
+        });
+
+        // Show selected tab content
+        document.getElementById(tabName + '-content').style.display = 'block';
+
+        // Add active styles to selected tab
+        const activeTab = document.getElementById(tabName + '-tab');
+        activeTab.classList.remove('border-transparent', 'text-gray-500');
+        activeTab.classList.add('border-blue-500', 'text-blue-600');
+
+        // Update hidden fields với tab hiện tại cho cả search và filter forms
+        const currentActiveTabField = document.getElementById('currentActiveTab');
+        const filterActiveTabField = document.getElementById('filterActiveTab');
+
+        if (currentActiveTabField) {
+            currentActiveTabField.value = tabName;
+        }
+        if (filterActiveTabField) {
+            filterActiveTabField.value = tabName;
+        }
+    }
+
+    // Initialize with correct tab
+    document.addEventListener('DOMContentLoaded', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const activeTabFromUrl = urlParams.get("activeTab");
+        const activeTabFromServer = '@ViewBag.ActiveTab';
+
+        // Xác định tab nào cần show - ưu tiên từ server (search result) rồi đến URL
+        let tabToShow = "approved"; // default
+        if (activeTabFromServer && activeTabFromServer !== '' && activeTabFromServer !== 'null') {
+            tabToShow = activeTabFromServer;
+        } else if (activeTabFromUrl === "pending" || activeTabFromUrl === "approved" || activeTabFromUrl === "rejected") {
+            tabToShow = activeTabFromUrl;
+        }
+
+        // Show tab và update hidden fields
+        showTab(tabToShow);
+
+        // Modal logic
+        const openModalBtns = document.querySelectorAll('.open-modal');
+        const closeModalBtns = document.querySelectorAll('.close-modal');
+        const modals = document.querySelectorAll('.modal');
+
+        openModalBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const targetModalId = this.getAttribute('data-target');
+                const eventId = this.getAttribute('data-event-id');
+                const eventName = this.getAttribute('data-event-name');
+
+                if (targetModalId === 'deleteConfirmModal') {
+                    document.getElementById('eventIdToDelete').value = eventId;
+                    document.getElementById('eventNameToDelete').textContent = eventName;
+                }
+
+                // Khi mở filter modal, cập nhật activeTab cho filter form
+                if (targetModalId === 'filterModal') {
+                    const currentTab = getCurrentActiveTab();
+                    const filterActiveTabField = document.getElementById('filterActiveTab');
+                    if (filterActiveTabField) {
+                        filterActiveTabField.value = currentTab;
+                    }
+                }
+
+                const targetModal = document.getElementById(targetModalId);
+                if (targetModal) {
+                    targetModal.classList.remove('hidden');
+                }
+            });
+        });
+
+        closeModalBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const modal = this.closest('.modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        modals.forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                }
+            });
+        });
+    });
+
+    // Helper function để lấy tab hiện tại đang active
+    function getCurrentActiveTab() {
+        const activeTabButton = document.querySelector('.tab-button.border-blue-500');
+        if (activeTabButton) {
+            const tabId = activeTabButton.id;
+            return tabId.replace('-tab', ''); // Loại bỏ "-tab" để lấy tên tab
+        }
+        return 'approved'; // default
+    }
+
+    // Dropdown toggle function
+    function toggleDropdown(button) {
+        const dropdown = button.nextElementSibling;
+
+        // Close all other dropdowns
+        document.querySelectorAll('.absolute.mt-2').forEach(dd => {
+            if (dd !== dropdown) {
+                dd.classList.add('hidden');
+            }
+        });
+
+        // Toggle current dropdown
+        dropdown.classList.toggle('hidden');
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (e) {
+            if (!button.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    }
+</script>

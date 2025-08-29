@@ -1,0 +1,200 @@
+﻿@model ClientService.DTO.GroupDTO
+@{
+    ViewData["Title"] = "Edit Group";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+<div class="w-full px-2 sm:px-6 lg:px-8 mt-6 pb-10">
+    <div class="max-w-7xl mx-auto bg-white dark:bg-zinc-900 rounded shadow-xl overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <!-- Left Column - Form -->
+            <div class="lg:col-span-6 xl:col-span-6 p-6 sm:p-10">
+                <div class="flex justify-start mb-6 lg:-mt-6 lg:-ml-6">
+                    <a asp-controller="Group" asp-action="IndexUser"
+                       class="inline-flex items-center gap-2 px-4 py-2 border border-yellow-600 text-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-400 dark:text-yellow-400 dark:hover:bg-blue-500 dark:hover:text-white rounded-md text-sm font-medium transition">
+                        <i class="bx bx-arrow-back text-lg"></i>
+                        Back to Groups
+                    </a>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6 text-center">
+                    ✏️ Edit Group
+                </h1>
+
+                <form id="editGroupForm" method="post" asp-action="EditUser" asp-controller="Group">
+                    <div asp-validation-summary="ModelOnly" class="text-red-500 text-sm mb-4"></div>
+                    <input type="hidden" asp-for="GroupId"/>
+                    <input type="hidden" asp-for="UpdatedAt" value="@DateTime.Now"/>
+
+                    <!-- Group Name -->
+                    <div class="mb-5">
+                        <label asp-for="Name" class="block font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Group Name <span class="text-red-500">*</span>
+                        </label>
+                        <input asp-for="Name"
+                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-zinc-800 dark:text-white focus:ring-2 focus:ring-blue-500 shadow-sm"/>
+                        <span asp-validation-for="Name" class="text-sm text-red-500"></span>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-5">
+                        <label asp-for="Description" class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+                        <textarea asp-for="Description" rows="4"
+                                  class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-zinc-800 dark:text-white focus:ring-2 focus:ring-blue-500 shadow-sm"></textarea>
+                        <span asp-validation-for="Description" class="text-sm text-red-500"></span>
+                    </div>
+
+                    <!-- Privacy -->
+                    <div class="mb-6">
+                        <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Privacy</label>
+                        <div class="space-y-3">
+                            <label class="flex items-start gap-3">
+                                <input type="radio" id="public" name="PrivacyLevel" value="public"
+                                       class="mt-1 h-4 w-4 text-yellow-500 focus:ring-yellow-400"
+                                       @(Model.PrivacyLevel == "public" ? "checked" : "")/>
+                                <div>
+                                    <span class="text-sm text-gray-800 font-semibold">Public</span><br/>
+                                    <span class="text-sm text-gray-500">Everyone can see this group</span>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3">
+                                <input type="radio" id="secret" name="PrivacyLevel" value="secret"
+                                       class="mt-1 h-4 w-4 text-yellow-500 focus:ring-yellow-400"
+                                       @(Model.PrivacyLevel == "secret" ? "checked" : "")/>
+                                <div>
+                                    <span class="text-sm text-gray-800 font-semibold">Secret</span><br/>
+                                    <span
+                                        class="text-sm text-gray-500">Only invited people know this group exists</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Is Active -->
+                    <div class="mb-6">
+                        <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            <input type="checkbox" id="IsActive" name="IsActive" value="true"
+                                   class="h-4 w-4 text-yellow-500 focus:ring-yellow-400"
+                                   @(Model.IsActive ? "checked" : "")/>
+                            <span class="text-sm text-gray-700 -mt-4">Activate group</span>
+                        </label>
+                    </div>
+
+                    <!-- Buttons -->
+                    <button type="submit"
+                            class="w-full py-3 rounded text-white font-semibold primary primary-hover transition shadow-md">
+                        Update Group
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column - Preview -->
+            <div class="lg:col-span-6 xl:col-span-6 bg-zinc-100 dark:bg-zinc-800 px-6 py-10">
+                <div class="bg-gradient-to-br from-yellow-400 to-yellow-700 h-36 relative">
+                    <div class="absolute bottom-0 left-0 w-full flex items-end p-4">
+                        <div class="flex items-end">
+                            <div
+                                class="bg-white rounded-full h-20 w-20 border-4 border-white flex items-center justify-center text-gray-400 text-3xl shadow">
+                                <i class="bx bx-group"></i>
+                            </div>
+                            <div class="ml-4 text-white pb-1">
+                                <h2 id="preview-name" class="text-xl font-bold">@Model.Name</h2>
+                                <p id="preview-privacy" class="flex items-center text-sm">
+                                    <i class="bx @(Model.PrivacyLevel == "public" ? "bx-globe" : Model.PrivacyLevel == "closed" ? "bx-lock-open" : "bx-lock") mr-1"></i>
+                                    @Model.PrivacyLevel
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6">
+                    <div class="mb-5">
+                        <h3 class="text-lg font-semibold mb-1">📘 Introduction</h3>
+                        <p id="preview-description" class="text-gray-600 text-sm leading-relaxed">@Model.Description</p>
+                    </div>
+
+                    <div class="border-t pt-4 space-y-2 text-sm text-gray-500">
+                        <div class="flex items-center"><i class="bx bx-time mr-2"></i> Created
+                            on: @Model.CreatedAt?.ToString("yyyy-MM-dd HH:mm")</div>
+                        <div class="flex items-center"><i class="bx bx-user mr-2"></i> Created
+                            by: @ViewBag.CurrentUserName</div>
+                        <div id="preview-status"
+                             class="flex items-center @(Model.IsActive ? "text-green-500" : "text-red-500")">
+                            <i class="@(Model.IsActive ? "bx bx-check-circle mr-2" : "bx bx-x-circle mr-2")"></i>
+                            Status: @(Model.IsActive ? "Active" : "Inactive")
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const nameInput = document.getElementById('Name');
+            const descriptionInput = document.getElementById('Description');
+            const privacyInputs = document.querySelectorAll('input[name="PrivacyLevel"]');
+            const isActiveInput = document.getElementById('IsActive');
+
+            const previewName = document.getElementById('preview-name');
+            const previewDescription = document.getElementById('preview-description');
+            const previewPrivacy = document.getElementById('preview-privacy');
+            const previewStatus = document.getElementById('preview-status');
+
+            if (nameInput) {
+                nameInput.addEventListener('input', function () {
+                    previewName.textContent = this.value || 'Group name';
+                });
+            }
+
+            if (descriptionInput) {
+                descriptionInput.addEventListener('input', function () {
+                    previewDescription.textContent = this.value || 'Group description will appear here...';
+                });
+            }
+
+            privacyInputs.forEach(input => {
+                input.addEventListener('change', function () {
+                    let icon = '', text = '';
+
+                    switch (this.value) {
+                        case 'public':
+                            icon = '<i class="bx bx-globe mr-1"></i>';
+                            text = 'Public';
+                            break;
+                        case 'closed':
+                            icon = '<i class="bx bx-lock-open mr-1"></i>';
+                            text = 'Closed';
+                            break;
+                        case 'secret':
+                            icon = '<i class="bx bx-lock mr-1"></i>';
+                            text = 'Secret';
+                            break;
+                    }
+                    previewPrivacy.innerHTML = icon + ' ' + text;
+                });
+            });
+
+            if (isActiveInput) {
+                isActiveInput.addEventListener('change', function () {
+                    if (this.checked) {
+                        previewStatus.innerHTML = '<span class="mr-2"><i class="bx bx-check-circle"></i></span><span>Status: Active</span>';
+                        previewStatus.className = 'flex items-center text-sm text-green-500 mt-2';
+                    } else {
+                        previewStatus.innerHTML = '<span class="mr-2"><i class="bx bx-x-circle"></i></span><span>Status: Inactive</span>';
+                        previewStatus.className = 'flex items-center text-sm text-red-500 mt-2';
+                    }
+                });
+            }
+        });
+    </script>
+}

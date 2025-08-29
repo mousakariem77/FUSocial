@@ -1,0 +1,424 @@
+@using Microsoft.AspNetCore.WebUtilities
+@model ClientService.DTO.UserViewIndexDTO
+@{
+    ViewData["Title"] = "User Management - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+@{
+    var currentPage = Model.Pagination?.Page ?? 1;
+    var totalPages = Model.Pagination?.TotalPages ?? 1;
+}
+
+@functions {
+
+    string BuildPageUrl(int page)
+    {
+        var query = Context.Request.Query.ToDictionary(k => k.Key, v => v.Value.ToString());
+        query["page"] = page.ToString();
+        return QueryHelpers.AddQueryString(Url.Action("IndexAdmin"), query);
+    }
+
+}
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Manage User
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <!-- Search & Filter -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- Search & Title -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-2xl font-semibold text-gray-800 dark:text-white">Search & Filter</h3>
+                        </div>
+
+                        <form method="get" class="flex gap-3">
+                            <div class="relative w-full">
+                                <input type="text" name="keyword" value="@Model.Keyword"
+                                       placeholder="Search by username, email, phone..."
+                                       class="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-gray-100 dark:bg-zinc-700 border border-gray-300 dark:border-zinc-600 focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800 dark:text-white placeholder:text-gray-400 dark:placeholder:text-zinc-400"/>
+                                <i class="bx bx-search-alt absolute left-3 top-2.5 text-lg text-gray-500 dark:text-zinc-300"></i>
+                            </div>
+
+                            <button type="submit"
+                                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
+                                Search
+                            </button>
+
+                            <a href="@Url.Action("IndexAdmin")"
+                               class="p-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg flex items-center justify-center transition"
+                               title="Reset Filters">
+                                <i class="bx bx-refresh text-xl"></i>
+                            </a>
+                        </form>
+                    </div>
+
+                    <!-- Filter Button -->
+                    <div class="flex lg:justify-end items-start pt-6 lg:pt-0">
+                        <button data-target="filterModal"
+                                class="open-modal inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 px-4 rounded-lg transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 13.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 019 17v-3.586L3.293 6.707A1 1 0 013 6V4z"/>
+                            </svg>
+                            Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer List Table -->
+            <div
+                class="bg-gradient-to-br from-white to-gray-50 dark:from-zinc-800 dark:to-zinc-900 p-6 rounded-2xl shadow-2xl border border-gray-200 dark:border-zinc-700"
+                style="min-height: 310px;">
+                <div class="flex justify-between items-center mb-6 border-b pb-4 border-gray-200 dark:border-zinc-600">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2 tracking-tight">
+                        📝 List of Users
+                    </h3>
+                    <form id="paginationForm" method="get" class="flex items-center">
+                        <select name="limit"
+                                class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-800 dark:text-white bg-gray-100 dark:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                onchange="document.getElementById('paginationForm').submit()">
+                            <option value="5" selected="@(Context.Request.Query["limit"] == "5" ? "selected" : null)">
+                                5
+                            </option>
+                            <option value="10" selected="@(Context.Request.Query["limit"] == "10" ? "selected" : null)">
+                                10
+                            </option>
+                            <option value="20" selected="@(Context.Request.Query["limit"] == "20" ? "selected" : null)">
+                                20
+                            </option>
+                            <option value="50" selected="@(Context.Request.Query["limit"] == "50" ? "selected" : null)">
+                                50
+                            </option>
+                            <option value="100"
+                                    selected="@(Context.Request.Query["limit"] == "100" ? "selected" : null)">100
+                            </option>
+                        </select>
+                    </form>
+                </div>
+                <div class="" style="min-height: 350px;">
+                    <table class="w-full border-collapse">
+                        <thead>
+                        <tr class="bg-blue-100 dark:bg-blue-900 text-gray-600 dark:text-gray-300 uppercase text-xs">
+                            <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Full name</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Registration date</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Role</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Status</th>
+                            <th class="border border-gray-200 px-4 py-2 text-center">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-sm text-gray-700 dark:text-gray-300">
+                        @if (Model.ListUsers.Any())
+                        {
+                            @foreach (var user in Model.ListUsers)
+                            {
+                                <tr class="hover:bg-gray-100 dark:hover:bg-gray-800">
+                                    <td class="border border-gray-200 px-4 py-2">@user.UserId</td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        <div class="flex items-center">
+                                            <!-- Avatar -->
+                                            <img
+                                                src="@(string.IsNullOrEmpty(user.ProfilePicture) ? "/img/avatar_main.jpg" : user.ProfilePicture)"
+                                                alt="Avatar"
+                                                class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-300">
+
+
+                                            <!-- Thông tin người dùng -->
+                                            <div>
+                                                <span
+                                                    class="font-semibold text-gray-800 dark:text-white block">@user.FullName</span>
+                                                <span
+                                                    class="text-sm text-gray-600 dark:text-gray-300">@user.Email</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2">@user.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">@(user.IsAlumni ?? false ? "Alumni" : "Student")</td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        @if (user.IsDeleted == true)
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                         stroke-width="2"
+                                                         viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-3-3v3m-7 0h14"/>
+                                                    </svg>
+                                                    Disable
+                                                </span>
+                                        }
+                                        else
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                         stroke-width="2"
+                                                         viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M5 13l4 4L19 7"/>
+                                                    </svg>
+                                                    Active
+                                                </span>
+                                        }
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2 text-center">
+                                        <div class="relative">
+                                            <button class="px-2 py-1 text-gray-900 dark:text-white focus:outline-none"
+                                                    onclick="toggleDropdown(this)">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <div
+                                                class="absolute hidden mt-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 rounded shadow-lg w-40 z-50"
+                                                style="margin-left: -7rem; top: 1.3rem;">
+                                                <a href="@Url.Action("DetailAdmin", "User", new { id = user.UserId })"
+                                                   class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">View
+                                                    details</a>
+                                                <a asp-controller="User" asp-action="EditAdmin"
+                                                   asp-route-id="@user.UserId"
+                                                   class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">Edit</a>
+                                                <button type="button" onclick="openDeleteModal(@user.UserId)"
+                                                        data-target="deleteConfirmModal"
+                                                        class="block w-full px-4 py-2 text-sm text-center
+                                                    @(user.IsDeleted.GetValueOrDefault()
+                                                                                                                       ? "text-gray-400 cursor-not-allowed pointer-events-none cursor-not-allowed"
+                                                                                                                       : "open-modal text-red-700 hover:bg-red-700 hover:text-white hover:font-bold dark:hover:bg-gray-600 cursor-pointer")">
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">There is currently no information to display in this
+                                            table.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        <!-- Add more rows as needed -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pt-2">
+                    @if (Model.ListUsers.Any())
+                    {
+                        <div class="flex justify-end items-center mt-4">
+                            <!-- Nút trước -->
+                            <a href="@BuildPageUrl(currentPage - 1)"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 hover:text-gray-50 rounded hover:bg-blue-600 dark:hover:text-gray-50 dark:hover:bg-gray-600
+                                @(currentPage <= 1 ? "pointer-events-none opacity-50" : "")">
+                                Prev
+                            </a>
+
+                            <!-- Nút số trang -->
+                            @for (var i = 1; i <= totalPages; i++)
+                            {
+                                <a href="@BuildPageUrl(i)"
+                                   class="px-4 py-2 mx-1 @(i == currentPage ? "bg-blue-500 text-white dark:bg-gray-900" : "bg-gray-100 text-gray-600 hover:text-white hover:bg-blue-600 dark:hover:text-white dark:hover:bg-gray-600") rounded">
+                                    @i
+                                </a>
+                            }
+
+                            <!-- Nút tiếp -->
+                            <a href="@BuildPageUrl(currentPage + 1)"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 hover:text-white rounded hover:bg-blue-600 dark:hover:text-white dark:hover:bg-gray-600
+                            @(currentPage >= totalPages ? "pointer-events-none opacity-50" : "")">
+                                Next
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+
+<!-- Delete (Disable) Account Confirmation Modal -->
+<div id="deleteConfirmModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg shadow-lg w-96 p-6 animate-slideDownFade">
+        <h2 class="text-xl font-semibold text-red-600">Disable Confirmation</h2>
+        <p class="text-gray-700 dark:text-gray-300 mt-2">
+            Are you sure you want to disable this account? This action can be undone.
+        </p>
+
+        <!-- Form phải để action ở đây nhưng không được submit nếu chưa nhấn Delete -->
+        <form asp-action="DeleteAdmin" asp-controller="User" method="post" class="mt-6 flex justify-end gap-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="deleteUserId"/>
+
+            <!-- Nút Cancel phải là type="button", không được mặc định -->
+            <button type="button"
+                    class="close-modal bg-gray-400 hover:bg-gray-500 text-white py-2 px-4 rounded">
+                Cancel
+            </button>
+
+            <!-- Nút Delete là submit -->
+            <button type="submit"
+                    class="bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded">
+                Delete
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<!-- Modal -->
+<div id="filterModal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+    <div
+        class="bg-gray-50 dark:bg-gray-700 w-full max-w-2xl rounded-md shadow-xl relative px-6 py-8 animate-slideDownFade">
+        <!-- Close Button -->
+        <button class="close-modal absolute top-4 right-4 text-gray-400 hover:text-red-500 text-2xl font-bold">
+            ✕
+        </button>
+
+        <!-- Header -->
+        <h2 class="text-2xl font-semibold mb-6 text-gray-800 dark:text-white flex items-center gap-2">
+            <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 13.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 019 17v-3.586L3.293 6.707A1 1 0 013 6V4z"/>
+            </svg>
+            Advanced Filters
+        </h2>
+
+        <!-- Filter Form -->
+        <form method="get" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Gender -->
+                <div>
+                    <label for="gender" class="block mb-1 text-sm text-gray-600 dark:text-gray-300">Gender</label>
+                    <select name="gender" id="gender"
+                            class="w-full px-4 py-2 border border-gray-300 dark:bg-gray-800 dark:text-white rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">-- Select --</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+
+                @* <div>
+                    <label for="campus" class="block mb-1 text-sm text-gray-600 dark:text-gray-300">Campus</label>
+                    <select name="campus" id="campus"
+                            class="w-full px-4 py-2 border border-gray-300 dark:bg-gray-800 dark:text-white rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">-- Select --</option>
+                        @foreach(var campus in Model.ListCampuses)
+                        {
+                            <option value="@campus.CampusId">@campus.CampusName</option>
+                        }
+                    </select>
+                </div> *@
+
+                <!-- Account Status -->
+                <div>
+                    <label for="isDeleted" class="block mb-1 text-sm text-gray-600 dark:text-gray-300">Account
+                        Status</label>
+                    <select name="isDeleted" id="isDeleted"
+                            class="w-full px-4 py-2 border border-gray-300 dark:bg-gray-800 dark:text-white rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">-- Select --</option>
+                        <option value="false">Active</option>
+                        <option value="true">Deleted</option>
+                    </select>
+                </div>
+
+                <!-- Date of Birth -->
+                <div>
+                    <label for="dob" class="block mb-1 text-sm text-gray-600 dark:text-gray-300">Date of Birth</label>
+                    <input type="date" name="dob" id="dob"
+                           class="w-full px-4 py-2 border border-gray-300 dark:bg-gray-800 dark:text-white rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"/>
+                </div>
+
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex justify-end gap-3 pt-4">
+                <button type="button"
+                        class="close-modal bg-gray-300 hover:bg-gray-400 text-gray-800 dark:bg-zinc-600 dark:hover:bg-zinc-500 dark:text-white px-4 py-2 rounded-md transition">
+                    Cancel
+                </button>
+                <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-md transition">
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const success = '@TempData["Success"]';
+            const successMsg = '@TempData["SuccessMessage"]';
+            const redirectUrl = '@TempData["RedirectUrl"]';
+            const error = '@TempData["Error"]';
+            const errorMsg = '@TempData["ErrorMessage"]';
+
+            if (success === "true") {
+                showSuccessModal({
+                    title: successMsg,
+                    message: successMsg,
+                    redirectUrl: redirectUrl
+                });
+            }
+
+            if (error === "true") {
+                showFailureModal({
+                    title: errorMsg,
+                    message: errorMsg
+                });
+            }
+        });
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+<script>
+    function navigateToPage(page) {
+        // Gửi yêu cầu đến server để lấy dữ liệu của trang tương ứng
+        window.location.href = '/User/index?page=' + page;
+    }
+    function openDeleteModal(userId) {
+        // set value cho hidden input
+        document.getElementById("deleteUserId").value = userId;
+
+        // show modal
+        document.getElementById("deleteConfirmModal").classList.remove("hidden");
+    }
+</script>

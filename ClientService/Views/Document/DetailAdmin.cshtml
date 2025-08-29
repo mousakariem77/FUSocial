@@ -1,0 +1,203 @@
+﻿@model ClientService.DTO.DocumentDTO
+@{
+    ViewData["Title"] = "View Details - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <!-- Header -->
+        <div class="py-3 px-3 bg-gray-50 dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Document Details
+            </h4>
+        </div>
+        <div class="p-3 pb-3">
+            <!-- Back button -->
+            <div class="flex items-center justify-between mb-4">
+                <a asp-controller="Document" asp-action="IndexAdmin"
+                   class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-white bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-full shadow hover:bg-gray-200 hover:shadow-md hover:-translate-x-1 transition-transform duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Back</span>
+                </a>
+            </div>
+
+            <div class="bg-gray-50 dark:bg-gray-700 rounded-2xl shadow-lg p-6">
+                @if (Model.UserId != null)
+                {
+                    <div class="flex items-center space-x-4">
+                        <img
+                            src="@(string.IsNullOrEmpty(Model.UserProfilePicture) ? "/img/avatar_main.jpg" : Model.UserProfilePicture)"
+                            class="w-24 h-24 rounded-full object-cover border-2 border-white shadow bg-white"/>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-800 dark:text-white">
+                                <a href="@Url.Action("DetailAdmin", "User", new { id = Model.UserId })">@Model.UserFullName</a>
+                            </h1>
+                            <p class="text-sm text-gray-500 dark:text-gray-300">@Model.UserEmail</p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="flex items-center space-x-4">
+                        <img src="/img/avatar_main.jpg"
+                             class="w-24 h-24 rounded-full object-cover border-2 border-white shadow bg-white"/>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-800 dark:text-white">
+                                <a>Admin</a>
+                            </h1>
+                            <p class="text-sm text-gray-500 dark:text-gray-300">System Uploaded</p>
+                        </div>
+                    </div>
+                }
+
+                <div class="flex flex-wrap gap-4 mt-4 text-sm text-gray-600 dark:text-gray-300">
+                    <div>
+                        📅 Create Date: <span class="font-bold">@Model.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Info Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                <!-- LEFT: Document Info -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-2xl p-6 shadow-md">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-semibold text-gray-800 dark:text-white">📄 Document Information</h2>
+                            <div class="flex items-center gap-3">
+                                <a asp-action="EditAdmin" asp-route-id="@Model.DocumentId"
+                                   class="text-blue-600 text-sm hover:underline transition duration-150">Edit</a>
+                                @if (Model.IsDeleted == true)
+                                {
+                                    <a data-target="deleteConfirmModal"
+                                       class="open-modal cursor-pointer text-gray-600 text-sm hover:underline pointer-events-none transition duration-150">Disable</a>
+                                }
+                                else
+                                {
+                                    <a data-target="deleteConfirmModal"
+                                       class="open-modal cursor-pointer text-red-600 text-sm hover:underline transition duration-150">Delete</a>
+                                }
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700 dark:text-gray-300">
+                            <div><strong>Document ID:</strong> @Model.DocumentId</div>
+                            <div><strong>Semester:</strong> @Model.SemesterName</div>
+                            <div><strong>Major:</strong> @Model.MajorName</div>
+                            <div><strong>Subject:</strong> @Model.SubjectName</div>
+                            <div><strong>File Type:</strong> @Model.FileType</div>
+                            <div><strong>Download Count:</strong> @Model.DownloadCount</div>
+                            <div>
+                                <strong>Status:</strong>
+                                <span
+                                    class="font-semibold @(Model.Status == "active" ? "text-green-600" : "text-red-600")">
+                                    @Model.Status
+                                </span>
+                            </div>
+                            <div><strong>Updated At:</strong> @Model.UpdatedAt?.ToString("dd/MM/yyyy")</div>
+                            <div><strong>Updated By:</strong> @Model.UpdatedByName </div>
+                            <div><strong>Deleted By:</strong> @Model.DeletedByName </div>
+                            <div><strong>Is Deleted:</strong> @Model.IsDeleted</div>
+                            <div><strong>Rating:</strong> @Model.AverageRating</div>
+                            <div class="col-span-2"><strong>Description:</strong><br/>@Model.Description</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Actions -->
+                <div class="space-y-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-2xl p-6 shadow-md">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">⚙️ Quick Actions</h3>
+                        <div class="flex flex-col gap-3">
+                            <a asp-action="Preview"
+                               asp-controller="Document"
+                               asp-route-id="@Model.DocumentId"
+                               target="_blank"
+                               class="flex items-center justify-center gap-2 text-2xl px-4 py-1 bg-yellow-600 hover:bg-yellow-700
+                                dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-white rounded shadow transition">
+                                <i class="bxr  bx-eye-alt mt-1"></i> <span>Preview</span>
+                            </a>
+                            @if (!string.IsNullOrWhiteSpace(Model.FilePath))
+                            {
+                                <a href="@Model.FilePath" target="_blank"
+                                   class="flex items-center justify-center gap-2 text-xl px-4 py-1 bg-blue-600 hover:bg-blue-700
+                                    dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-white rounded shadow transition">
+                                    <i class='bxr  bx-arrow-down-square mt-1'></i> <span>Download</span>
+                                </a>
+                            }
+                            <button onclick="window.print()"
+                                    class="flex items-center justify-center gap-2 text-xl px-4 py-1 bg-gray-600 hover:bg-gray-700
+                                    dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-white rounded shadow transition">
+                                <i class="bxr  bx-printer mt-1"></i> <span>Print Page</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+
+
+
+<script>
+    // Print functionality
+    window.addEventListener('beforeprint', function () {
+        document.querySelector('.admin-actions').style.display = 'none';
+        document.querySelector('.breadcrumb-admin').style.display = 'none';
+        document.querySelectorAll('.sidebar-card').forEach(el => el.style.display = 'none');
+    });
+
+    window.addEventListener('afterprint', function () {
+        document.querySelector('.admin-actions').style.display = 'block';
+        document.querySelector('.breadcrumb-admin').style.display = 'block';
+        document.querySelectorAll('.sidebar-card').forEach(el => el.style.display = 'block');
+    });
+
+    // Admin actions
+    function duplicateDocument() {
+        if (confirm('Bạn có chắc chắn muốn sao chép tài liệu này?')) {
+            // Implement duplicate functionality
+            console.log('Duplicating document...');
+        }
+    }
+
+    function archiveDocument() {
+        if (confirm('Bạn có chắc chắn muốn lưu trữ tài liệu này?')) {
+            // Implement archive functionality
+            console.log('Archiving document...');
+        }
+    }
+
+    function deleteDocument() {
+        if (confirm('Bạn có chắc chắn muốn xóa tài liệu này? Hành động này không thể hoàn tác!')) {
+            // Implement delete functionality
+            console.log('Deleting document...');
+        }
+    }
+
+    // Smooth animations
+    document.addEventListener('DOMContentLoaded', function () {
+        const cards = document.querySelectorAll('.admin-card, .sidebar-card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+
+            setTimeout(() => {
+                card.style.transition = 'all 0.4s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    });
+</script>

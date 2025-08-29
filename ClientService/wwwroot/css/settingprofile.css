@@ -1,0 +1,8 @@
+.menu-item:hover {
+    background-color: #dd8848;
+}
+
+.menu-item.active {
+    color: #ffff;
+    background-color: #fe9239;
+}

@@ -1,0 +1,173 @@
+@model ClientService.DTO.DashBoardDTO
+@{
+    ViewData["Title"] = " Document Statistics - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="document-statistic flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto">
+        <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Document Statistics
+            </h4>
+        </div>
+
+        <div class="p-3">
+            <!-- Thẻ thông tin nhanh về tài liệu -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                <!-- Tổng số tài liệu -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Documents</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Documents.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Documents currently in the
+                                system</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-book bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tài liệu mới trong tháng -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">New
+                                documents This Month</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.DocumentsThisMonthCount</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Number of documents uploaded</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-time-five bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tài liệu bị báo cáo -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Reported Documents</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Reports.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Documents flagged for
+                                violations</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-error bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biểu đồ thống kê tài liệu -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white">Document Created by Month</h3>
+                    <div id="lastUpdatedText" class="text-sm text-gray-500 dark:text-gray-400 italic"></div>
+                </div>
+                <div class="relative h-72">
+                    <canvas id="documentCreatedChart" class="w-full h-full"></canvas>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6 md:col-span-1">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 text-center">
+                        Distribution of Document File Types
+                    </h3>
+                    <div class="relative w-full max-w-sm mx-auto">
+                        <canvas id="fileTypeChart" class="w-full h-auto"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6 md:col-span-2">
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex justify-between items-center">
+                        <span>New Document</span>
+                        <a href="@Url.Action("Documents", "Admin")" class="text-sm text-blue-600 hover:underline">View
+                            All</a>
+                    </h3>
+                    <table class="w-full text-left">
+                        <thead>
+                        <tr class="bg-blue-100 dark:bg-blue-900 text-gray-500 dark:text-gray-300 uppercase text-xs">
+                            <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Registration date</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Type</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Status</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-gray-700 dark:text-gray-300 text-sm">
+                        @if (Model.Documents.Any())
+                        {
+                            @foreach (var document in Model.Documents
+                                          .Where(u => u.CreatedAt != null)
+                                          .OrderByDescending(u => u.CreatedAt)
+                                          .Take(7))
+                            {
+                                <tr class="border-t">
+                                    <td class="border border-gray-200 px-4 py-2">@document.DocumentId</td>
+                                    <td class="border border-gray-200 px-4 py-2">@document.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">@document.FileType</td>
+                                    <td class="border border-gray-200 px-4 py-2 @(document.IsDeleted == true ? "text-red-500" : "text-green-500")">
+                                        @(document.IsDeleted == true ? "Delete" : "Active")
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">
+                                            There is currently no information to display in this
+                                            table.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+
+
+<!-- Thêm thư viện Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    window.documentChartData = @Html.Raw(Json.Serialize(Model.MonthlyDocumentCounts));
+    window.fileTypeStats = @Html.Raw(Json.Serialize(Model.FileTypeStatistics));
+    window.subjectDocumentStats = @Html.Raw(Json.Serialize(Model.SubjectDocumentStats));
+    console.log("✅ subjectDocumentStats: ", window.subjectDocumentStats);
+    const now = new Date();
+    const monthNames = ["January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"];
+    document.getElementById("lastUpdatedText").textContent =
+        `Last updated: ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+</script>

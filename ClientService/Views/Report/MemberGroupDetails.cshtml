@@ -1,0 +1,201 @@
+﻿@model ClientService.DTO.ReportDetailDTO
+@{
+    ViewData["Title"] = "Group Report Details - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <!-- Header Title -->
+        <div class="py-3 px-3 bg-gray-50 dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                View Member Group Report Details
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <!-- Back button -->
+            <div class="flex items-center justify-between mb-4">
+                <a asp-controller="Admin" asp-action="ReportMemberGroup"
+                   class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-white bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-full shadow hover:bg-gray-200 hover:shadow-md hover:-translate-x-1 transition-transform duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Back</span>
+                </a>
+            </div>
+
+            <!-- Reporter & Metadata -->
+            <div class="bg-gray-50 dark:bg-gray-700 rounded-2xl shadow-lg p-6">
+                <div class="flex items-center space-x-4">
+                    <img
+                        src="@(string.IsNullOrEmpty(Model.Report.Reporter?.ProfilePicture) ? "/img/avatar_main.jpg" : Model.Report.Reporter.ProfilePicture)"
+                        class="w-16 h-16 rounded-full object-cover border bg-white shadow"/>
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 dark:text-white">Reporter</h4>
+                        <h1 class="text-xl font-bold text-gray-800 dark:text-white">
+                            <a href="@Url.Action("DetailAdmin", "User", new { id = Model.Report.ReporterId })">@Model.Report.Reporter?.FullName</a>
+                        </h1>
+                        <p class="text-sm text-gray-500 dark:text-gray-300">@Model.Report.Reporter?.Email</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-4 mt-4 text-sm text-gray-600 dark:text-gray-300">
+                    <div>⚠️ Report Type: <span class="font-bold">@Model.Report.TargetType</span></div>
+                    <div>📅 Report Date: <span
+                            class="font-bold">@Model.Report.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</span></div>
+                    <div>
+                        📌 Status:
+                        <span class="font-semibold text-white px-2 py-1 rounded-md
+                        @(Model.Report.Status == "Pending" ? "bg-yellow-500" :
+                                                             Model.Report.Status == "Approved" ? "bg-green-500" : "bg-red-500")">
+                            @Model.Report.Status
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                <!-- Left Column -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Member Group Info -->
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-2xl shadow-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center">
+                                <i class="bx bxs-user-detail text-blue-600 mr-2 text-2xl"></i>
+                                Member Group Overview
+                            </h2>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-gray-700 dark:text-gray-300">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1"><strong>Created
+                                        By:</strong></p>
+                                <div class="flex items-center space-x-4">
+                                    <img
+                                        src="@(string.IsNullOrEmpty(Model.TargetGroupMember?.UserProfilePicture) ? "/img/avatar_main.jpg" : Model.TargetGroupMember.UserProfilePicture)"
+                                        class="w-16 h-16 rounded-full object-cover border bg-white shadow"/>
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-800 dark:text-white">
+                                            <a href="@Url.Action("DetailAdmin", "User", new { id = Model.Report.TargetId })">@Model.TargetGroupMember?.UserFullName</a>
+                                        </h3>
+                                        <p class="text-sm text-gray-500 dark:text-gray-300">@Model.TargetGroupMember?.UserEmail</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1"><strong>Role in
+                                        Group</strong></p>
+                                <p class="text-base">@Model.TargetGroupMember?.Role</p>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1"><strong>Joined
+                                        At:</strong></p>
+                                <p class="text-base break-words whitespace-pre-line max-w-full">@Model.TargetGroupMember?.JoinedAt?.ToString("dd/MM/yyyy HH:mm")</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report Reason -->
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg shadow-lg p-6">
+                        <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-2">📜 Report Reason</h2>
+                        <p class="text-sm text-gray-700 dark:text-gray-300">@Model.Report.Reason</p>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="space-y-6">
+                    <!-- Group Info -->
+                    <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-lg font-semibold text-gray-800 dark:text-white">🧑‍🤝‍🧑 Group Information</h2>
+                            <a href="@Url.Action("DetailAdmin", "Group", new { id = Model.TargetGroup?.GroupId })"
+                               target="_blank"
+                               class="text-blue-600 hover:text-blue-800 text-2xl" title="View group details">
+                                <i class="bx bx-show"></i>
+                            </a>
+                        </div>
+                        <div class="text-sm text-gray-700 dark:text-gray-300 space-y-2">
+                            <div class="break-words whitespace-pre-line max-w-full">
+                                <strong>Name:</strong> @Model.TargetGroup?.Name</div>
+                            <div class="break-words whitespace-pre-line max-w-full">
+                                <strong>Description:</strong> @Model.TargetGroup?.Description</div>
+                            <div><strong>Created At:</strong> @Model.TargetGroup?.CreatedAt?.ToString("dd/MM/yyyy")
+                            </div>
+                            <div>
+                                <strong>Status:</strong>
+                                <span
+                                    class="font-semibold @(Model.TargetGroup?.IsActive == true ? "text-green-600" : "text-red-600")">
+                                    @(Model.TargetGroup?.IsActive == true ? "Active" : "Inactive")
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg">
+                        <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">📅 Report Timeline</h2>
+                        <ul class="text-sm text-gray-700 dark:text-gray-300 space-y-2">
+                            <li>Reported on: <span
+                                    class="text-blue-600 font-medium">@Model.Report.CreatedAt?.ToString("dd/MM/yyyy HH:mm")</span>
+                            </li>
+                            <li>Last updated: <span
+                                    class="text-blue-600 font-medium">@Model.Report.UpdatedAt?.ToString("dd/MM/yyyy HH:mm")</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+
+
+
+
+
+<!-- Modal xác nhận duyệt Report -->
+<div id="approveReportModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-white rounded-xl shadow-lg w-96 p-6">
+        <h2 class="text-xl font-semibold text-green-600">Xác nhận duyệt Report</h2>
+        <p class="text-gray-700 mt-2">
+            Bạn có chắc chắn muốn duyệt Report này không? Hành động này sẽ không thể hoàn
+            tác.
+        </p>
+
+        <!-- Nút hành động -->
+        <div class="mt-6 flex justify-end gap-3">
+            <button class="close-modal px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg">Hủy</button>
+            <button id="approveReportBtn" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg">
+                Duyệt
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal xác nhận từ chối Report -->
+<div id="rejectReportModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-white rounded-xl shadow-lg w-96 p-6">
+        <h2 class="text-xl font-semibold text-red-600">Xác nhận từ chối Report</h2>
+        <p class="text-gray-700 mt-2">
+            Bạn có chắc chắn muốn từ chối Report này không? Hành động này sẽ không thể hoàn
+            tác.
+        </p>
+
+        <!-- Nút hành động -->
+        <div class="mt-6 flex justify-end gap-3">
+            <button class="close-modal px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg">Hủy</button>
+            <button id="rejectReportBtn" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg">
+                Từ chối
+            </button>
+        </div>
+    </div>
+</div>

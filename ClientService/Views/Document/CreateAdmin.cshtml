@@ -1,0 +1,597 @@
+﻿@model ClientService.DTO.DocumentDTO
+@{
+    ViewData["Title"] = "Create Document - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var subjects = ViewBag.Subjects as List<dynamic>;
+    var visibilities = new List<string> { "Public", "Private" };
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <!-- Header -->
+        <div class="py-3 px-3 bg-gray-50 dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Create New Document
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <!-- Main Form Container -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden py-4">
+                <form asp-action="CreateAdmin" method="post" enctype="multipart/form-data">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 px-8">
+
+                        <!-- Mã Tài Liệu (hidden) -->
+                        <input type="hidden" id="DocumentId" name="DocumentId" value="@Guid.NewGuid()"/>
+
+                        <!-- Tiêu đề tài liệu -->
+                        <div class="w-full">
+                            <label for="Title" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                Document
+                                title
+                            </label>
+                            <input type="text"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   id="Title" name="Title"  maxlength="100" value="@Model?.Title" placeholder="Enter title" required />
+                        </div>
+                        <!-- Major -->
+                        <div class="grid grid-cols-1">
+                            <label for="majorDropdown"
+                                   class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Major</label>
+                            <div class="relative">
+                                <select id="majorDropdown" name="MajorId" required
+                                        class="w-full pl-3 pr-10 py-3 text-sm border border-gray-300 rounded shadow-sm focus:ring-2 focus:ring-yellow-400 focus:outline-none appearance-none">
+                                    <option value="">All Majors</option>
+                                </select>
+                                <div
+                                    class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Semester (ẩn ban đầu, hiện sau khi chọn major) -->
+                        <div id="semesterWrapper" class="hidden">
+                            <label for="semesterDropdown"
+                                   class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Semester</label>
+                            <div class="relative">
+                                <select id="semesterDropdown" name="SemesterId" required
+                                        class="w-full pl-3 pr-10 py-3 text-sm border border-gray-300 rounded shadow-sm focus:ring-2 focus:ring-yellow-400 focus:outline-none appearance-none">
+                                    <option value="">-- Select Semester --</option>
+                                </select>
+                                <div
+                                    class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subject (ẩn ban đầu, hiện sau khi chọn semester) -->
+                        <div id="subjectWrapper" class="hidden">
+                            <label for="subjectDropdown"
+                                   class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subject</label>
+                            <div class="relative">
+                                <select id="subjectDropdown" name="SubjectId" required
+                                        class="w-full pl-3 pr-10 py-3 text-sm border border-gray-300 rounded shadow-sm focus:ring-2 focus:ring-yellow-400 focus:outline-none appearance-none">
+                                    <option value="">-- Select Subject --</option>
+                                </select>
+                                <div
+                                    class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mô tả -->
+                        <div class="md:col-span-2">
+                            <label for="Description"
+                                   class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Description</label>
+                            <textarea
+                                class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                id="Description" name="Description" required maxlength="1000" rows="4"
+                                placeholder="Enter document description">@Model?.Description</textarea>
+                        </div>
+
+                        <!-- Tải lên tài liệu -->
+                        <div class="w-full">
+                            <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                Upload
+                                File
+                            </label>
+
+                            <div id="dropzone"
+                                 class="flex flex-col items-center justify-center w-full px-4 py-10 border-2 border-dashed border-gray-300 dark:border-zinc-600 rounded-lg bg-white dark:bg-zinc-800 cursor-pointer
+                                    hover:border-green-500 transition group text-center"
+                                 onclick="document.getElementById('File').click()"
+                                 ondragover="event.preventDefault()"
+                                 ondrop="handleDrop(event)">
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     class="w-10 h-10 mb-3 text-gray-400 group-hover:text-green-500 transition"
+                                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M4 4v16h16V4H4zm4 10l4-4 4 4m-4-4v8"/>
+                                </svg>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                    <span
+                                        class="font-semibold text-green-600 group-hover:underline">Click to upload</span>
+                                    or drag & drop
+                                </p>
+                                <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                                    Only .pdf, .docx, etc. are
+                                    allowed
+                                </p>
+                                <p id="file-name" class="mt-3 text-lg text-green-600 font-medium hidden"></p>
+
+                                <!-- Hidden file input -->
+                                <input type="file" id="File" name="File" accept=".pdf,.doc,.docx,.txt"
+                                       onchange="updateFileType()" class="hidden"/>
+                            </div>
+                        </div>
+                        <!-- File Type -->
+                        <div>
+                            <label for="FileType" class="block font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                File
+                                Type
+                            </label>
+                            <input type="text" id="FileType" name="FileType" value="@Model?.FileType" readonly
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded bg-gray-100 dark:bg-zinc-800 dark:text-white"/>
+                        </div>
+
+
+                        <!-- Hidden fields to maintain all original functionality -->
+                        <input type="hidden" id="FileType" name="FileType" value="@Model?.FileType"/>
+
+                        <input type="hidden" asp-for="Visibility" value="@(Model?.Visibility ?? "Public")"/>
+
+                        <input type="hidden" id="DownloadCount" name="DownloadCount"
+                               value="@Model?.DownloadCount ?? 0"/>
+
+                        <input type="hidden" id="Status" name="Status" value="@(Model?.Status ?? "Active")"/>
+
+                        <input type="hidden" id="CreatedAt" name="CreatedAt"
+                               value="@(Model?.CreatedAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))"/>
+
+                        <input type="hidden" id="UpdatedAt" name="UpdatedAt"
+                               value="@(Model?.UpdatedAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))"/>
+
+                    </div>
+                    <!-- Submit button with blue background -->
+                    <div class="mt-6 text-center px-8">
+                        <button type="submit" class="w-full bg-blue-500 dark:bg-gray-900 text-gray-50 font-semibold py-3
+                            rounded-lg hover:bg-blue-600 dark:hover:bg-gray-800 transition">
+                            <i class="bx bx-plus"></i>
+                            Create Document
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Thêm vào sau dropzone -->
+<div id="file-preview" class="hidden mt-4 p-3 bg-gray-50 border rounded-lg">
+    <div class="flex items-center justify-between">
+        <div class="flex items-center">
+            <svg class="w-6 h-6 text-blue-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd"
+                      d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 0v12h8V4H6z"
+                      clip-rule="evenodd"></path>
+            </svg>
+            <div>
+                <p id="preview-filename" class="text-sm font-medium text-gray-700"></p>
+                <p id="preview-filesize" class="text-xs text-gray-500"></p>
+            </div>
+        </div>
+        <button type="button" onclick="clearFile()" class="text-red-500 hover:text-red-700">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd"
+                      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                      clip-rule="evenodd"></path>
+            </svg>
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        // Dữ liệu thật từ database
+        const subjectData = @Html.Raw(Json.Serialize(ViewBag.Subjects));
+        const selectedSubjectId = "@Model.SubjectId";
+
+        const majorDropdown = document.getElementById("majorDropdown");
+        const semesterDropdown = document.getElementById("semesterDropdown");
+        const subjectDropdown = document.getElementById("subjectDropdown");
+        const semesterWrapper = document.getElementById("semesterWrapper");
+        const subjectWrapper = document.getElementById("subjectWrapper");
+
+        // Populate majors - thêm option "All Majors" trước
+        majorDropdown.innerHTML = `<option value="">All Majors</option>`;
+        const majors = [...new Set(subjectData.map(s => s.majorName))];
+        majors.forEach(major => {
+            majorDropdown.innerHTML += `<option value="${major}">${major}</option>`;
+        });
+
+        // Keep original populate functions
+        function populateSemesters(major) {
+            const filtered = subjectData.filter(s => s.majorName === major);
+            const semesters = [...new Set(filtered.map(s => s.semesterName))];
+            semesterDropdown.innerHTML = `<option value="">-- Select Semester --</option>`;
+            semesters.forEach(sem => {
+                semesterDropdown.innerHTML += `<option value="${sem}">${sem}</option>`;
+            });
+        }
+
+        function populateSubjects(major, semester) {
+            const filtered = subjectData.filter(s => s.majorName === major && s.semesterName === semester);
+            subjectDropdown.innerHTML = `<option value="">-- Select Subject --</option>`;
+            filtered.forEach(sub => {
+                const selectedAttr = sub.subjectId == selectedSubjectId ? 'selected' : '';
+                subjectDropdown.innerHTML += `<option value="${sub.subjectId}" ${selectedAttr}>${sub.subjectName}</option>`;
+            });
+        }
+
+        // Updated event listeners với hide/show logic
+        majorDropdown.addEventListener("change", () => {
+            const selectedMajor = majorDropdown.value;
+
+            // Reset semester and subject
+            semesterDropdown.innerHTML = `<option value="">-- Select Semester --</option>`;
+            subjectDropdown.innerHTML = `<option value="">-- Select Subject --</option>`;
+            subjectWrapper.classList.add('hidden');
+
+            if (selectedMajor) {
+                // Keep original populate function call
+                populateSemesters(selectedMajor);
+                // Show semester wrapper
+                semesterWrapper.classList.remove('hidden');
+            } else {
+                // Hide semester wrapper if no major selected
+                semesterWrapper.classList.add('hidden');
+            }
+        });
+
+        semesterDropdown.addEventListener("change", () => {
+            const selectedMajor = majorDropdown.value;
+            const selectedSemester = semesterDropdown.value;
+
+            // Reset subject
+            subjectDropdown.innerHTML = `<option value="">-- Select Subject --</option>`;
+
+            if (selectedSemester) {
+                // Keep original populate function call
+                populateSubjects(selectedMajor, selectedSemester);
+                // Show subject wrapper
+                subjectWrapper.classList.remove('hidden');
+            } else {
+                // Hide subject wrapper if no semester selected
+                subjectWrapper.classList.add('hidden');
+            }
+        });
+
+        // ✅ Khởi tạo nếu đã có Model.SubjectId - keep original logic
+        if (selectedSubjectId) {
+            const selectedSubject = subjectData.find(s => s.subjectId == selectedSubjectId);
+            if (selectedSubject) {
+                majorDropdown.value = selectedSubject.majorName;
+                populateSemesters(selectedSubject.majorName);
+                semesterWrapper.classList.remove('hidden'); // Show semester
+
+                semesterDropdown.value = selectedSubject.semesterName;
+                populateSubjects(selectedSubject.majorName, selectedSubject.semesterName);
+                subjectWrapper.classList.remove('hidden'); // Show subject
+            }
+        }
+    </script>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const success = '@TempData["Success"]';
+            const successMsg = '@TempData["SuccessMessage"]';
+            const redirectUrl = '@TempData["RedirectUrl"]';
+            const error = '@TempData["Error"]';
+            const errorMsg = '@TempData["ErrorMessage"]';
+
+            if (success === "true") {
+                showSuccessModal({
+                    title: successMsg,
+                    message: successMsg,
+                    redirectUrl: redirectUrl
+                });
+            }
+
+            if (error === "true") {
+                showFailureModal({
+                    title: errorMsg,
+                    message: errorMsg
+                });
+            }
+        });
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+}
+
+
+
+
+<script>
+     // Constants for file size validation
+    const MAX_FILE_SIZE = 7 * 1024 * 1024; // 7MB in bytes
+    const MAX_FILE_SIZE_MB = 7;
+
+    function updateFileType() {
+        const fileInput = document.getElementById('File');
+        const fileTypeInput = document.getElementById('FileType');
+        const fileNameDisplay = document.getElementById('file-name');
+
+        if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            const fileName = file.name;
+            const fileSize = file.size;
+            const extension = fileName.split('.').pop().toLowerCase();
+
+            // Check file size first
+            if (fileSize > MAX_FILE_SIZE) {
+                const fileSizeMB = (fileSize / (1024 * 1024)).toFixed(2);
+
+                // Show error message
+                showFileSizeError(fileSizeMB);
+
+                // Reset file input
+                fileInput.value = '';
+                fileTypeInput.value = '';
+                fileNameDisplay.textContent = '';
+                fileNameDisplay.classList.add('hidden');
+
+                return; // Exit function if file is too large
+            }
+
+            // File size is acceptable, proceed with normal processing
+            hideFileSizeError();
+            hideFileRequiredError(); // Hide file required error when file is selected
+
+            // Display file name
+            fileNameDisplay.textContent = fileName;
+            fileNameDisplay.classList.remove('hidden');
+
+            // Set file type based on extension
+            const fileTypes = {
+                // Document types
+                'pdf': 'PDF Document',
+                'doc': 'Word Document',
+                'docx': 'Word Document',
+                'xls': 'Excel Document',
+                'xlsx': 'Excel Document',
+                'ppt': 'PowerPoint Document',
+                'pptx': 'PowerPoint Document',
+                'txt': 'Text Document',
+                'rtf': 'Rich Text Format',
+
+                // Image types
+                'jpg': 'JPEG Image',
+                'jpeg': 'JPEG Image',
+                'png': 'PNG Image',
+                'gif': 'GIF Image',
+                'bmp': 'Bitmap Image',
+                'svg': 'SVG Image',
+                'webp': 'WebP Image',
+
+                // Archive types
+                'zip': 'ZIP Archive',
+                'rar': 'RAR Archive',
+                '7z': '7Z Archive',
+
+                // Other common types
+                'csv': 'CSV Document',
+                'json': 'JSON Document',
+                'xml': 'XML Document'
+            };
+
+            if (fileTypes[extension]) {
+                fileTypeInput.value = fileTypes[extension];
+            } else {
+                fileTypeInput.value = extension.toUpperCase() + ' File';
+            }
+        } else {
+            fileTypeInput.value = '';
+            fileNameDisplay.textContent = '';
+            fileNameDisplay.classList.add('hidden');
+            hideFileSizeError();
+            hideFileRequiredError();
+        }
+    }
+
+    function showFileSizeError(fileSizeMB) {
+        // Remove existing error message if any
+        hideFileSizeError();
+
+        // Create error message element
+        const errorDiv = document.createElement('div');
+        errorDiv.id = 'file-size-error';
+        errorDiv.className = 'mt-2 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg';
+        errorDiv.innerHTML = `
+            <div class="flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                </svg>
+                <span>
+                    <strong>File too large!</strong> The file size is ${fileSizeMB} MB, exceeding the ${MAX_FILE_SIZE_MB} MB.
+                </span>
+            </div>
+        `;
+
+        // Insert error message after the dropzone
+        const dropzone = document.getElementById('dropzone');
+        dropzone.parentNode.insertBefore(errorDiv, dropzone.nextSibling);
+    }
+
+    function hideFileSizeError() {
+        const existingError = document.getElementById('file-size-error');
+        if (existingError) {
+            existingError.remove();
+        }
+    }
+
+    // NEW: Function to show file required error
+    function showFileRequiredError() {
+        // Remove existing error message if any
+        hideFileRequiredError();
+
+        // Create error message element
+        const errorDiv = document.createElement('div');
+        errorDiv.id = 'file-required-error';
+        errorDiv.className = 'mt-2 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg';
+        errorDiv.innerHTML = `
+            <div class="flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                </svg>
+                <span>
+                    <strong>Please select a file!</strong>You need to upload a document to continue.
+                </span>
+            </div>
+        `;
+
+        // Insert error message after the dropzone
+        const dropzone = document.getElementById('dropzone');
+        dropzone.parentNode.insertBefore(errorDiv, dropzone.nextSibling);
+
+        // Add red border to dropzone to highlight the error
+        dropzone.classList.add('border-red-500', 'border-2');
+        dropzone.classList.remove('border-gray-300');
+    }
+
+    // NEW: Function to hide file required error
+    function hideFileRequiredError() {
+        const existingError = document.getElementById('file-required-error');
+        if (existingError) {
+            existingError.remove();
+        }
+
+        // Remove red border from dropzone
+        const dropzone = document.getElementById('dropzone');
+        dropzone.classList.remove('border-red-500', 'border-2');
+        dropzone.classList.add('border-gray-300');
+    }
+
+    // Enhanced drag and drop functionality with file size validation
+    function handleDrop(event) {
+        event.preventDefault();
+        const files = event.dataTransfer.files;
+
+        if (files.length > 0) {
+            const fileInput = document.getElementById('File');
+            const file = files[0];
+
+            // Check file size before setting the file
+            if (file.size > MAX_FILE_SIZE) {
+                const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                showFileSizeError(fileSizeMB);
+                return;
+            }
+
+            // Set the file to input and trigger change event
+            fileInput.files = files;
+            updateFileType();
+        }
+    }
+
+    // Add visual feedback for drag over
+    document.getElementById('dropzone').addEventListener('dragover', function (e) {
+        e.preventDefault();
+        this.classList.add('border-green-500', 'bg-green-50');
+    });
+
+    document.getElementById('dropzone').addEventListener('dragleave', function (e) {
+        e.preventDefault();
+        this.classList.remove('border-green-500', 'bg-green-50');
+    });
+
+    document.getElementById('dropzone').addEventListener('drop', function (e) {
+        e.preventDefault();
+        this.classList.remove('border-green-500', 'bg-green-50');
+        handleDrop(e);
+    });
+
+    // ENHANCED: Form submission validation with file required check
+    document.querySelector('form').addEventListener('submit', function (e) {
+        const fileInput = document.getElementById('File');
+
+        // Check if no file is selected
+        if (fileInput.files.length === 0) {
+            e.preventDefault();
+            showFileRequiredError();
+
+            // Scroll to the file upload section
+            document.getElementById('dropzone').scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+
+            return false;
+        }
+
+        // Check file size if file is selected
+        if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+
+            if (file.size > MAX_FILE_SIZE) {
+                e.preventDefault();
+                const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                showFileSizeError(fileSizeMB);
+
+                // Scroll to the file upload section
+                document.getElementById('dropzone').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+
+                return false;
+            }
+        }
+
+        return true;
+    });
+
+    // Optional: Clear file function enhancement
+    function clearFile() {
+        const fileInput = document.getElementById('File');
+        const fileTypeInput = document.getElementById('FileType');
+        const fileNameDisplay = document.getElementById('file-name');
+        const filePreview = document.getElementById('file-preview');
+
+        fileInput.value = '';
+        fileTypeInput.value = '';
+        fileNameDisplay.textContent = '';
+        fileNameDisplay.classList.add('hidden');
+
+        if (filePreview) {
+            filePreview.classList.add('hidden');
+        }
+
+        hideFileSizeError();
+        hideFileRequiredError();
+    }
+</script>
+
+

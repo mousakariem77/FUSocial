@@ -1,0 +1,1390 @@
+﻿CREATE DATABASE FUS
+GO
+
+USE FUS
+GO
+
+CREATE TABLE [Admin] (
+    [AdminID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [Full_name] NVARCHAR(255) NOT NULL,
+    [Username] VARCHAR(50) NOT NULL UNIQUE,
+    [Password] VARCHAR(255) NOT NULL,
+    [Email] VARCHAR(100) NOT NULL UNIQUE,
+    [Phone_number] VARCHAR(15),
+    [Date_of_birth] DATE,
+    [Gender] NVARCHAR(10),
+    [Location] NVARCHAR(255),
+    [Profile_picture] NVARCHAR(512),
+    
+    -- Vai trò và quyền hạn
+    [Role] VARCHAR(50) CHECK ([Role] IN ('Admin', 'Staff_Content', 'Staff_Event')) NOT NULL,
+    [Permissions] NVARCHAR(MAX) NULL,
+    
+    -- Trạng thái và thời gian
+    [Is_Active] BIT NOT NULL DEFAULT 1,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Login_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Logout_at] DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+GO
+
+
+-- Bảng cơ sở
+CREATE TABLE [Campus] (
+    [CampusID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [Campus_name] NVARCHAR(255) NOT NULL UNIQUE,
+    [Address] NVARCHAR(500),
+    [Created_by] BIGINT,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    FOREIGN KEY ([Created_by]) REFERENCES [Admin]([AdminID]) ON DELETE NO ACTION
+);
+GO
+
+-- Bảng người dùng
+CREATE TABLE [Users] (
+    [UserID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [CampusID] BIGINT NULL,
+    [Full_name] NVARCHAR(255) NOT NULL,
+    [Username] VARCHAR(50) NOT NULL UNIQUE,
+    [Password] VARCHAR(255) NOT NULL,
+    [Email] VARCHAR(100) NOT NULL UNIQUE,
+    [Phone_number] VARCHAR(15),
+    [Date_of_birth] DATE,
+    [Gender] NVARCHAR(10),
+    [Student_ID] VARCHAR(50) UNIQUE,
+    [Is_Alumni] BIT DEFAULT 0,
+    [Profile_picture] NVARCHAR(512),
+    [Cover_picture] NVARCHAR(512),
+    
+    -- Thời gian hoạt động
+    [Login_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Logout_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Is_deleted] BIT DEFAULT 0
+);
+GO
+
+-- Bảng ngành học
+CREATE TABLE [Majors] (
+    [MajorID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [Major_name] NVARCHAR(255) NOT NULL UNIQUE,
+    [Description] NVARCHAR(500),
+    [Created_by] BIGINT,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    FOREIGN KEY ([Created_by]) REFERENCES [Admin]([AdminID]) ON DELETE NO ACTION
+);
+GO
+
+-- Bảng học kỳ
+CREATE TABLE [Semesters] (
+    [SemesterID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [Semester_name] NVARCHAR(100) NOT NULL UNIQUE,
+    [Description] NVARCHAR(500),
+    [Created_by] BIGINT,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    FOREIGN KEY ([Created_by]) REFERENCES [Admin]([AdminID]) ON DELETE NO ACTION
+);
+GO
+
+-- Bảng môn học
+CREATE TABLE [Subjects] (
+    [SubjectID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [Subject_name] NVARCHAR(255) NOT NULL UNIQUE,
+    [MajorID] BIGINT NOT NULL,
+    [SemesterID] BIGINT NOT NULL,
+    [Description] NVARCHAR(500),
+    [Created_by] BIGINT,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    
+    FOREIGN KEY ([MajorID]) REFERENCES [Majors]([MajorID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([SemesterID]) REFERENCES [Semesters]([SemesterID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([Created_by]) REFERENCES [Admin]([AdminID]) ON DELETE NO ACTION
+);
+GO
+
+-- Bảng nhóm
+CREATE TABLE [Groups] (
+    [GroupID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [Name] NVARCHAR(255) NOT NULL,
+    [Created_by] BIGINT NOT NULL,
+    [Description] NTEXT,
+    [Is_active] BIT DEFAULT 1,
+    [Privacy_level] NVARCHAR(100) DEFAULT 'public',
+      [MediaUrl] NVARCHAR(MAX),
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    
+    FOREIGN KEY ([Created_by]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION
+);
+GO
+
+
+-- Bảng thành viên nhóm
+CREATE TABLE [Group_members] (
+    [GroupMemberID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [GroupID] BIGINT NOT NULL,
+    [UserID] BIGINT NOT NULL,
+    [Joined_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Role] NVARCHAR(50) DEFAULT 'member',
+    [Status] NVARCHAR(20) DEFAULT 'approved' NOT NULL,
+    [Is_active] BIT DEFAULT 1,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    
+    FOREIGN KEY ([GroupID]) REFERENCES [Groups]([GroupID]) ON DELETE CASCADE,
+    FOREIGN KEY ([UserID]) REFERENCES [Users]([UserID]) ON DELETE CASCADE,
+    CONSTRAINT UQ_Group_User UNIQUE ([GroupID], [UserID]),
+    CONSTRAINT CK_Status CHECK ([Status] IN ('pending', 'approved', 'rejected'))
+);
+GO
+
+-- Bảng bạn bè
+CREATE TABLE [Friends] (
+    [FriendID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [UserID1] BIGINT NOT NULL,
+    [UserID2] BIGINT NOT NULL,
+    [Status] NVARCHAR(20) DEFAULT 'active',
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    
+    FOREIGN KEY ([UserID1]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([UserID2]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    UNIQUE ([UserID1], [UserID2])
+);
+GO
+
+-- Bảng tin nhắn
+CREATE TABLE [Messages] (
+    [MessageID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [SenderID] BIGINT NOT NULL,
+    [ReceiverID] BIGINT,
+    [Reply_To_MessageID] BIGINT NULL,
+    [Content] NTEXT,
+    [Status] NVARCHAR(20) DEFAULT 'Sent',
+    [Like] BIT DEFAULT 0,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [DeletedBySender] BIT DEFAULT 0,
+    [DeletedByReceiver] BIT DEFAULT 0,
+    [GroupId] BIGINT NULL,
+    [IsGroupMessage] BIT DEFAULT 0,
+    [Is_deleted] BIT DEFAULT 0,
+    
+    FOREIGN KEY ([SenderID]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([ReceiverID]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION
+);
+GO
+
+CREATE TABLE [Documents] (
+    [DocumentID] UNIQUEIDENTIFIER DEFAULT NEWID() PRIMARY KEY,  -- Dùng GUID để tránh lộ ID
+    [UserID] BIGINT NULL,                        -- Người đăng tài liệu (có thể NULL)
+    [SubjectID] BIGINT,
+    [Title] NVARCHAR(255) NOT NULL,              -- Tiêu đề tài liệu
+    [Description] NVARCHAR(MAX),                 -- Mô tả tài liệu
+    [FileType] NVARCHAR(50) NOT NULL,            -- Loại file (PDF, DOCX, PPTX, v.v.)
+    [File_path] NVARCHAR(500) NOT NULL,          -- Đường dẫn lưu file
+    [Visibility] NVARCHAR(20) DEFAULT 'public',  -- public, friends, private
+    [Download_count] INT DEFAULT 0,              -- Số lượt tải xuống
+    [Status] NVARCHAR(20) DEFAULT 'active',      -- Trạng thái tài liệu (active, deleted, pending)
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Created_by] BIGINT,
+    [Updated_by] BIGINT,                         -- Theo dõi người cập nhật thông tin
+    [Deleted_by] BIGINT,                         -- Theo dõi người xóa thông tin
+    [Is_deleted] BIT DEFAULT 0,                  -- Nếu đã xóa là true = 1 or false = 0
+
+    -- Ràng buộc khóa ngoại
+    FOREIGN KEY ([UserID]) REFERENCES [Users]([UserID]) ON DELETE SET NULL,
+    FOREIGN KEY ([SubjectID]) REFERENCES [Subjects]([SubjectID]) ON DELETE CASCADE,
+    FOREIGN KEY ([Updated_by]) REFERENCES [Admin]([AdminID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([Created_by]) REFERENCES [Admin]([AdminID]) ON DELETE NO ACTION
+);
+GO
+
+
+GO
+
+-- Bảng đánh giá tài liệu
+CREATE TABLE [DocumentRatings] (
+    [RatingID] INT IDENTITY(1,1) PRIMARY KEY,
+    [DocumentID] UNIQUEIDENTIFIER NOT NULL,
+    [UserID] BIGINT NOT NULL,
+    [Rating] INT CHECK ([Rating] BETWEEN 1 AND 5),
+    [RatedAt] DATETIME DEFAULT GETDATE(),
+    
+    CONSTRAINT FK_DocumentRatings_Document FOREIGN KEY ([DocumentID]) REFERENCES [Documents]([DocumentID]) ON DELETE CASCADE,
+    CONSTRAINT FK_DocumentRatings_User FOREIGN KEY ([UserID]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION
+);
+GO
+
+-- Bảng sự kiện
+CREATE TABLE [Event] (
+    [EventId] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [UserId] BIGINT NULL,
+    [Name] NVARCHAR(255) NOT NULL,
+    [Type] NVARCHAR(100) NULL,
+    [Description] NVARCHAR(MAX) NULL,
+    [Location] NVARCHAR(255) NULL,
+    [StartDate] DATETIME NULL,
+    [EndDate] DATETIME NULL,
+    [MediaUrl] NVARCHAR(MAX),
+    [CreateAt] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [CreateBy] BIGINT NULL,
+    [CreateByAdminId] BIGINT NULL,      -- Admin tạo sự kiện
+    [UpdateAt] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [UpdateBy] BIGINT NULL,
+    [UpdateByAdminId] BIGINT NULL,      -- Admin cập nhật sự kiện
+    [DeleteAt] DATETIME NULL,           -- Thời gian xóa
+    [DeleteByAdminId] BIGINT NULL,      -- Admin xóa sự kiện
+    [Status] NVARCHAR(50) DEFAULT 'Pending',
+    [IsDelete] BIT NOT NULL DEFAULT 0,
+    [IsActive] BIT NOT NULL DEFAULT 0,
+    
+    -- Foreign Key constraints cho User
+    CONSTRAINT FK_Event_UserId FOREIGN KEY ([UserId]) REFERENCES [Users]([UserID]) ON DELETE SET NULL,
+    CONSTRAINT FK_Event_CreateBy FOREIGN KEY ([CreateBy]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    CONSTRAINT FK_Event_UpdateBy FOREIGN KEY ([UpdateBy]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    
+    -- Foreign Key constraints cho Admin
+    CONSTRAINT FK_Event_CreateByAdmin FOREIGN KEY ([CreateByAdminId]) REFERENCES [Admin]([AdminID]) ON DELETE NO ACTION,
+    CONSTRAINT FK_Event_UpdateByAdmin FOREIGN KEY ([UpdateByAdminId]) REFERENCES [Admin]([AdminID]) ON DELETE NO ACTION,
+    CONSTRAINT FK_Event_DeleteByAdmin FOREIGN KEY ([DeleteByAdminId]) REFERENCES [Admin]([AdminID]) ON DELETE NO ACTION
+);
+GO
+
+-- Bảng thành viên sự kiện (hỗ trợ cả User và Admin)
+CREATE TABLE [EventMember] (
+    [EventMemberId] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [UserId] BIGINT NULL,               -- User tham gia
+    [AdminId] BIGINT NULL,              -- Admin tham gia
+    [EventId] BIGINT NOT NULL,
+    [Role] NVARCHAR(50) NULL,           -- 'Owner', 'Organizer', 'Participant', 'Moderator'
+    [Status] NVARCHAR(50) NULL,         -- 'Active', 'Pending', 'Declined', 'Banned'
+    [MemberType] NVARCHAR(20) NOT NULL, -- 'User' hoặc 'Admin' (để query dễ hơn)
+    [CreateAt] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [UpdateAt] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [IsDelete] BIT NOT NULL DEFAULT 0,
+    
+    CONSTRAINT FK_EventMember_Event FOREIGN KEY ([EventId]) REFERENCES [Event]([EventId]) ON DELETE CASCADE,
+    CONSTRAINT FK_EventMember_User FOREIGN KEY ([UserId]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    CONSTRAINT FK_EventMember_Admin FOREIGN KEY ([AdminId]) REFERENCES [Admin]([AdminID]) ON DELETE NO ACTION,
+    
+    -- Đảm bảo chỉ có User hoặc Admin, không cả hai
+    CONSTRAINT CHK_EventMember_UserOrAdmin CHECK (
+        ([UserId] IS NOT NULL AND [AdminId] IS NULL AND [MemberType] = 'User') OR 
+        ([UserId] IS NULL AND [AdminId] IS NOT NULL AND [MemberType] = 'Admin')
+    )
+);
+GO
+
+-- Bảng tìm kiếm đối tác
+CREATE TABLE [PartnerFindingPost] (
+    [PartnerFindingPostID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [CampusID] BIGINT NULL,
+    [MajorID] BIGINT NULL,
+    [Title] NVARCHAR(255) NOT NULL,
+    [Description] NVARCHAR(MAX) NULL,
+    [Requirements] NVARCHAR(MAX) NULL,
+    [CreatedBy] BIGINT NOT NULL,
+    [Status] NVARCHAR(50) DEFAULT 'open',
+    [Create_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Update_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Is_delete] BIT DEFAULT 0,
+    
+    FOREIGN KEY ([CampusID]) REFERENCES [Campus]([CampusID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([MajorID]) REFERENCES [Majors]([MajorID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([CreatedBy]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION
+);
+GO
+
+-- Bảng thành viên tìm kiếm đối tác
+CREATE TABLE [PartnerFindingPostMember] (
+    [PartnerFindingPostMemberID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [PartnerFindingPostID] BIGINT NOT NULL,
+    [UserID] BIGINT NOT NULL,
+    [Role] NVARCHAR(50) NULL,
+    [Status] NVARCHAR(50) DEFAULT 'pending',
+    [Create_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Update_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY ([PartnerFindingPostID]) REFERENCES [PartnerFindingPost]([PartnerFindingPostID]) ON DELETE CASCADE,
+    FOREIGN KEY ([UserID]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    CONSTRAINT UQ_PartnerFindingPost_User UNIQUE ([PartnerFindingPostID], [UserID])
+);
+GO
+
+-- Bảng bài viết (không có cascade conflicts)
+CREATE TABLE [Posts] (
+    [PostID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [UserID] BIGINT NOT NULL,
+    [GroupID] BIGINT NULL,
+    [DocumentID] UNIQUEIDENTIFIER NULL,
+    [EventID] BIGINT NULL,
+    [Content] NVARCHAR(MAX),
+    [CustomContent] NVARCHAR(MAX),
+    [MediaUrl] NVARCHAR(MAX),
+    [Access_modifier] NVARCHAR(20),
+    [Like_count] INT DEFAULT 0,
+    [Status] NVARCHAR(20) DEFAULT 'active',
+    [SharedPostID] BIGINT,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    
+    FOREIGN KEY ([UserID]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([GroupID]) REFERENCES [Groups]([GroupID]) ON DELETE SET NULL,
+    FOREIGN KEY ([DocumentID]) REFERENCES [Documents]([DocumentID]) ON DELETE SET NULL,
+    FOREIGN KEY ([EventID]) REFERENCES [Event]([EventId]) ON DELETE SET NULL,
+    FOREIGN KEY ([SharedPostID]) REFERENCES [Posts]([PostID]) ON DELETE NO ACTION
+);
+GO
+
+-- Bảng hình ảnh bài viết
+CREATE TABLE [Post_Images] (
+    [ImageID] UNIQUEIDENTIFIER DEFAULT NEWID() PRIMARY KEY,
+    [PostID] BIGINT NOT NULL,
+    [Image_URL] NVARCHAR(500) NOT NULL,
+    [Is_primary] BIT DEFAULT 0,
+    [Arrange_order] INT DEFAULT 1,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    
+    FOREIGN KEY ([PostID]) REFERENCES [Posts]([PostID]) ON DELETE CASCADE
+);
+GO
+
+-- Bảng bình luận
+CREATE TABLE [Comments] (
+    [CommentID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [PostID] BIGINT NOT NULL,
+    [UserID] BIGINT NOT NULL,
+    [ParentCommentID] BIGINT NULL,
+    [ThreadID] INT NOT NULL,
+    [Content] NTEXT,
+    [Status] NVARCHAR(20) DEFAULT 'active',
+    [Like_count] INT DEFAULT 0,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    
+    FOREIGN KEY ([PostID]) REFERENCES [Posts]([PostID]) ON DELETE CASCADE,
+    FOREIGN KEY ([UserID]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([ParentCommentID]) REFERENCES [Comments]([CommentID]) ON DELETE NO ACTION
+);
+GO
+
+-- Bảng lượt thích
+CREATE TABLE [Likes] (
+    [LikeID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [UserID] BIGINT NOT NULL,
+    [PostID] BIGINT NULL,
+    [CommentID] BIGINT NULL,
+    [Type] NVARCHAR(20) DEFAULT 'post',
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+
+    -- Foreign Keys
+    FOREIGN KEY ([UserID]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([PostID]) REFERENCES [Posts]([PostID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([CommentID]) REFERENCES [Comments]([CommentID]) ON DELETE NO ACTION
+);
+GO
+
+-- Bảng thông báo
+CREATE TABLE [Notifications] (
+    [NotificationID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [UserID] BIGINT NOT NULL,
+    [Message] NTEXT,
+    [Is_read] BIT DEFAULT 0,
+    [Type] NVARCHAR(50) NOT NULL DEFAULT 'message',
+    [ReferenceID] BIGINT,
+    [Created_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_at] DATETIME DEFAULT CURRENT_TIMESTAMP,
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    
+    FOREIGN KEY ([UserID]) REFERENCES [Users]([UserID]) ON DELETE CASCADE
+);
+GO
+
+-- Bảng báo cáo
+CREATE TABLE [Reports] (
+    [ReportID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    [ReporterID] BIGINT NOT NULL,
+    [TargetType] NVARCHAR(50) NOT NULL,
+    [TargetID] BIGINT NOT NULL,
+    [GroupID] BIGINT NULL,
+    [Reason] NVARCHAR(MAX),
+    [Status] NVARCHAR(20) DEFAULT 'pending',
+    [HandlerID] BIGINT NULL,
+    [Created_at] DATETIME DEFAULT GETDATE(),
+    [Updated_at] DATETIME DEFAULT GETDATE(),
+    [Updated_by] BIGINT,
+    [Deleted_by] BIGINT,
+    [Is_deleted] BIT DEFAULT 0,
+    [DocumentID] UNIQUEIDENTIFIER NULL, -- Cột mới được thêm
+
+    FOREIGN KEY ([ReporterID]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([HandlerID]) REFERENCES [Users]([UserID]) ON DELETE NO ACTION,
+    FOREIGN KEY ([GroupID]) REFERENCES [Groups]([GroupID]) ON DELETE SET NULL,
+    FOREIGN KEY ([DocumentID]) REFERENCES [Documents]([DocumentID]) ON DELETE SET NULL
+);
+GO
+
+-- new1807
+CREATE TABLE [Feedback] (
+    [FeedbackID] BIGINT IDENTITY(1,1) PRIMARY KEY,
+
+    [EventId] BIGINT NOT NULL,
+    [UserId] BIGINT NULL,                         -- Người nhận phản hồi (nếu cần)
+    
+    [Feedback_Rate] INT CHECK ([Feedback_Rate] BETWEEN 1 AND 5),
+    [Feedback_Comment] NVARCHAR(1000),
+
+    [CreateByUserId] BIGINT NULL,
+    [CreateByAdminId] BIGINT NULL,
+    [CreateAt] DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    [UpdateByUserId] BIGINT NULL,
+    [UpdateByAdminId] BIGINT NULL,
+    [UpdateAt] DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    [DeleteByAdminId] BIGINT NULL,
+    [DeleteAt] DATETIME,
+
+    [IsDelete] BIT NOT NULL DEFAULT 0,
+
+    -- FOREIGN KEY constraints
+    CONSTRAINT FK_Feedback_Event FOREIGN KEY (EventId) REFERENCES [Event](EventId) ON DELETE CASCADE,
+    CONSTRAINT FK_Feedback_User FOREIGN KEY (UserId) REFERENCES [Users](UserID),
+
+    CONSTRAINT FK_Feedback_CreateByUser FOREIGN KEY (CreateByUserId) REFERENCES [Users](UserID),
+    CONSTRAINT FK_Feedback_CreateByAdmin FOREIGN KEY (CreateByAdminId) REFERENCES [Admin](AdminID),
+
+    CONSTRAINT FK_Feedback_UpdateByUser FOREIGN KEY (UpdateByUserId) REFERENCES [Users](UserID),
+    CONSTRAINT FK_Feedback_UpdateByAdmin FOREIGN KEY (UpdateByAdminId) REFERENCES [Admin](AdminID),
+
+    CONSTRAINT FK_Feedback_DeleteByAdmin FOREIGN KEY (DeleteByAdminId) REFERENCES [Admin](AdminID)
+);
+
+INSERT INTO [Users] (
+    CampusID,
+    Full_name,
+    Username,
+    Password,
+    Email,
+    Phone_number,
+    Date_of_birth,
+    Gender,
+    Student_ID,
+    Is_Alumni,
+    Profile_picture,
+    Cover_picture,
+    Login_at,
+    Logout_at,
+    Created_at,
+    Updated_at,
+    Is_deleted
+) VALUES
+(
+    4, -- CampusID
+    N'Huynh Nguyen Bao (K17 CT)',
+    'baohnce171541',
+    '$2a$12$VwQiMT6HQBCyTSmHNYaLru1SxCyxY5eMfJwl329qsn1J1VG81WG1q',
+    'baohnce171541@fpt.edu.vn',
+    '0939082419',
+    '2003-05-31',
+    N'Male',
+    'CE171541',
+    0,
+    N'https://containerforimage.blob.core.windows.net/img-moc/d35a90be-2769-488b-9101-34e70dbaf4d2.jpg',
+    NULL,
+    '2025-08-12 19:39:19.407',
+    '2025-08-12 19:38:32.513',
+    '2025-08-12 12:38:32.020',
+    '2025-08-12 19:40:11.630',
+    0
+),
+(
+    4, -- CampusID
+    N'Mou Sa Ka Riêm',
+    'riem',
+    '$2a$12$3H.ROp4HXtML4SuqqFXGCOO4mE3lT9ANcxWDUE7RHcYXlZE9eVkV.',
+    'riemmskce170350@fpt.edu.vn',
+    '0912345678',
+    '2001-05-17',
+    N'Male',
+    'CE170350',
+    0,
+    'https://containerforimage.blob.core.windows.net/img-moc/3116151e-f56e-4370-a487-e29597347b6c.jpg',
+    NULL,
+    '2025-08-12 19:48:21.580',
+    '2025-08-12 19:48:06.363',
+    '2025-08-12 12:48:06.030',
+    '2025-08-12 19:48:53.640',
+    0
+),
+(
+    2, -- CampusID
+    N'Đoàn Đình Anh',
+    'anhdd',
+    '$2a$12$gX5zEjBxib7gOalhwNNxtevrisVQsGYr3ZtwCy9McvVpB2etCqAqO',
+    'anhddce171053@fpt.edu.vn',
+    '0987654321',
+    '2002-08-25',
+    N'Male',
+    'CE171053',
+    0,
+    'https://containerforimage.blob.core.windows.net/img-moc/ab0fdf07-b72d-49f6-a157-59dd3efeef7f.jpg',
+    NULL,
+    '2025-08-12 19:57:32.337',
+    '2025-08-12 19:57:21.580',
+    '2025-08-12 12:57:21.243',
+    '2025-08-12 19:57:40.823',
+    0
+),
+(
+    5, -- CampusID
+    N'Nguyễn Tuấn Đạt',
+    'tuandat',
+    '$2a$12$C9WbikQrPOkDDRYg5zo4g.5vXmUQVOPRweZF1Q6dSuOnfEtKfgGES',
+    'datntcs170778@fpt.edu.vn',
+    '0934567890',
+    '2003-03-14',
+    N'Male',
+    'CS170778',
+    0,
+    'https://containerforimage.blob.core.windows.net/img-moc/680ef449-2150-42f2-a1cd-26129494f63d.jpg',
+    NULL,
+    '2025-08-12 20:00:11.677',
+    '2025-08-12 20:00:11.677',
+    '2025-08-12 13:00:11.337',
+    '2025-08-12 20:00:11.677',
+    0
+),
+(
+    1, -- CampusID
+    N'Trần Hồng Lĩnh', -- Full_name
+    'linhth', -- Username
+    '$2a$12$A3UvJKvsK5qNvZfJCGxUieufJQPg2FqQveGdhXezlcZWR78TeJbk.', -- Password (bcrypt hash)
+    'linhthce172074@fpt.edu.vn', -- Email
+    '0976123456', -- Phone_number (ngẫu nhiên)
+    '2002-11-08', -- Date_of_birth (ngẫu nhiên trong khoảng sinh viên)
+    N'Male', -- Gender (dựa trên tên Lĩnh - Male)
+    'CE172074', -- Student_ID
+    0, -- Is_Alumni (false)
+    'https://containerforimage.blob.core.windows.net/img-moc/a70a7d18-c6c1-4b00-92e0-15f4ba850dab.jpg', -- Profile_picture
+    NULL, -- Cover_picture
+    '2025-08-12 20:10:38.350', -- Login_at
+    '2025-08-12 20:10:38.350', -- Logout_at
+    '2025-08-12 13:10:38.030', -- Created_at
+    '2025-08-12 20:10:38.350', -- Updated_at
+    0 -- Is_deleted
+),
+(
+    2, -- CampusID
+    N'Hồ Đức Thịnh', -- Full_name
+    'thinhhd', -- Username
+    '$2a$12$FiKDlYRGg33FT8ph7l4P4u/2hgH53H3UZWHY2FGxsVVCmsJsxK.nW', -- Password (bcrypt hash)
+    'Thinhhdcs170709@fpt.edu.vn', -- Email
+    '0923456789', -- Phone_number (ngẫu nhiên)
+    '2001-07-22', -- Date_of_birth (ngẫu nhiên)
+    N'Male', -- Gender (dựa trên tên Thịnh - Male)
+    'CS170709', -- Student_ID
+    0, -- Is_Alumni (false)
+    'https://containerforimage.blob.core.windows.net/img-moc/262aa3ca-2cf6-4733-b816-9538fd7df421.jpg', -- Profile_picture
+    NULL, -- Cover_picture
+    '2025-08-12 20:13:19.393', -- Login_at
+    '2025-08-12 20:13:19.393', -- Logout_at
+    '2025-08-12 13:13:19.070', -- Created_at
+    '2025-08-12 20:13:19.393', -- Updated_at
+    0 -- Is_deleted
+),
+(
+    5, -- CampusID
+    N'Nguyễn Phạm Huệ Anh', -- Full_name
+    'anhnp', -- Username
+    '$2a$12$DXN5p1L6QTpIHpJCLum4W.PZq8u6IsiIRTpMt8Hlo3zAULtpUdoRW', -- Password (bcrypt hash)
+    'anhnpcs181984@fpt.edu.vn', -- Email
+    '0912987654', -- Phone_number (ngẫu nhiên)
+    '2003-02-14', -- Date_of_birth (ngẫu nhiên - Valentine's Day)
+    N'Female', -- Gender (dựa trên tên Huệ Anh - Female)
+    'CS181984', -- Student_ID
+    0, -- Is_Alumni (false)
+    'https://containerforimage.blob.core.windows.net/img-moc/f97b051c-20ac-4309-943f-69469c5d83bc.jpg', -- Profile_picture
+    NULL, -- Cover_picture
+    '2025-08-12 20:16:57.540', -- Login_at
+    '2025-08-12 20:16:57.540', -- Logout_at
+    '2025-08-12 13:16:57.303', -- Created_at
+    '2025-08-12 20:16:57.540', -- Updated_at
+    0 -- Is_deleted
+),
+(
+    4, -- CampusID
+    N'Đặng Minh Quân', -- Full_name
+    'quandm', -- Username
+    '$2a$12$HaX7hRKITTuvodkN9c5aNuoLTcl3zm5JNOo.fyHIs7D33N2X/NYhG', -- Password (bcrypt hash)
+    'quandmce170639@fpt.edu.vn', -- Email
+    '0945123789', -- Phone_number (ngẫu nhiên)
+    '2001-12-05', -- Date_of_birth (ngẫu nhiên)
+    N'Male', -- Gender (dựa trên tên Minh Quân - Male)
+    'CE170639', -- Student_ID
+    0, -- Is_Alumni (false)
+    'https://containerforimage.blob.core.windows.net/img-moc/15fec195-25d4-481b-844a-af61d0008661.jpg', -- Profile_picture
+    NULL, -- Cover_picture
+    '2025-08-12 20:19:16.177', -- Login_at
+    '2025-08-12 20:19:16.177', -- Logout_at
+    '2025-08-12 13:19:15.937', -- Created_at
+    '2025-08-12 20:19:16.177', -- Updated_at
+    0 -- Is_deleted
+),
+(
+    2, -- CampusID
+    N'Nguyễn Phạm Tiến Đạt', -- Full_name
+    'datnpt', -- Username
+    '$2a$12$JwnMKFhJWoLnKbMKTs7EHerINaHfWs3TffynqwvyFxV8aHNLS1TsS', -- Password (bcrypt hash)
+    'datnptce171966@fpt.edu.vn', -- Email
+    '0967234561', -- Phone_number (ngẫu nhiên)
+    '2002-09-18', -- Date_of_birth (ngẫu nhiên)
+    N'Male', -- Gender (dựa trên tên Tiến Đạt - Male)
+    'CE171966', -- Student_ID
+    0, -- Is_Alumni (false)
+    'https://containerforimage.blob.core.windows.net/img-moc/ea63d0c2-7acf-4acd-b0ad-cac924008949.png', -- Profile_picture
+    NULL, -- Cover_picture
+    '2025-08-12 20:23:01.800', -- Login_at
+    '2025-08-12 20:23:01.800', -- Logout_at
+    '2025-08-12 13:23:01.477', -- Created_at
+    '2025-08-12 20:23:01.800', -- Updated_at
+    0 -- Is_deleted
+),
+(
+    4, -- CampusID
+    N'Hồ Phi Phát', -- Full_name
+    'phathp', -- Username
+    '$2a$12$Rg5UD3vIE.dbOt0SkaE6m.FbVBIS/.K7jJ0P/37D6Q4SisPSOA8dS', -- Password (bcrypt hash)
+    'phathpce181877@fpt.edu.vn', -- Email
+    '0989123456', -- Phone_number (ngẫu nhiên)
+    '2003-06-10', -- Date_of_birth (ngẫu nhiên)
+    N'Male', -- Gender (dựa trên tên Phi Phát - Male)
+    'CE181877', -- Student_ID
+    0, -- Is_Alumni (false)
+    'https://containerforimage.blob.core.windows.net/img-moc/cf436126-a6a3-4f67-b913-1e18bd47172b.jpg', -- Profile_picture
+    NULL, -- Cover_picture
+    '2025-08-12 20:39:27.930', -- Login_at
+    '2025-08-12 20:39:27.930', -- Logout_at
+    '2025-08-12 13:39:27.550', -- Created_at
+    '2025-08-12 20:39:27.930', -- Updated_at
+    0 -- Is_deleted
+),
+(
+    5, -- CampusID
+    N'Nguyễn Bắc Nam', -- Full_name
+    'namnb', -- Username
+    '$2a$12$YpZEqW/FqsWEs7MZiQXO0OO7xQP4P3e0ezwXGIqjjtbfRKamy3rOa', -- Password (bcrypt hash)
+    'namnbcs170434@fpt.edu.vn', -- Email
+    '0932567890', -- Phone_number (ngẫu nhiên)
+    '2001-04-25', -- Date_of_birth (ngẫu nhiên)
+    N'Male', -- Gender (dựa trên tên Bắc Nam - Male)
+    'CS170434', -- Student_ID
+    0, -- Is_Alumni (false)
+    'https://containerforimage.blob.core.windows.net/img-moc/1af4e45e-7998-4762-b71f-f09ce4e9ed2b.png', -- Profile_picture
+    NULL, -- Cover_picture
+    '2025-08-12 20:44:01.583', -- Login_at
+    '2025-08-12 20:44:01.583', -- Logout_at
+    '2025-08-12 13:44:01.360', -- Created_at
+    '2025-08-12 20:44:01.583', -- Updated_at
+    0 -- Is_deleted
+);
+GO
+
+
+INSERT INTO [Admin] (
+    [Full_name], [Username], [Password], [Email], [Phone_number],
+    [Date_of_birth], [Gender], [Location], [Profile_picture],
+    [Role], [Permissions], [Is_Active]
+)
+VALUES (
+    N'Nguyen Thanh Đat',        -- Full_name
+    'admin',                    -- Username
+    '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu', -- Password (123123)
+    'admin@fusocial.com',       -- Email
+    '0912345678',               -- Phone_number
+    '1990-01-01',               -- Date_of_birth
+    N'Nam',                     -- Gender
+    N'Can Tho',                 -- Location
+    NULL,                       -- Profile_picture (để trống)
+    'Admin',                    -- Role
+    N'{
+        "canManageUsers": true,
+        "canManageContent": true,
+        "canManageEvents": true,
+        "canAccessAnalytics": true,
+        "canModifyRoles": true,
+        "canDeleteAnyPost": true,
+        "canApproveContent": true
+    }',                        -- Permissions
+    1                          -- Is_Active
+),
+
+-- Staff_Content
+(N'Tran Van A', 'staffcontent1', '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu',
+ 'staffcontent1@fusocial.com', '0901000001', '1995-02-01', N'Nam', N'Hà Nội',
+ 'https://containerforimage.blob.core.windows.net/img-moc/1d354521-c8d9-49a8-8fae-555185307794.jpg',
+ 'Staff_Content', N'{
+    "canManageUsers": false,
+    "canManageContent": true,
+    "canManageEvents": false,
+    "canAccessAnalytics": true,
+    "canModifyRoles": false,
+    "canDeleteAnyPost": false,
+    "canApproveContent": true
+}', 1),
+
+(N'Nguyen Thi B', 'staffcontent2', '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu',
+ 'staffcontent2@fusocial.com', '0901000002', '1994-03-12', N'Nữ', N'Hồ Chí Minh',
+ 'https://containerforimage.blob.core.windows.net/img-moc/1d354521-c8d9-49a8-8fae-555185307794.jpg',
+ 'Staff_Content', N'{
+    "canManageUsers": false,
+    "canManageContent": true,
+    "canManageEvents": false,
+    "canAccessAnalytics": true,
+    "canModifyRoles": false,
+    "canDeleteAnyPost": false,
+    "canApproveContent": true
+}', 1),
+
+(N'Le Van C', 'staffcontent3', '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu',
+ 'staffcontent3@fusocial.com', '0901000003', '1996-05-20', N'Nam', N'Đà Nẵng',
+ 'https://containerforimage.blob.core.windows.net/img-moc/1d354521-c8d9-49a8-8fae-555185307794.jpg',
+ 'Staff_Content', N'{
+    "canManageUsers": false,
+    "canManageContent": true,
+    "canManageEvents": false,
+    "canAccessAnalytics": true,
+    "canModifyRoles": false,
+    "canDeleteAnyPost": false,
+    "canApproveContent": true
+}', 1),
+
+(N'Pham Thi D', 'staffcontent4', '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu',
+ 'staffcontent4@fusocial.com', '0901000004', '1993-07-18', N'Nữ', N'Hải Phòng',
+ 'https://containerforimage.blob.core.windows.net/img-moc/1d354521-c8d9-49a8-8fae-555185307794.jpg',
+ 'Staff_Content', N'{
+    "canManageUsers": false,
+    "canManageContent": true,
+    "canManageEvents": false,
+    "canAccessAnalytics": true,
+    "canModifyRoles": false,
+    "canDeleteAnyPost": false,
+    "canApproveContent": true
+}', 1),
+
+(N'Hoang Van E', 'staffcontent5', '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu',
+ 'staffcontent5@fusocial.com', '0901000005', '1992-09-25', N'Nam', N'Cần Thơ',
+ 'https://containerforimage.blob.core.windows.net/img-moc/1d354521-c8d9-49a8-8fae-555185307794.jpg',
+ 'Staff_Content', N'{
+    "canManageUsers": false,
+    "canManageContent": true,
+    "canManageEvents": false,
+    "canAccessAnalytics": true,
+    "canModifyRoles": false,
+    "canDeleteAnyPost": false,
+    "canApproveContent": true
+}', 1),
+
+-- Staff_Event
+(N'Nguyen Van F', 'staffevent1', '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu',
+ 'staffevent1@fusocial.com', '0902000001', '1991-11-11', N'Nam', N'Hà Nội',
+ 'https://containerforimage.blob.core.windows.net/img-moc/1d354521-c8d9-49a8-8fae-555185307794.jpg',
+ 'Staff_Event', N'{
+    "canManageUsers": false,
+    "canManageContent": false,
+    "canManageEvents": true,
+    "canAccessAnalytics": false,
+    "canModifyRoles": false,
+    "canDeleteAnyPost": false,
+    "canApproveContent": false
+}', 1),
+
+(N'Tran Thi G', 'staffevent2', '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu',
+ 'staffevent2@fusocial.com', '0902000002', '1990-04-04', N'Nữ', N'Hồ Chí Minh',
+ 'https://containerforimage.blob.core.windows.net/img-moc/1d354521-c8d9-49a8-8fae-555185307794.jpg',
+ 'Staff_Event', N'{
+    "canManageUsers": false,
+    "canManageContent": false,
+    "canManageEvents": true,
+    "canAccessAnalytics": false,
+    "canModifyRoles": false,
+    "canDeleteAnyPost": false,
+    "canApproveContent": false
+}', 1),
+
+(N'Pham Van H', 'staffevent3', '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu',
+ 'staffevent3@fusocial.com', '0902000003', '1994-08-15', N'Nam', N'Đà Nẵng',
+ 'https://containerforimage.blob.core.windows.net/img-moc/1d354521-c8d9-49a8-8fae-555185307794.jpg',
+ 'Staff_Event', N'{
+    "canManageUsers": false,
+    "canManageContent": false,
+    "canManageEvents": true,
+    "canAccessAnalytics": false,
+    "canModifyRoles": false,
+    "canDeleteAnyPost": false,
+    "canApproveContent": false
+}', 1),
+
+(N'Le Thi I', 'staffevent4', '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu',
+ 'staffevent4@fusocial.com', '0902000004', '1995-12-30', N'Nữ', N'Hải Phòng',
+ 'https://containerforimage.blob.core.windows.net/img-moc/1d354521-c8d9-49a8-8fae-555185307794.jpg',
+ 'Staff_Event', N'{
+    "canManageUsers": false,
+    "canManageContent": false,
+    "canManageEvents": true,
+    "canAccessAnalytics": false,
+    "canModifyRoles": false,
+    "canDeleteAnyPost": false,
+    "canApproveContent": false
+}', 1),
+
+(N'Hoang Thi J', 'staffevent5', '$2a$12$e1CLNCEk7h6ZqeT/MeGFZeHVLw/B8hPBaOIAzoU1t88KRBHbYNPmu',
+ 'staffevent5@fusocial.com', '0902000005', '1993-06-06', N'Nữ', N'Cần Thơ',
+ 'https://containerforimage.blob.core.windows.net/img-moc/1d354521-c8d9-49a8-8fae-555185307794.jpg',
+ 'Staff_Event', N'{
+    "canManageUsers": false,
+    "canManageContent": false,
+    "canManageEvents": true,
+    "canAccessAnalytics": false,
+    "canModifyRoles": false,
+    "canDeleteAnyPost": false,
+    "canApproveContent": false
+}', 1);
+GO
+
+INSERT INTO [Majors] ([Major_name], [Description], [Created_by])
+VALUES 
+(N'Software Engineering', N'This major focuses on the development, design, and maintenance of software systems.', 1),
+(N'Information Assurance', N'This major covers cybersecurity principles, risk management, and data protection.', 1),
+(N'Artificial Intelligence', N'This major deals with machine learning, deep learning, and smart applications.', 1),
+(N'Business Administration', N'This major provides knowledge in business management, marketing, and entrepreneurship.', 1),
+(N'Digital Marketing', N'This major teaches online branding, SEO, content strategy, and data-driven marketing.', 1),
+(N'Graphic Design', N'This major specializes in visual communication, branding, UI/UX, and digital media.', 1),
+(N'Multimedia Communication', N'This major explores media production, journalism, and storytelling techniques.', 1),
+(N'Hotel Management', N'This major prepares students for hospitality industry operations and customer service.', 1),
+(N'Japanese Studies', N'This major focuses on Japanese language, culture, and international relations.', 1),
+(N'Korean Studies', N'This major includes Korean language, culture, and bilateral cooperation knowledge.', 1);
+GO
+
+INSERT INTO [Semesters] ([Semester_name], [Description], [Created_by])
+VALUES 
+(N'Semester 1', N'The first semester of study at the university.', 1),
+(N'Semester 2', N'The second semester of study at the university.', 1),
+(N'Semester 3', N'The third semester of study at the university.', 1),
+(N'Semester 4', N'The fourth semester of study at the university.', 1),
+(N'Semester 5', N'The fifth semester of study at the university.', 1),
+(N'Semester 6', N'The sixth semester of study at the university.', 1),
+(N'Semester 7', N'The seventh semester of study at the university.', 1),
+(N'Semester 8', N'The eighth semester of study at the university.', 1),
+(N'Semester 9', N'The ninth semester of study at the university.', 1);
+GO
+
+
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Software Engineering 1', 1, 1, N'Introduction to Software Engineering 1 course for Software Engineering in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Fundamentals 1', 1, 1, N'Software Engineering Fundamentals 1 course for Software Engineering in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Software Engineering 1', 1, 1, N'Applied Software Engineering 1 course for Software Engineering in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Lab 1', 1, 1, N'Software Engineering Lab 1 course for Software Engineering in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Project 1', 1, 1, N'Software Engineering Project 1 course for Software Engineering in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Software Engineering 2', 1, 2, N'Introduction to Software Engineering 2 course for Software Engineering in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Fundamentals 2', 1, 2, N'Software Engineering Fundamentals 2 course for Software Engineering in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Software Engineering 2', 1, 2, N'Applied Software Engineering 2 course for Software Engineering in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Lab 2', 1, 2, N'Software Engineering Lab 2 course for Software Engineering in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Project 2', 1, 2, N'Software Engineering Project 2 course for Software Engineering in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Software Engineering 3', 1, 3, N'Introduction to Software Engineering 3 course for Software Engineering in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Fundamentals 3', 1, 3, N'Software Engineering Fundamentals 3 course for Software Engineering in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Software Engineering 3', 1, 3, N'Applied Software Engineering 3 course for Software Engineering in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Lab 3', 1, 3, N'Software Engineering Lab 3 course for Software Engineering in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Project 3', 1, 3, N'Software Engineering Project 3 course for Software Engineering in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Software Engineering 4', 1, 4, N'Introduction to Software Engineering 4 course for Software Engineering in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Fundamentals 4', 1, 4, N'Software Engineering Fundamentals 4 course for Software Engineering in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Software Engineering 4', 1, 4, N'Applied Software Engineering 4 course for Software Engineering in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Lab 4', 1, 4, N'Software Engineering Lab 4 course for Software Engineering in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Project 4', 1, 4, N'Software Engineering Project 4 course for Software Engineering in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Software Engineering 5', 1, 5, N'Introduction to Software Engineering 5 course for Software Engineering in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Fundamentals 5', 1, 5, N'Software Engineering Fundamentals 5 course for Software Engineering in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Software Engineering 5', 1, 5, N'Applied Software Engineering 5 course for Software Engineering in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Lab 5', 1, 5, N'Software Engineering Lab 5 course for Software Engineering in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Project 5', 1, 5, N'Software Engineering Project 5 course for Software Engineering in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Software Engineering 6', 1, 6, N'Introduction to Software Engineering 6 course for Software Engineering in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Fundamentals 6', 1, 6, N'Software Engineering Fundamentals 6 course for Software Engineering in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Software Engineering 6', 1, 6, N'Applied Software Engineering 6 course for Software Engineering in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Lab 6', 1, 6, N'Software Engineering Lab 6 course for Software Engineering in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Project 6', 1, 6, N'Software Engineering Project 6 course for Software Engineering in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Software Engineering 7', 1, 7, N'Introduction to Software Engineering 7 course for Software Engineering in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Fundamentals 7', 1, 7, N'Software Engineering Fundamentals 7 course for Software Engineering in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Software Engineering 7', 1, 7, N'Applied Software Engineering 7 course for Software Engineering in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Lab 7', 1, 7, N'Software Engineering Lab 7 course for Software Engineering in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Project 7', 1, 7, N'Software Engineering Project 7 course for Software Engineering in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Software Engineering 8', 1, 8, N'Introduction to Software Engineering 8 course for Software Engineering in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Fundamentals 8', 1, 8, N'Software Engineering Fundamentals 8 course for Software Engineering in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Software Engineering 8', 1, 8, N'Applied Software Engineering 8 course for Software Engineering in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Lab 8', 1, 8, N'Software Engineering Lab 8 course for Software Engineering in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Project 8', 1, 8, N'Software Engineering Project 8 course for Software Engineering in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Software Engineering 9', 1, 9, N'Introduction to Software Engineering 9 course for Software Engineering in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Fundamentals 9', 1, 9, N'Software Engineering Fundamentals 9 course for Software Engineering in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Software Engineering 9', 1, 9, N'Applied Software Engineering 9 course for Software Engineering in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Lab 9', 1, 9, N'Software Engineering Lab 9 course for Software Engineering in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Software Engineering Project 9', 1, 9, N'Software Engineering Project 9 course for Software Engineering in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Information Assurance 1', 2, 1, N'Introduction to Information Assurance 1 course for Information Assurance in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Fundamentals 1', 2, 1, N'Information Assurance Fundamentals 1 course for Information Assurance in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Information Assurance 1', 2, 1, N'Applied Information Assurance 1 course for Information Assurance in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Lab 1', 2, 1, N'Information Assurance Lab 1 course for Information Assurance in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Project 1', 2, 1, N'Information Assurance Project 1 course for Information Assurance in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Information Assurance 2', 2, 2, N'Introduction to Information Assurance 2 course for Information Assurance in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Fundamentals 2', 2, 2, N'Information Assurance Fundamentals 2 course for Information Assurance in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Information Assurance 2', 2, 2, N'Applied Information Assurance 2 course for Information Assurance in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Lab 2', 2, 2, N'Information Assurance Lab 2 course for Information Assurance in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Project 2', 2, 2, N'Information Assurance Project 2 course for Information Assurance in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Information Assurance 3', 2, 3, N'Introduction to Information Assurance 3 course for Information Assurance in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Fundamentals 3', 2, 3, N'Information Assurance Fundamentals 3 course for Information Assurance in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Information Assurance 3', 2, 3, N'Applied Information Assurance 3 course for Information Assurance in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Lab 3', 2, 3, N'Information Assurance Lab 3 course for Information Assurance in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Project 3', 2, 3, N'Information Assurance Project 3 course for Information Assurance in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Information Assurance 4', 2, 4, N'Introduction to Information Assurance 4 course for Information Assurance in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Fundamentals 4', 2, 4, N'Information Assurance Fundamentals 4 course for Information Assurance in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Information Assurance 4', 2, 4, N'Applied Information Assurance 4 course for Information Assurance in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Lab 4', 2, 4, N'Information Assurance Lab 4 course for Information Assurance in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Project 4', 2, 4, N'Information Assurance Project 4 course for Information Assurance in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Information Assurance 5', 2, 5, N'Introduction to Information Assurance 5 course for Information Assurance in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Fundamentals 5', 2, 5, N'Information Assurance Fundamentals 5 course for Information Assurance in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Information Assurance 5', 2, 5, N'Applied Information Assurance 5 course for Information Assurance in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Lab 5', 2, 5, N'Information Assurance Lab 5 course for Information Assurance in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Project 5', 2, 5, N'Information Assurance Project 5 course for Information Assurance in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Information Assurance 6', 2, 6, N'Introduction to Information Assurance 6 course for Information Assurance in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Fundamentals 6', 2, 6, N'Information Assurance Fundamentals 6 course for Information Assurance in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Information Assurance 6', 2, 6, N'Applied Information Assurance 6 course for Information Assurance in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Lab 6', 2, 6, N'Information Assurance Lab 6 course for Information Assurance in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Project 6', 2, 6, N'Information Assurance Project 6 course for Information Assurance in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Information Assurance 7', 2, 7, N'Introduction to Information Assurance 7 course for Information Assurance in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Fundamentals 7', 2, 7, N'Information Assurance Fundamentals 7 course for Information Assurance in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Information Assurance 7', 2, 7, N'Applied Information Assurance 7 course for Information Assurance in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Lab 7', 2, 7, N'Information Assurance Lab 7 course for Information Assurance in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Project 7', 2, 7, N'Information Assurance Project 7 course for Information Assurance in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Information Assurance 8', 2, 8, N'Introduction to Information Assurance 8 course for Information Assurance in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Fundamentals 8', 2, 8, N'Information Assurance Fundamentals 8 course for Information Assurance in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Information Assurance 8', 2, 8, N'Applied Information Assurance 8 course for Information Assurance in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Lab 8', 2, 8, N'Information Assurance Lab 8 course for Information Assurance in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Project 8', 2, 8, N'Information Assurance Project 8 course for Information Assurance in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Information Assurance 9', 2, 9, N'Introduction to Information Assurance 9 course for Information Assurance in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Fundamentals 9', 2, 9, N'Information Assurance Fundamentals 9 course for Information Assurance in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Information Assurance 9', 2, 9, N'Applied Information Assurance 9 course for Information Assurance in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Lab 9', 2, 9, N'Information Assurance Lab 9 course for Information Assurance in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Information Assurance Project 9', 2, 9, N'Information Assurance Project 9 course for Information Assurance in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Artificial Intelligence 1', 3, 1, N'Introduction to Artificial Intelligence 1 course for Artificial Intelligence in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Fundamentals 1', 3, 1, N'Artificial Intelligence Fundamentals 1 course for Artificial Intelligence in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Artificial Intelligence 1', 3, 1, N'Applied Artificial Intelligence 1 course for Artificial Intelligence in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Lab 1', 3, 1, N'Artificial Intelligence Lab 1 course for Artificial Intelligence in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Project 1', 3, 1, N'Artificial Intelligence Project 1 course for Artificial Intelligence in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Artificial Intelligence 2', 3, 2, N'Introduction to Artificial Intelligence 2 course for Artificial Intelligence in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Fundamentals 2', 3, 2, N'Artificial Intelligence Fundamentals 2 course for Artificial Intelligence in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Artificial Intelligence 2', 3, 2, N'Applied Artificial Intelligence 2 course for Artificial Intelligence in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Lab 2', 3, 2, N'Artificial Intelligence Lab 2 course for Artificial Intelligence in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Project 2', 3, 2, N'Artificial Intelligence Project 2 course for Artificial Intelligence in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Artificial Intelligence 3', 3, 3, N'Introduction to Artificial Intelligence 3 course for Artificial Intelligence in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Fundamentals 3', 3, 3, N'Artificial Intelligence Fundamentals 3 course for Artificial Intelligence in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Artificial Intelligence 3', 3, 3, N'Applied Artificial Intelligence 3 course for Artificial Intelligence in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Lab 3', 3, 3, N'Artificial Intelligence Lab 3 course for Artificial Intelligence in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Project 3', 3, 3, N'Artificial Intelligence Project 3 course for Artificial Intelligence in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Artificial Intelligence 4', 3, 4, N'Introduction to Artificial Intelligence 4 course for Artificial Intelligence in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Fundamentals 4', 3, 4, N'Artificial Intelligence Fundamentals 4 course for Artificial Intelligence in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Artificial Intelligence 4', 3, 4, N'Applied Artificial Intelligence 4 course for Artificial Intelligence in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Lab 4', 3, 4, N'Artificial Intelligence Lab 4 course for Artificial Intelligence in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Project 4', 3, 4, N'Artificial Intelligence Project 4 course for Artificial Intelligence in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Artificial Intelligence 5', 3, 5, N'Introduction to Artificial Intelligence 5 course for Artificial Intelligence in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Fundamentals 5', 3, 5, N'Artificial Intelligence Fundamentals 5 course for Artificial Intelligence in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Artificial Intelligence 5', 3, 5, N'Applied Artificial Intelligence 5 course for Artificial Intelligence in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Lab 5', 3, 5, N'Artificial Intelligence Lab 5 course for Artificial Intelligence in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Project 5', 3, 5, N'Artificial Intelligence Project 5 course for Artificial Intelligence in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Artificial Intelligence 6', 3, 6, N'Introduction to Artificial Intelligence 6 course for Artificial Intelligence in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Fundamentals 6', 3, 6, N'Artificial Intelligence Fundamentals 6 course for Artificial Intelligence in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Artificial Intelligence 6', 3, 6, N'Applied Artificial Intelligence 6 course for Artificial Intelligence in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Lab 6', 3, 6, N'Artificial Intelligence Lab 6 course for Artificial Intelligence in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Project 6', 3, 6, N'Artificial Intelligence Project 6 course for Artificial Intelligence in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Artificial Intelligence 7', 3, 7, N'Introduction to Artificial Intelligence 7 course for Artificial Intelligence in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Fundamentals 7', 3, 7, N'Artificial Intelligence Fundamentals 7 course for Artificial Intelligence in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Artificial Intelligence 7', 3, 7, N'Applied Artificial Intelligence 7 course for Artificial Intelligence in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Lab 7', 3, 7, N'Artificial Intelligence Lab 7 course for Artificial Intelligence in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Project 7', 3, 7, N'Artificial Intelligence Project 7 course for Artificial Intelligence in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Artificial Intelligence 8', 3, 8, N'Introduction to Artificial Intelligence 8 course for Artificial Intelligence in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Fundamentals 8', 3, 8, N'Artificial Intelligence Fundamentals 8 course for Artificial Intelligence in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Artificial Intelligence 8', 3, 8, N'Applied Artificial Intelligence 8 course for Artificial Intelligence in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Lab 8', 3, 8, N'Artificial Intelligence Lab 8 course for Artificial Intelligence in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Project 8', 3, 8, N'Artificial Intelligence Project 8 course for Artificial Intelligence in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Artificial Intelligence 9', 3, 9, N'Introduction to Artificial Intelligence 9 course for Artificial Intelligence in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Fundamentals 9', 3, 9, N'Artificial Intelligence Fundamentals 9 course for Artificial Intelligence in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Artificial Intelligence 9', 3, 9, N'Applied Artificial Intelligence 9 course for Artificial Intelligence in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Lab 9', 3, 9, N'Artificial Intelligence Lab 9 course for Artificial Intelligence in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Artificial Intelligence Project 9', 3, 9, N'Artificial Intelligence Project 9 course for Artificial Intelligence in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Business Administration 1', 4, 1, N'Introduction to Business Administration 1 course for Business Administration in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Fundamentals 1', 4, 1, N'Business Administration Fundamentals 1 course for Business Administration in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Business Administration 1', 4, 1, N'Applied Business Administration 1 course for Business Administration in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Lab 1', 4, 1, N'Business Administration Lab 1 course for Business Administration in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Project 1', 4, 1, N'Business Administration Project 1 course for Business Administration in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Business Administration 2', 4, 2, N'Introduction to Business Administration 2 course for Business Administration in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Fundamentals 2', 4, 2, N'Business Administration Fundamentals 2 course for Business Administration in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Business Administration 2', 4, 2, N'Applied Business Administration 2 course for Business Administration in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Lab 2', 4, 2, N'Business Administration Lab 2 course for Business Administration in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Project 2', 4, 2, N'Business Administration Project 2 course for Business Administration in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Business Administration 3', 4, 3, N'Introduction to Business Administration 3 course for Business Administration in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Fundamentals 3', 4, 3, N'Business Administration Fundamentals 3 course for Business Administration in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Business Administration 3', 4, 3, N'Applied Business Administration 3 course for Business Administration in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Lab 3', 4, 3, N'Business Administration Lab 3 course for Business Administration in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Project 3', 4, 3, N'Business Administration Project 3 course for Business Administration in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Business Administration 4', 4, 4, N'Introduction to Business Administration 4 course for Business Administration in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Fundamentals 4', 4, 4, N'Business Administration Fundamentals 4 course for Business Administration in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Business Administration 4', 4, 4, N'Applied Business Administration 4 course for Business Administration in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Lab 4', 4, 4, N'Business Administration Lab 4 course for Business Administration in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Project 4', 4, 4, N'Business Administration Project 4 course for Business Administration in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Business Administration 5', 4, 5, N'Introduction to Business Administration 5 course for Business Administration in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Fundamentals 5', 4, 5, N'Business Administration Fundamentals 5 course for Business Administration in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Business Administration 5', 4, 5, N'Applied Business Administration 5 course for Business Administration in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Lab 5', 4, 5, N'Business Administration Lab 5 course for Business Administration in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Project 5', 4, 5, N'Business Administration Project 5 course for Business Administration in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Business Administration 6', 4, 6, N'Introduction to Business Administration 6 course for Business Administration in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Fundamentals 6', 4, 6, N'Business Administration Fundamentals 6 course for Business Administration in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Business Administration 6', 4, 6, N'Applied Business Administration 6 course for Business Administration in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Lab 6', 4, 6, N'Business Administration Lab 6 course for Business Administration in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Project 6', 4, 6, N'Business Administration Project 6 course for Business Administration in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Business Administration 7', 4, 7, N'Introduction to Business Administration 7 course for Business Administration in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Fundamentals 7', 4, 7, N'Business Administration Fundamentals 7 course for Business Administration in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Business Administration 7', 4, 7, N'Applied Business Administration 7 course for Business Administration in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Lab 7', 4, 7, N'Business Administration Lab 7 course for Business Administration in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Project 7', 4, 7, N'Business Administration Project 7 course for Business Administration in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Business Administration 8', 4, 8, N'Introduction to Business Administration 8 course for Business Administration in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Fundamentals 8', 4, 8, N'Business Administration Fundamentals 8 course for Business Administration in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Business Administration 8', 4, 8, N'Applied Business Administration 8 course for Business Administration in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Lab 8', 4, 8, N'Business Administration Lab 8 course for Business Administration in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Project 8', 4, 8, N'Business Administration Project 8 course for Business Administration in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Business Administration 9', 4, 9, N'Introduction to Business Administration 9 course for Business Administration in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Fundamentals 9', 4, 9, N'Business Administration Fundamentals 9 course for Business Administration in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Business Administration 9', 4, 9, N'Applied Business Administration 9 course for Business Administration in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Lab 9', 4, 9, N'Business Administration Lab 9 course for Business Administration in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Business Administration Project 9', 4, 9, N'Business Administration Project 9 course for Business Administration in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Digital Marketing 1', 5, 1, N'Introduction to Digital Marketing 1 course for Digital Marketing in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Fundamentals 1', 5, 1, N'Digital Marketing Fundamentals 1 course for Digital Marketing in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Digital Marketing 1', 5, 1, N'Applied Digital Marketing 1 course for Digital Marketing in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Lab 1', 5, 1, N'Digital Marketing Lab 1 course for Digital Marketing in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Project 1', 5, 1, N'Digital Marketing Project 1 course for Digital Marketing in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Digital Marketing 2', 5, 2, N'Introduction to Digital Marketing 2 course for Digital Marketing in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Fundamentals 2', 5, 2, N'Digital Marketing Fundamentals 2 course for Digital Marketing in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Digital Marketing 2', 5, 2, N'Applied Digital Marketing 2 course for Digital Marketing in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Lab 2', 5, 2, N'Digital Marketing Lab 2 course for Digital Marketing in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Project 2', 5, 2, N'Digital Marketing Project 2 course for Digital Marketing in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Digital Marketing 3', 5, 3, N'Introduction to Digital Marketing 3 course for Digital Marketing in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Fundamentals 3', 5, 3, N'Digital Marketing Fundamentals 3 course for Digital Marketing in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Digital Marketing 3', 5, 3, N'Applied Digital Marketing 3 course for Digital Marketing in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Lab 3', 5, 3, N'Digital Marketing Lab 3 course for Digital Marketing in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Project 3', 5, 3, N'Digital Marketing Project 3 course for Digital Marketing in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Digital Marketing 4', 5, 4, N'Introduction to Digital Marketing 4 course for Digital Marketing in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Fundamentals 4', 5, 4, N'Digital Marketing Fundamentals 4 course for Digital Marketing in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Digital Marketing 4', 5, 4, N'Applied Digital Marketing 4 course for Digital Marketing in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Lab 4', 5, 4, N'Digital Marketing Lab 4 course for Digital Marketing in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Project 4', 5, 4, N'Digital Marketing Project 4 course for Digital Marketing in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Digital Marketing 5', 5, 5, N'Introduction to Digital Marketing 5 course for Digital Marketing in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Fundamentals 5', 5, 5, N'Digital Marketing Fundamentals 5 course for Digital Marketing in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Digital Marketing 5', 5, 5, N'Applied Digital Marketing 5 course for Digital Marketing in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Lab 5', 5, 5, N'Digital Marketing Lab 5 course for Digital Marketing in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Project 5', 5, 5, N'Digital Marketing Project 5 course for Digital Marketing in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Digital Marketing 6', 5, 6, N'Introduction to Digital Marketing 6 course for Digital Marketing in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Fundamentals 6', 5, 6, N'Digital Marketing Fundamentals 6 course for Digital Marketing in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Digital Marketing 6', 5, 6, N'Applied Digital Marketing 6 course for Digital Marketing in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Lab 6', 5, 6, N'Digital Marketing Lab 6 course for Digital Marketing in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Project 6', 5, 6, N'Digital Marketing Project 6 course for Digital Marketing in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Digital Marketing 7', 5, 7, N'Introduction to Digital Marketing 7 course for Digital Marketing in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Fundamentals 7', 5, 7, N'Digital Marketing Fundamentals 7 course for Digital Marketing in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Digital Marketing 7', 5, 7, N'Applied Digital Marketing 7 course for Digital Marketing in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Lab 7', 5, 7, N'Digital Marketing Lab 7 course for Digital Marketing in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Project 7', 5, 7, N'Digital Marketing Project 7 course for Digital Marketing in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Digital Marketing 8', 5, 8, N'Introduction to Digital Marketing 8 course for Digital Marketing in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Fundamentals 8', 5, 8, N'Digital Marketing Fundamentals 8 course for Digital Marketing in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Digital Marketing 8', 5, 8, N'Applied Digital Marketing 8 course for Digital Marketing in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Lab 8', 5, 8, N'Digital Marketing Lab 8 course for Digital Marketing in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Project 8', 5, 8, N'Digital Marketing Project 8 course for Digital Marketing in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Digital Marketing 9', 5, 9, N'Introduction to Digital Marketing 9 course for Digital Marketing in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Fundamentals 9', 5, 9, N'Digital Marketing Fundamentals 9 course for Digital Marketing in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Digital Marketing 9', 5, 9, N'Applied Digital Marketing 9 course for Digital Marketing in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Lab 9', 5, 9, N'Digital Marketing Lab 9 course for Digital Marketing in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Digital Marketing Project 9', 5, 9, N'Digital Marketing Project 9 course for Digital Marketing in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Graphic Design 1', 6, 1, N'Introduction to Graphic Design 1 course for Graphic Design in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Fundamentals 1', 6, 1, N'Graphic Design Fundamentals 1 course for Graphic Design in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Graphic Design 1', 6, 1, N'Applied Graphic Design 1 course for Graphic Design in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Lab 1', 6, 1, N'Graphic Design Lab 1 course for Graphic Design in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Project 1', 6, 1, N'Graphic Design Project 1 course for Graphic Design in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Graphic Design 2', 6, 2, N'Introduction to Graphic Design 2 course for Graphic Design in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Fundamentals 2', 6, 2, N'Graphic Design Fundamentals 2 course for Graphic Design in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Graphic Design 2', 6, 2, N'Applied Graphic Design 2 course for Graphic Design in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Lab 2', 6, 2, N'Graphic Design Lab 2 course for Graphic Design in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Project 2', 6, 2, N'Graphic Design Project 2 course for Graphic Design in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Graphic Design 3', 6, 3, N'Introduction to Graphic Design 3 course for Graphic Design in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Fundamentals 3', 6, 3, N'Graphic Design Fundamentals 3 course for Graphic Design in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Graphic Design 3', 6, 3, N'Applied Graphic Design 3 course for Graphic Design in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Lab 3', 6, 3, N'Graphic Design Lab 3 course for Graphic Design in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Project 3', 6, 3, N'Graphic Design Project 3 course for Graphic Design in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Graphic Design 4', 6, 4, N'Introduction to Graphic Design 4 course for Graphic Design in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Fundamentals 4', 6, 4, N'Graphic Design Fundamentals 4 course for Graphic Design in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Graphic Design 4', 6, 4, N'Applied Graphic Design 4 course for Graphic Design in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Lab 4', 6, 4, N'Graphic Design Lab 4 course for Graphic Design in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Project 4', 6, 4, N'Graphic Design Project 4 course for Graphic Design in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Graphic Design 5', 6, 5, N'Introduction to Graphic Design 5 course for Graphic Design in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Fundamentals 5', 6, 5, N'Graphic Design Fundamentals 5 course for Graphic Design in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Graphic Design 5', 6, 5, N'Applied Graphic Design 5 course for Graphic Design in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Lab 5', 6, 5, N'Graphic Design Lab 5 course for Graphic Design in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Project 5', 6, 5, N'Graphic Design Project 5 course for Graphic Design in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Graphic Design 6', 6, 6, N'Introduction to Graphic Design 6 course for Graphic Design in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Fundamentals 6', 6, 6, N'Graphic Design Fundamentals 6 course for Graphic Design in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Graphic Design 6', 6, 6, N'Applied Graphic Design 6 course for Graphic Design in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Lab 6', 6, 6, N'Graphic Design Lab 6 course for Graphic Design in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Project 6', 6, 6, N'Graphic Design Project 6 course for Graphic Design in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Graphic Design 7', 6, 7, N'Introduction to Graphic Design 7 course for Graphic Design in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Fundamentals 7', 6, 7, N'Graphic Design Fundamentals 7 course for Graphic Design in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Graphic Design 7', 6, 7, N'Applied Graphic Design 7 course for Graphic Design in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Lab 7', 6, 7, N'Graphic Design Lab 7 course for Graphic Design in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Project 7', 6, 7, N'Graphic Design Project 7 course for Graphic Design in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Graphic Design 8', 6, 8, N'Introduction to Graphic Design 8 course for Graphic Design in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Fundamentals 8', 6, 8, N'Graphic Design Fundamentals 8 course for Graphic Design in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Graphic Design 8', 6, 8, N'Applied Graphic Design 8 course for Graphic Design in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Lab 8', 6, 8, N'Graphic Design Lab 8 course for Graphic Design in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Project 8', 6, 8, N'Graphic Design Project 8 course for Graphic Design in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Graphic Design 9', 6, 9, N'Introduction to Graphic Design 9 course for Graphic Design in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Fundamentals 9', 6, 9, N'Graphic Design Fundamentals 9 course for Graphic Design in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Graphic Design 9', 6, 9, N'Applied Graphic Design 9 course for Graphic Design in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Lab 9', 6, 9, N'Graphic Design Lab 9 course for Graphic Design in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Graphic Design Project 9', 6, 9, N'Graphic Design Project 9 course for Graphic Design in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Multimedia Communication 1', 7, 1, N'Introduction to Multimedia Communication 1 course for Multimedia Communication in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Fundamentals 1', 7, 1, N'Multimedia Communication Fundamentals 1 course for Multimedia Communication in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Multimedia Communication 1', 7, 1, N'Applied Multimedia Communication 1 course for Multimedia Communication in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Lab 1', 7, 1, N'Multimedia Communication Lab 1 course for Multimedia Communication in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Project 1', 7, 1, N'Multimedia Communication Project 1 course for Multimedia Communication in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Multimedia Communication 2', 7, 2, N'Introduction to Multimedia Communication 2 course for Multimedia Communication in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Fundamentals 2', 7, 2, N'Multimedia Communication Fundamentals 2 course for Multimedia Communication in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Multimedia Communication 2', 7, 2, N'Applied Multimedia Communication 2 course for Multimedia Communication in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Lab 2', 7, 2, N'Multimedia Communication Lab 2 course for Multimedia Communication in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Project 2', 7, 2, N'Multimedia Communication Project 2 course for Multimedia Communication in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Multimedia Communication 3', 7, 3, N'Introduction to Multimedia Communication 3 course for Multimedia Communication in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Fundamentals 3', 7, 3, N'Multimedia Communication Fundamentals 3 course for Multimedia Communication in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Multimedia Communication 3', 7, 3, N'Applied Multimedia Communication 3 course for Multimedia Communication in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Lab 3', 7, 3, N'Multimedia Communication Lab 3 course for Multimedia Communication in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Project 3', 7, 3, N'Multimedia Communication Project 3 course for Multimedia Communication in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Multimedia Communication 4', 7, 4, N'Introduction to Multimedia Communication 4 course for Multimedia Communication in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Fundamentals 4', 7, 4, N'Multimedia Communication Fundamentals 4 course for Multimedia Communication in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Multimedia Communication 4', 7, 4, N'Applied Multimedia Communication 4 course for Multimedia Communication in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Lab 4', 7, 4, N'Multimedia Communication Lab 4 course for Multimedia Communication in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Project 4', 7, 4, N'Multimedia Communication Project 4 course for Multimedia Communication in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Multimedia Communication 5', 7, 5, N'Introduction to Multimedia Communication 5 course for Multimedia Communication in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Fundamentals 5', 7, 5, N'Multimedia Communication Fundamentals 5 course for Multimedia Communication in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Multimedia Communication 5', 7, 5, N'Applied Multimedia Communication 5 course for Multimedia Communication in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Lab 5', 7, 5, N'Multimedia Communication Lab 5 course for Multimedia Communication in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Project 5', 7, 5, N'Multimedia Communication Project 5 course for Multimedia Communication in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Multimedia Communication 6', 7, 6, N'Introduction to Multimedia Communication 6 course for Multimedia Communication in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Fundamentals 6', 7, 6, N'Multimedia Communication Fundamentals 6 course for Multimedia Communication in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Multimedia Communication 6', 7, 6, N'Applied Multimedia Communication 6 course for Multimedia Communication in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Lab 6', 7, 6, N'Multimedia Communication Lab 6 course for Multimedia Communication in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Project 6', 7, 6, N'Multimedia Communication Project 6 course for Multimedia Communication in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Multimedia Communication 7', 7, 7, N'Introduction to Multimedia Communication 7 course for Multimedia Communication in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Fundamentals 7', 7, 7, N'Multimedia Communication Fundamentals 7 course for Multimedia Communication in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Multimedia Communication 7', 7, 7, N'Applied Multimedia Communication 7 course for Multimedia Communication in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Lab 7', 7, 7, N'Multimedia Communication Lab 7 course for Multimedia Communication in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Project 7', 7, 7, N'Multimedia Communication Project 7 course for Multimedia Communication in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Multimedia Communication 8', 7, 8, N'Introduction to Multimedia Communication 8 course for Multimedia Communication in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Fundamentals 8', 7, 8, N'Multimedia Communication Fundamentals 8 course for Multimedia Communication in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Multimedia Communication 8', 7, 8, N'Applied Multimedia Communication 8 course for Multimedia Communication in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Lab 8', 7, 8, N'Multimedia Communication Lab 8 course for Multimedia Communication in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Project 8', 7, 8, N'Multimedia Communication Project 8 course for Multimedia Communication in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Multimedia Communication 9', 7, 9, N'Introduction to Multimedia Communication 9 course for Multimedia Communication in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Fundamentals 9', 7, 9, N'Multimedia Communication Fundamentals 9 course for Multimedia Communication in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Multimedia Communication 9', 7, 9, N'Applied Multimedia Communication 9 course for Multimedia Communication in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Lab 9', 7, 9, N'Multimedia Communication Lab 9 course for Multimedia Communication in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Multimedia Communication Project 9', 7, 9, N'Multimedia Communication Project 9 course for Multimedia Communication in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Hotel Management 1', 8, 1, N'Introduction to Hotel Management 1 course for Hotel Management in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Fundamentals 1', 8, 1, N'Hotel Management Fundamentals 1 course for Hotel Management in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Hotel Management 1', 8, 1, N'Applied Hotel Management 1 course for Hotel Management in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Lab 1', 8, 1, N'Hotel Management Lab 1 course for Hotel Management in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Project 1', 8, 1, N'Hotel Management Project 1 course for Hotel Management in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Hotel Management 2', 8, 2, N'Introduction to Hotel Management 2 course for Hotel Management in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Fundamentals 2', 8, 2, N'Hotel Management Fundamentals 2 course for Hotel Management in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Hotel Management 2', 8, 2, N'Applied Hotel Management 2 course for Hotel Management in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Lab 2', 8, 2, N'Hotel Management Lab 2 course for Hotel Management in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Project 2', 8, 2, N'Hotel Management Project 2 course for Hotel Management in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Hotel Management 3', 8, 3, N'Introduction to Hotel Management 3 course for Hotel Management in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Fundamentals 3', 8, 3, N'Hotel Management Fundamentals 3 course for Hotel Management in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Hotel Management 3', 8, 3, N'Applied Hotel Management 3 course for Hotel Management in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Lab 3', 8, 3, N'Hotel Management Lab 3 course for Hotel Management in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Project 3', 8, 3, N'Hotel Management Project 3 course for Hotel Management in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Hotel Management 4', 8, 4, N'Introduction to Hotel Management 4 course for Hotel Management in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Fundamentals 4', 8, 4, N'Hotel Management Fundamentals 4 course for Hotel Management in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Hotel Management 4', 8, 4, N'Applied Hotel Management 4 course for Hotel Management in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Lab 4', 8, 4, N'Hotel Management Lab 4 course for Hotel Management in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Project 4', 8, 4, N'Hotel Management Project 4 course for Hotel Management in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Hotel Management 5', 8, 5, N'Introduction to Hotel Management 5 course for Hotel Management in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Fundamentals 5', 8, 5, N'Hotel Management Fundamentals 5 course for Hotel Management in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Hotel Management 5', 8, 5, N'Applied Hotel Management 5 course for Hotel Management in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Lab 5', 8, 5, N'Hotel Management Lab 5 course for Hotel Management in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Project 5', 8, 5, N'Hotel Management Project 5 course for Hotel Management in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Hotel Management 6', 8, 6, N'Introduction to Hotel Management 6 course for Hotel Management in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Fundamentals 6', 8, 6, N'Hotel Management Fundamentals 6 course for Hotel Management in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Hotel Management 6', 8, 6, N'Applied Hotel Management 6 course for Hotel Management in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Lab 6', 8, 6, N'Hotel Management Lab 6 course for Hotel Management in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Project 6', 8, 6, N'Hotel Management Project 6 course for Hotel Management in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Hotel Management 7', 8, 7, N'Introduction to Hotel Management 7 course for Hotel Management in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Fundamentals 7', 8, 7, N'Hotel Management Fundamentals 7 course for Hotel Management in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Hotel Management 7', 8, 7, N'Applied Hotel Management 7 course for Hotel Management in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Lab 7', 8, 7, N'Hotel Management Lab 7 course for Hotel Management in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Project 7', 8, 7, N'Hotel Management Project 7 course for Hotel Management in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Hotel Management 8', 8, 8, N'Introduction to Hotel Management 8 course for Hotel Management in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Fundamentals 8', 8, 8, N'Hotel Management Fundamentals 8 course for Hotel Management in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Hotel Management 8', 8, 8, N'Applied Hotel Management 8 course for Hotel Management in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Lab 8', 8, 8, N'Hotel Management Lab 8 course for Hotel Management in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Project 8', 8, 8, N'Hotel Management Project 8 course for Hotel Management in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Hotel Management 9', 8, 9, N'Introduction to Hotel Management 9 course for Hotel Management in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Fundamentals 9', 8, 9, N'Hotel Management Fundamentals 9 course for Hotel Management in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Hotel Management 9', 8, 9, N'Applied Hotel Management 9 course for Hotel Management in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Lab 9', 8, 9, N'Hotel Management Lab 9 course for Hotel Management in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Hotel Management Project 9', 8, 9, N'Hotel Management Project 9 course for Hotel Management in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Japanese Studies 1', 9, 1, N'Introduction to Japanese Studies 1 course for Japanese Studies in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Fundamentals 1', 9, 1, N'Japanese Studies Fundamentals 1 course for Japanese Studies in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Japanese Studies 1', 9, 1, N'Applied Japanese Studies 1 course for Japanese Studies in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Lab 1', 9, 1, N'Japanese Studies Lab 1 course for Japanese Studies in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Project 1', 9, 1, N'Japanese Studies Project 1 course for Japanese Studies in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Japanese Studies 2', 9, 2, N'Introduction to Japanese Studies 2 course for Japanese Studies in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Fundamentals 2', 9, 2, N'Japanese Studies Fundamentals 2 course for Japanese Studies in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Japanese Studies 2', 9, 2, N'Applied Japanese Studies 2 course for Japanese Studies in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Lab 2', 9, 2, N'Japanese Studies Lab 2 course for Japanese Studies in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Project 2', 9, 2, N'Japanese Studies Project 2 course for Japanese Studies in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Japanese Studies 3', 9, 3, N'Introduction to Japanese Studies 3 course for Japanese Studies in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Fundamentals 3', 9, 3, N'Japanese Studies Fundamentals 3 course for Japanese Studies in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Japanese Studies 3', 9, 3, N'Applied Japanese Studies 3 course for Japanese Studies in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Lab 3', 9, 3, N'Japanese Studies Lab 3 course for Japanese Studies in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Project 3', 9, 3, N'Japanese Studies Project 3 course for Japanese Studies in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Japanese Studies 4', 9, 4, N'Introduction to Japanese Studies 4 course for Japanese Studies in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Fundamentals 4', 9, 4, N'Japanese Studies Fundamentals 4 course for Japanese Studies in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Japanese Studies 4', 9, 4, N'Applied Japanese Studies 4 course for Japanese Studies in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Lab 4', 9, 4, N'Japanese Studies Lab 4 course for Japanese Studies in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Project 4', 9, 4, N'Japanese Studies Project 4 course for Japanese Studies in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Japanese Studies 5', 9, 5, N'Introduction to Japanese Studies 5 course for Japanese Studies in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Fundamentals 5', 9, 5, N'Japanese Studies Fundamentals 5 course for Japanese Studies in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Japanese Studies 5', 9, 5, N'Applied Japanese Studies 5 course for Japanese Studies in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Lab 5', 9, 5, N'Japanese Studies Lab 5 course for Japanese Studies in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Project 5', 9, 5, N'Japanese Studies Project 5 course for Japanese Studies in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Japanese Studies 6', 9, 6, N'Introduction to Japanese Studies 6 course for Japanese Studies in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Fundamentals 6', 9, 6, N'Japanese Studies Fundamentals 6 course for Japanese Studies in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Japanese Studies 6', 9, 6, N'Applied Japanese Studies 6 course for Japanese Studies in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Lab 6', 9, 6, N'Japanese Studies Lab 6 course for Japanese Studies in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Project 6', 9, 6, N'Japanese Studies Project 6 course for Japanese Studies in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Japanese Studies 7', 9, 7, N'Introduction to Japanese Studies 7 course for Japanese Studies in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Fundamentals 7', 9, 7, N'Japanese Studies Fundamentals 7 course for Japanese Studies in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Japanese Studies 7', 9, 7, N'Applied Japanese Studies 7 course for Japanese Studies in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Lab 7', 9, 7, N'Japanese Studies Lab 7 course for Japanese Studies in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Project 7', 9, 7, N'Japanese Studies Project 7 course for Japanese Studies in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Japanese Studies 8', 9, 8, N'Introduction to Japanese Studies 8 course for Japanese Studies in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Fundamentals 8', 9, 8, N'Japanese Studies Fundamentals 8 course for Japanese Studies in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Japanese Studies 8', 9, 8, N'Applied Japanese Studies 8 course for Japanese Studies in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Lab 8', 9, 8, N'Japanese Studies Lab 8 course for Japanese Studies in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Project 8', 9, 8, N'Japanese Studies Project 8 course for Japanese Studies in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Japanese Studies 9', 9, 9, N'Introduction to Japanese Studies 9 course for Japanese Studies in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Fundamentals 9', 9, 9, N'Japanese Studies Fundamentals 9 course for Japanese Studies in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Japanese Studies 9', 9, 9, N'Applied Japanese Studies 9 course for Japanese Studies in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Lab 9', 9, 9, N'Japanese Studies Lab 9 course for Japanese Studies in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Japanese Studies Project 9', 9, 9, N'Japanese Studies Project 9 course for Japanese Studies in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Korean Studies 1', 10, 1, N'Introduction to Korean Studies 1 course for Korean Studies in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Fundamentals 1', 10, 1, N'Korean Studies Fundamentals 1 course for Korean Studies in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Korean Studies 1', 10, 1, N'Applied Korean Studies 1 course for Korean Studies in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Lab 1', 10, 1, N'Korean Studies Lab 1 course for Korean Studies in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Project 1', 10, 1, N'Korean Studies Project 1 course for Korean Studies in Semester 1', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Korean Studies 2', 10, 2, N'Introduction to Korean Studies 2 course for Korean Studies in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Fundamentals 2', 10, 2, N'Korean Studies Fundamentals 2 course for Korean Studies in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Korean Studies 2', 10, 2, N'Applied Korean Studies 2 course for Korean Studies in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Lab 2', 10, 2, N'Korean Studies Lab 2 course for Korean Studies in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Project 2', 10, 2, N'Korean Studies Project 2 course for Korean Studies in Semester 2', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Korean Studies 3', 10, 3, N'Introduction to Korean Studies 3 course for Korean Studies in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Fundamentals 3', 10, 3, N'Korean Studies Fundamentals 3 course for Korean Studies in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Korean Studies 3', 10, 3, N'Applied Korean Studies 3 course for Korean Studies in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Lab 3', 10, 3, N'Korean Studies Lab 3 course for Korean Studies in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Project 3', 10, 3, N'Korean Studies Project 3 course for Korean Studies in Semester 3', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Korean Studies 4', 10, 4, N'Introduction to Korean Studies 4 course for Korean Studies in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Fundamentals 4', 10, 4, N'Korean Studies Fundamentals 4 course for Korean Studies in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Korean Studies 4', 10, 4, N'Applied Korean Studies 4 course for Korean Studies in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Lab 4', 10, 4, N'Korean Studies Lab 4 course for Korean Studies in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Project 4', 10, 4, N'Korean Studies Project 4 course for Korean Studies in Semester 4', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Korean Studies 5', 10, 5, N'Introduction to Korean Studies 5 course for Korean Studies in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Fundamentals 5', 10, 5, N'Korean Studies Fundamentals 5 course for Korean Studies in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Korean Studies 5', 10, 5, N'Applied Korean Studies 5 course for Korean Studies in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Lab 5', 10, 5, N'Korean Studies Lab 5 course for Korean Studies in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Project 5', 10, 5, N'Korean Studies Project 5 course for Korean Studies in Semester 5', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Korean Studies 6', 10, 6, N'Introduction to Korean Studies 6 course for Korean Studies in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Fundamentals 6', 10, 6, N'Korean Studies Fundamentals 6 course for Korean Studies in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Korean Studies 6', 10, 6, N'Applied Korean Studies 6 course for Korean Studies in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Lab 6', 10, 6, N'Korean Studies Lab 6 course for Korean Studies in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Project 6', 10, 6, N'Korean Studies Project 6 course for Korean Studies in Semester 6', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Korean Studies 7', 10, 7, N'Introduction to Korean Studies 7 course for Korean Studies in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Fundamentals 7', 10, 7, N'Korean Studies Fundamentals 7 course for Korean Studies in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Korean Studies 7', 10, 7, N'Applied Korean Studies 7 course for Korean Studies in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Lab 7', 10, 7, N'Korean Studies Lab 7 course for Korean Studies in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Project 7', 10, 7, N'Korean Studies Project 7 course for Korean Studies in Semester 7', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Korean Studies 8', 10, 8, N'Introduction to Korean Studies 8 course for Korean Studies in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Fundamentals 8', 10, 8, N'Korean Studies Fundamentals 8 course for Korean Studies in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Korean Studies 8', 10, 8, N'Applied Korean Studies 8 course for Korean Studies in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Lab 8', 10, 8, N'Korean Studies Lab 8 course for Korean Studies in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Project 8', 10, 8, N'Korean Studies Project 8 course for Korean Studies in Semester 8', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Introduction to Korean Studies 9', 10, 9, N'Introduction to Korean Studies 9 course for Korean Studies in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Fundamentals 9', 10, 9, N'Korean Studies Fundamentals 9 course for Korean Studies in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Applied Korean Studies 9', 10, 9, N'Applied Korean Studies 9 course for Korean Studies in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Lab 9', 10, 9, N'Korean Studies Lab 9 course for Korean Studies in Semester 9', 1);
+INSERT INTO [Subjects] ([Subject_name], [MajorID], [SemesterID], [Description], [Created_by]) VALUES (N'Korean Studies Project 9', 10, 9, N'Korean Studies Project 9 course for Korean Studies in Semester 9', 1);
+GO
+
+INSERT INTO [Campus] ([Campus_name], [Address], [Created_by])
+VALUES 
+(N'FPT University Hanoi', N'Hoa Lac Hi-tech Park, Km29 Thang Long Boulevard, Thach That District, Hanoi', 1),
+(N'FPT University Ho Chi Minh City', N'Tang Nhon Phu A Ward, Thu Duc City, Ho Chi Minh City', 1),
+(N'FPT University Da Nang', N'Ngu Hanh Son District, Da Nang City', 1),
+(N'FPT University Can Tho', N'600 Nguyen Van Cu Street, An Binh Ward, Ninh Kieu District, Can Tho City', 1),
+(N'FPT University Quy Nhon', N'Zone 2, Ghenh Rang Ward, Quy Nhon City, Binh Dinh Province', 1);
+
+

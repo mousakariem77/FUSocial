@@ -1,0 +1,525 @@
+@using System.Web
+@model ClientService.DTO.RegisterViewModel
+@{
+    ViewData["Title"] = "Register Page";
+    Layout = "~/Views/Shared/_LayoutEmpty.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+<div
+    class="min-h-screen flex items-center justify-center px-4 py-8">
+    <div class="bg-white shadow-2xl rounded-3xl overflow-hidden flex flex-col md:flex-row w-full max-w-6xl">
+
+        <!-- Left Side: Branding -->
+        <div
+            class="relative primary flex flex-col justify-center items-center text-white md:w-2/5 px-6 py-12 lg:px-12 overflow-hidden">
+            <!-- Decorative Blurs -->
+            <div class="absolute inset-0 z-0">
+                <div class="absolute -top-16 -left-16 w-40 h-40 bg-white opacity-10 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-10 -right-10 w-60 h-60 bg-white opacity-10 rounded-full blur-3xl"></div>
+                <div
+                    class="absolute top-1/2 left-1/2 w-24 h-24 bg-white opacity-5 rounded-full blur-2xl transform -translate-x-1/2 -translate-y-1/2"></div>
+            </div>
+
+            <!-- Content -->
+            <div class="relative z-10 text-center max-w-md">
+                <h2 class="text-4xl sm:text-5xl font-extrabold leading-tight mb-4 drop-shadow-lg">
+                    <span>🎓</span><br>
+                    Welcome to <span class="text-white decoration-yellow-300">FUSocial</span>
+                </h2>
+                <p class="text-lg sm:text-xl font-medium text-yellow-50">
+                    Be part of a vibrant student community. Collaborate, share experiences, and grow together!
+                </p>
+
+                <!-- Statistics -->
+                <!-- Highlights section -->
+                <div class="hidden mt-10 lg:flex justify-center gap-4">
+                    <img src="/img/pic_login.png" class="w-auto h-52 object-cover"/>
+                </div>
+
+                <!-- Tagline or Quote -->
+                <div class="mt-10 italic text-sm sm:text-base text-yellow-50">
+                    “Where ideas spark, friendships grow, and futures are built.”
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Right Side: Register Form -->
+        <div
+            class="md:w-3/5 w-full px-5 py-6 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-16 bg-white rounded-xl shadow-md">
+            <h3 class="text-2xl font-semibold text-gray-800 mb-4 text-center tracking-tight">
+                Create Your FUSocial Account
+            </h3>
+
+
+            <form asp-action="Register" asp-controller="Auth" method="post"
+                  enctype="multipart/form-data" class="space-y-4">
+                <!-- Avatar Upload -->
+                <div class="flex justify-center mb-3">
+                    <div class="relative w-20 h-20">
+                        <img id="avatar-preview" src="/img/avatar_main.jpg"
+                             class="w-full h-full rounded-full border-4 border-primary object-cover shadow-sm">
+                        <label for="avatar-upload"
+                               class="absolute bottom-0 right-0 primary primary-hover text-white p-1.5 rounded-full cursor-pointer shadow-md">
+                            <i class="bx bx-camera text-sm"></i>
+                        </label>
+                        <input type="file" id="avatar-upload" asp-for="RegisterDTO.File" class="hidden"
+                               accept="image/*">
+                    </div>
+                </div>
+                <span asp-validation-for="RegisterDTO.File" class="text-red-500 text-xs"></span>
+
+                <!-- Full Name & Email -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <input type="text" placeholder="Your full name" asp-for="RegisterDTO.FullName"
+                               class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm"/>
+                        <span class="text-red-500 text-xs"></span>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input asp-for="RegisterDTO.Email" type="email" placeholder="you@example.com"
+                               class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm"/>
+                        <span asp-validation-for="RegisterDTO.Email" class="text-red-500 text-xs"></span>
+                    </div>
+                </div>
+
+                <!-- Username & Account Type -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <input asp-for="RegisterDTO.Username" type="text" placeholder="Unique username"
+                               class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400
+                                focus:outline-none shadow-sm"/>
+                        <span asp-validation-for="RegisterDTO.Username" class="text-red-500 text-xs"></span>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Account Type</label>
+                        <div class="relative w-full">
+                            <select asp-for="RegisterDTO.IsAlumni" id="account-type"
+                                    class="w-full pl-3 pr-3 py-2 text-sm border border-gray-300 rounded-lg
+                                     focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm
+                                     appearance-none" onchange="updateScanOptions()">
+
+                                @* chỗ này thay đổi value True/False thành Student/alumni *@
+                                <option value="false">Student</option>
+                                <option value="true">Alumni</option>
+                            </select>
+
+                            <!-- Icon mũi tên custom -->
+                            <div
+                                class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                     viewBox="0 0 24 24"
+                                     xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <span asp-validation-for="RegisterDTO.IsAlumni" class="text-red-500 text-sm"></span>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="relative">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input asp-for="RegisterDTO.Password" type="password" id="password"
+                           class="w-full px-3 py-2 pr-10 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400
+                            focus:outline-none shadow-sm"
+                           placeholder="••••••••"/>
+                    <button type="button" onclick="togglePasswordVisibility('password', 'password-eye')"
+                            class="absolute top-2 right-3 text-gray-500 text-primary-hover" tabindex="-1">
+                        <i id="password-eye" class="bx bx-hide mt-7"></i>
+                    </button>
+                    <div class="flex items-center mt-1 gap-2">
+                        <div id="password-strength" class="w-full h-2 bg-gray-200 rounded-full">
+                            <div id="password-strength-bar" class="h-full rounded-full"></div>
+                        </div>
+                        <div id="password-strength-text" class="text-sm font-semibold"></div>
+                    </div>
+                    <span asp-validation-for="RegisterDTO.Password" class="text-red-500 text-sm"></span>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="relative">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                    <input asp-for="RegisterDTO.ConfirmPassword" type="password" id="confirm-password"
+                           class="w-full px-3 py-2 pr-10 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400
+                              focus:outline-none shadow-sm"
+                           placeholder="••••••••"/>
+                    <button type="button" onclick="togglePasswordVisibility('confirm-password', 'confirm-password-eye')"
+                            class="absolute top-2 right-3 text-gray-500 text-primary-hover" tabindex="-1">
+                        <i id="confirm-password-eye" class="bx bx-hide mt-7"></i>
+                    </button>
+                    <span asp-validation-for="RegisterDTO.ConfirmPassword" class="text-red-500 text-sm"></span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Select method -->
+                    <div id="scan-method-wrapper" class="col-span-2 space-y-2">
+                        <label for="scan-method" class="block text-sm font-medium text-gray-700 mb-1">Choose Scan
+                            Method</label>
+                        <div class="relative w-full">
+                            <select id="scan-method" onchange="toggleScanMethod()"
+                                    class="w-full pl-3 pr-3 py-2 text-sm border border-gray-300 rounded-lg
+                                     focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm
+                                     appearance-none">
+
+                                @* chỗ này thay đổi value True/False thành Student/alumni *@
+                                <option value="qr">Scan QR Image</option>
+                                <option value="card">Scan Student ID Card</option>
+                            </select>
+
+                            <!-- Icon mũi tên custom -->
+                            <div
+                                class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                     viewBox="0 0 24 24"
+                                     xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student ID Upload -->
+                <div class="grid grid-cols-1 gap-6 items-start">
+
+                    <div class="block lg:flex justify-between">
+                        <div>
+                            <!-- QR Scan Section -->
+                            <div id="qr-section">
+                                <div class="flex items-center mb-2">
+                                    <label class="block text-sm font-medium text-gray-700">Upload Student ID (QR
+                                        Image)</label>
+                                    <button type="button" data-target="help-modal-QR"
+                                            class="open-modal ml-2 w-5 h-5 flex items-center justify-center rounded-full border border-primary text-primary
+                                text-xs font-bold primary-hover focus:outline-none"
+                                            title="Help">
+                                        ?
+                                    </button>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <div
+                                        class="relative w-32 h-32 sm:w-40 sm:h-40 border-2 border-dashed border-primary rounded-xl flex items-center justify-center overflow-hidden bg-gray-50">
+                                        <img id="student-id-preview" src="" alt="Student ID Preview"
+                                             class="absolute inset-0 max-w-full max-h-full object-contain hidden cursor-pointer hover:opacity-80 transition-opacity"/>
+                                        <span id="student-id-placeholder"
+                                              class="block text-gray-400 text-sm text-center leading-[8rem]">No image</span>
+                                    </div>
+                                </div>
+                                <label for="student-id-upload"
+                                       class="inline-block cursor-pointer text-primary text-primary-hover font-medium mt-3">
+                                    <i class="bx bx-upload mr-1"></i> Choose Image
+                                </label>
+                                <input type="file" id="student-id-upload" name="StudentIDQR" accept="image/*"
+                                       class="hidden">
+                            </div>
+
+                            <!-- Card Scan Section -->
+                            <div id="card-section" class="hidden">
+                                <div class="flex items-center mb-2">
+                                    <label class="block text-sm font-medium text-gray-700">Upload Student ID (Card
+                                        Image)</label>
+                                    <button type="button" data-target="help-modal-Card"
+                                            class="open-modal ml-2 w-5 h-5 flex items-center justify-center rounded-full border border-primary text-primary
+                                text-xs font-bold primary-hover focus:outline-none"
+                                            title="Help">
+                                        ?
+                                    </button>
+                                </div>
+
+                                <!-- Image Preview -->
+                                <div class="flex items-center gap-4">
+                                    <div
+                                        class="relative w-full sm:w-80 h-48 border-2 border-dashed border-primary rounded-xl flex items-center justify-center overflow-hidden bg-gray-50">
+                                        <img id="card-preview" src="" alt="Card Image Preview"
+                                             class="absolute inset-0 max-w-full max-h-full object-contain hidden cursor-pointer hover:opacity-80 transition-opacity"/>
+                                        <span id="card-placeholder"
+                                              class="block text-gray-400 text-sm text-center leading-[8rem]">No image</span>
+                                    </div>
+                                </div>
+
+                                <label for="card-upload"
+                                       class="inline-block cursor-pointer text-primary text-primary-hover font-medium mt-3
+                                        block mx-auto text-center sm:inline-block sm:mx-0 sm:text-left">
+                                    <i class="bx bx-upload mr-1"></i> Choose Image
+                                </label>
+                                <input type="file" id="card-upload" accept="image/*" class="hidden">
+
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="space-y-4 mt-3 lg:mt-0">
+                                <!-- Student ID Text Box -->
+                                <div class="mt-1">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Student ID</label>
+                                    <input type="text" placeholder="e.g. CE123456" id="studentId"
+                                           asp-for="RegisterDTO.StudentId"
+                                           class="w-full px-3 py-2 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm"
+                                           readonly/>
+                                    <span class="text-red-500 text-sm"></span>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Campus</label>
+                                    <div class="relative w-full">
+                                        <select asp-for="RegisterDTO.CampusId" id="campus"
+                                                class="w-full pl-3 pr-3 py-2 text-sm border border-gray-300 rounded-lg
+                                                 focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm
+                                                 appearance-none">
+
+                                            @foreach (var campus in Model.CampusList)
+                                            {
+                                                <option value="@campus.CampusId">@campus.CampusName</option>
+                                            }
+                                        </select>
+
+                                        <!-- Icon mũi tên custom -->
+                                        <div
+                                            class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                                 viewBox="0 0 24 24"
+                                                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M6 9l6 6 6-6"></path>
+                                            </svg>
+                                        </div>
+                                    </div>
+
+                                    <span asp-validation-for="RegisterDTO.IsAlumni" class="text-red-500 text-sm"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit"
+                        class="w-full primary primary-hover text-white font-semibold py-2 text-base rounded-lg transition duration-300 shadow hover:shadow-lg">
+                    Create Account
+                </button>
+
+                <!-- Login redirect -->
+                <p class="text-sm text-center mt-4 text-gray-600">
+                    Already have an account?
+                    <a asp-action="Login" asp-controller="Auth"
+                       class="text-primary text-primary-hover hover:underline font-medium">Sign in
+                        now!</a>
+                </p>
+
+                <!-- Register with Google -->
+                <div class="flex flex-col items-center">
+                    <p class="text-sm text-gray-600 mb-2">Or register with</p>
+                    <a asp-action="GoogleLogin" asp-controller="Auth"
+                       class="flex items-center justify-center gap-3 bg-white text-gray-800 border border-gray-300 rounded-lg px-6 py-2 text-sm sm:text-base 
+                       font-medium shadow-sm hover:shadow-md hover:bg-gray-50 transition duration-200">
+                        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google logo"
+                             class="w-5 h-5">
+                        <span>Register with Google</span>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Cropper Modal -->
+<div id="cropper-modal" class="fixed inset-0 bg-black bg-opacity-20 flex items-center justify-center z-50 hidden">
+    <div
+        class="bg-white rounded-lg p-4 sm:p-6 mx-6 w-full max-w-2xl max-h-screen overflow-y-auto animate-slideDownFade">
+        <div class="mb-4">
+            <img id="cropper-image" src="" alt="Cropper" class="max-h-80 sm:max-h-96 w-full object-contain"/>
+        </div>
+        <div class="flex flex-row justify-end gap-2 flex-wrap">
+            <button id="cropper-cancel" class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400 whitespace-nowrap">
+                Cancel
+            </button>
+            <button id="cropper-confirm"
+                    class="px-4 py-2 primary primary-hover text-white rounded-lg whitespace-nowrap">Crop & Use
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Modal Help Guide QR Photo-->
+<div id="help-modal-QR" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div
+        class="bg-white rounded-lg shadow-lg w-full mx-6 p-4 sm:p-6 max-h-screen overflow-y-auto animate-slideDownFade">
+        <h2 class="text-lg sm:text-xl font-semibold text-primary mb-4">How to Get Your QR Code from myFAP</h2>
+        <p class="text-gray-700 text-sm leading-relaxed mb-1">
+            Follow these steps to obtain and upload your student QR code:
+        </p>
+        <ol class="list-decimal list-inside text-sm text-gray-700 mb-4 space-y-2">
+            <li>
+                <span class="font-semibold">Download the myFAP app:</span> Open the app store on your phone (App Store
+                for iOS or CH Play for Android) and search for "myFAP" to install the app.
+            </li>
+            <li>
+                <span class="font-semibold">Log in to your account:</span> Launch the app and log in using your student
+                credentials provided by the university.
+            </li>
+            <li>
+                <span class="font-semibold">Go to your profile:</span> After logging in, navigate to the "Profile"
+                section to view your QR code and take a screenshot.
+            </li>
+            <li>
+                <span class="font-semibold">Upload the screenshot:</span> Return to this website and upload the
+                screenshot of your QR code to complete the registration.
+            </li>
+        </ol>
+        <div class="text-right">
+            <button class="close-modal text-sm px-4 py-2 primary primary-hover text-white rounded-lg">Close</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal Guide for Taking Student ID Card Photo -->
+<div id="help-modal-Card" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div
+        class="bg-white rounded-lg shadow-lg w-full mx-6 p-4 sm:p-6 max-h-screen overflow-y-auto animate-slideDownFade">
+        <h2 class="text-lg sm:text-xl font-semibold text-primary mb-4">Guide to Taking a Photo of Your Student ID
+            Card</h2>
+        <p class="text-gray-700 text-sm leading-relaxed mb-1">
+            Follow the steps below to take a clear photo of your student ID card:
+        </p>
+        <ol class="list-decimal list-inside text-sm text-gray-700 mb-4 space-y-2">
+            <li>
+                <span class="font-semibold">Prepare your student ID card:</span> Place your ID card on a flat surface
+                with good lighting, avoiding shadows and reflections.
+            </li>
+            <li>
+                <span class="font-semibold">Take a photo of your ID card:</span> Use your phone or camera to take a
+                clear photo of the front side of the card, making sure all the information is visible.
+            </li>
+            <li>
+                <span class="font-semibold">Check the photo:</span> Review the photo to ensure it is not blurry,
+                smudged, or missing important details.
+            </li>
+            <li>
+                <span class="font-semibold">Upload the photo:</span> Return to this website and select the photo of your
+                student ID card to upload and complete the registration.
+            </li>
+        </ol>
+        <div class="text-right">
+            <button class="close-modal text-sm px-4 py-2 primary primary-hover text-white rounded">Close</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal thông báo thành công -->
+<div id="notification-modal-success"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button id="close-success-notification"
+                class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+
+        <!-- Icon thành công -->
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-green-100">
+            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+
+        <h2 id="notification-title-success" class="text-2xl font-semibold mb-4 text-green-600">Registration
+            Successful</h2>
+        <p id="notification-message-success" class="text-gray-700 mb-6">Your account has been registered
+            successfully.</p>
+        <a asp-action="Login" asp-controller="Auth" id="ok-success-btn"
+           class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition">OK
+        </a>
+    </div>
+</div>
+
+
+<!-- Modal thông báo không thành công -->
+<div id="notification-modal-failure"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button id="close-failure-notification"
+                class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+
+        <!-- Icon không thành công -->
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-red-100">
+            <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+                <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+            </svg>
+        </div>
+
+        <h2 id="notification-title-failure" class="text-2xl font-semibold mb-4 text-red-600">Registration Failed</h2>
+        <p id="notification-message-failure" class="text-gray-700 mb-6">There was a problem registering your account.
+            Please try
+            again.</p>
+        <button id="ok-failure-btn" class="px-6 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">
+            OK
+        </button>
+    </div>
+</div>
+<script src="~/js/password.js"></script>
+<script src="~/js/notificationScripts.js"></script>
+<script>
+    @if (TempData["Success"] != null && TempData["Success"].ToString().ToLower() == "true")
+    {
+        <text>
+            document.addEventListener('DOMContentLoaded', function () {
+                showSuccessModal();
+            });
+        </text>
+    }
+
+    @if (TempData["Error"] != null && TempData["Error"].ToString().ToLower() == "true")
+    {
+        <text>
+            document.addEventListener('DOMContentLoaded', function () {
+                var errorMessage = '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["ErrorMessage"]?.ToString() ?? "An unknown error occurred!"))';
+                showFailureModal(errorMessage);
+            });
+        </text>
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const avatarUpload = document.getElementById('avatar-upload');
+        const avatarPreview = document.getElementById('avatar-preview');
+
+        avatarUpload.addEventListener('change', function (event) {
+            const file = event.target.files[0];
+
+            if (file) {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+
+                    reader.onload = function (e) {
+                        avatarPreview.src = e.target.result;
+                    };
+
+                    reader.readAsDataURL(file);
+                } else {
+                    alert('Please select a valid image file!');
+                    avatarPreview.src = '/img/avatar_main.jpg';
+                    avatarUpload.value = '';
+                }
+            } else {
+                avatarPreview.src = '/img/avatar_main.jpg';
+            }
+        });
+    });
+
+    setupPasswordStrength('password', 'password-strength-bar', 'password-strength-text');
+</script>

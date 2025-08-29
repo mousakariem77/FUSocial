@@ -1,0 +1,130 @@
+@model List<ClientService.DTO.CommentBasicInfo>
+
+<div class="mt-4">
+    <a href="#" class="text-sm font-semibold text-blue-600" data-page="1">Xem thêm bình luận</a>
+    <div class="mt-4 space-y-4">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var comment in Model)
+            {
+                <div class="flex items-start relative group mt-2 mb-4" data-comment-id="@comment.CommentId">
+                    <!-- Avatar -->
+                    <img src="@(comment.UserProfilePicture ?? "/img/avatar.jpg")" alt="Avatar"
+                         class="w-10 h-10 rounded-full object-cover">
+
+                    <!-- Comment Content -->
+                    <div class="ml-3 flex-1">
+                        <h4 class="font-semibold text-sm">@comment.UserFullName</h4>
+                        <p class="text-gray-700 text-sm mt-1">@comment.Content</p>
+
+                        <!-- Comment Footer -->
+                        <div class="flex items-center mt-2 space-x-4 text-xs text-gray-500">
+                            <span>@((DateTime.Now - comment.CreatedAt).TotalHours < 24
+                                    ? $"{Math.Floor((DateTime.Now - comment.CreatedAt).TotalHours)} giờ trước"
+                                    : comment.CreatedAt.ToString("dd/MM/yyyy"))</span>
+                            <button class="like-comment-btn hover:text-green-500" data-comment-id="@comment.CommentId">
+                                Like
+                            </button>
+                            <button class="hover:text-green-500">Reply</button>
+                        </div>
+                    </div>
+
+                    <!-- Comment Actions Dropdown (chỉ hiển thị cho người tạo bình luận) -->
+                    @if (comment.UserId == ViewBag.CurrentUserId)
+                    {
+                        <div class="absolute right-0 top-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button onclick="toggleCommentDropdown(this)" class="text-gray-500 hover:text-gray-700 p-1">
+                                <i class="bx bx-dots-horizontal-rounded"></i>
+                            </button>
+                            <div
+                                class="comment-dropdown hidden absolute right-0 top-full mt-1 bg-white shadow-lg rounded-lg z-10 w-36">
+                                <ul>
+                                    <li>
+                                        <button onclick="openEditCommentForm(@comment.CommentId, '@comment.Content')"
+                                                class="w-full text-left px-4 py-2 hover:bg-gray-50 text-blue-600">
+                                            <i class="bx bx-edit mr-2"></i>Sửa
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button onclick="openDeleteCommentModal(@comment.CommentId)"
+                                                class="w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 rounded-b-lg">
+                                            <i class="bx bx-trash mr-2"></i>Xóa
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            @* <div class="text-center text-gray-500 text-sm py-4"> *@
+            @*     Chưa có bình luận nào *@
+            @* </div> *@
+        }
+    </div>
+    <div class="flex items-center mt-4">
+        <img src="@(ViewBag.CurrentUserProfilePicture ?? "/img/avatar.jpg")" alt="User Avatar"
+             class="w-10 h-10 rounded-full object-cover">
+        <input
+            type="text"
+            placeholder="Write a comment..."
+            class="flex-grow ml-3 p-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+            data-post-id="@ViewBag.PostId">
+    </div>
+</div>
+
+<!-- Edit Comment Form (hidden by default) -->
+<div id="editCommentForm" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center z-50">
+    <div class="bg-white w-full max-w-md rounded-lg shadow-lg p-4">
+        <h3 class="text-lg font-semibold mb-4">Chỉnh sửa bình luận</h3>
+        <input type="hidden" id="editCommentId" value="">
+        <textarea id="editCommentContent"
+                  class="w-full p-2 border border-gray-300 rounded mb-4 min-h-[80px]"></textarea>
+        <div class="flex justify-end space-x-2">
+            <button onclick="closeEditCommentForm()" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">Hủy
+            </button>
+            <button onclick="updateComment()" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Lưu
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Comment Confirmation Modal -->
+<div id="deleteCommentModal"
+     class="modal fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center hidden z-50">
+    <div class="bg-white w-full max-w-md rounded-lg shadow-lg">
+        <!-- Modal Header -->
+        <div class="p-4 border-b flex justify-between items-center">
+            <h2 class="text-lg font-bold">Xác nhận xóa bình luận</h2>
+            <button class="close-modal text-gray-500 hover:text-red-500" onclick="closeDeleteCommentModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="p-6">
+            <p class="text-gray-700 text-base">
+                Bạn có chắc chắn muốn xóa bình luận này? Hành động này <span class="font-bold text-red-500">không thể hoàn tác</span>.
+            </p>
+            <!-- Hidden field to store the comment ID to delete -->
+            <input type="hidden" id="modalDeleteCommentId" value="">
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="p-4 border-t flex justify-end space-x-2">
+            <button onclick="closeDeleteCommentModal()"
+                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
+                Hủy
+            </button>
+            <button id="confirmDeleteCommentBtn" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600">
+                Xóa
+            </button>
+        </div>
+    </div>
+</div>

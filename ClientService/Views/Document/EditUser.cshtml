@@ -1,0 +1,434 @@
+@model ClientService.DTO.DocumentDTO
+
+@{
+    ViewData["Title"] = "Edit Document";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+<div class="w-full px-2 sm:px-6 lg:px-8 mt-6 pb-10">
+    <div class="max-w-7xl mx-auto bg-white dark:bg-zinc-900 rounded shadow-xl overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <!-- Left: Form Section -->
+            <div class="lg:col-span-8 p-6 sm:p-10">
+                <div class="flex justify-start mb-6 lg:-mt-6 lg:-ml-6">
+                    <a asp-action="IndexUser" asp-controller="Document"
+                       class="inline-flex items-center gap-2 px-4 py-2 border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-500 dark:hover:text-white rounded-md text-sm font-medium transition">
+                        <i class="bx bx-arrow-back text-lg"></i>
+                        Back to Documents
+                    </a>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6 text-center">
+                    📝 Edit Document
+                </h1>
+
+                <form asp-action="EditUser" asp-route-id="@Model.DocumentId" method="post" enctype="multipart/form-data"
+                      class="space-y-6">
+                    <!-- Hidden Fields -->
+                    <input type="hidden" asp-for="DocumentId"/>
+                    <input type="hidden" asp-for="UserId"/>
+                    <input type="hidden" asp-for="FilePath"/>
+                    <input type="hidden" asp-for="FileType"/>
+                    <input type="hidden" asp-for="Status"/>
+                    <input type="hidden" asp-for="CreatedAt"/>
+                    <input type="hidden" asp-for="UpdatedAt"/>
+                    <input type="hidden" asp-for="DeletedBy"/>
+                    <input type="hidden" asp-for="DownloadCount"/>
+
+                    <!-- Title -->
+                    <div>
+                        <label asp-for="Title"
+                               class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Title</label>
+                        <input asp-for="Title"
+                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-zinc-800 dark:text-white focus:ring-2"
+                               placeholder="Enter document title..."/>
+                        <span asp-validation-for="Title" class="text-red-500 text-sm"></span>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label asp-for="Description" class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+                        <textarea asp-for="Description"
+                                  rows="4"
+                                  placeholder="Enter document description..."
+                                  class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-zinc-800 dark:text-white focus:ring-2"></textarea>
+                        <span asp-validation-for="Description" class="text-red-500 text-sm"></span>
+                    </div>
+
+                    <!-- Subject -->
+                    <div>
+                        <label asp-for="SubjectId" class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Subject</label>
+                        <div class="relative">
+                            <select asp-for="SubjectId"
+                                    class="w-full pl-3 pr-10 py-3 text-sm border border-gray-300 rounded shadow-sm focus:ring-2 focus:ring-yellow-400 focus:outline-none appearance-none">
+                                <option value="">-- Select Subject --</option>
+                                @if (ViewBag.Subjects != null)
+                                {
+                                    foreach (var subject in ViewBag.Subjects)
+                                    {
+                                        <option value="@subject.SubjectId"
+                                                selected="@(subject.SubjectId == Model.SubjectId)">
+                                            @subject.SubjectName
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <div
+                                class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                     viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visibility -->
+                    <div>
+                        <label asp-for="Visibility" class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Visibility</label>
+                        <div class="relative">
+                            <select asp-for="Visibility"
+                                    class="w-full pl-3 pr-10 py-3 text-sm border border-gray-300 rounded shadow-sm focus:ring-2 focus:ring-yellow-400 focus:outline-none appearance-none">
+                                @foreach (var visibility in new[] { "Public", "Private", "Restricted" })
+                                {
+                                    <option value="@visibility" selected="@(Model.Visibility == visibility)">
+                                        @visibility
+                                    </option>
+                                }
+                            </select>
+                            <div
+                                class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                     viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <span asp-validation-for="Visibility" class="text-red-500 text-sm"></span>
+                    </div>
+
+                    <!-- Current File Display -->
+                    <div>
+                        <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Current File</label>
+                        @if (!string.IsNullOrEmpty(Model.FilePath))
+                        {
+                            <div
+                                class="bg-gray-100 dark:bg-zinc-700 p-4 rounded shadow-sm flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i class="fas fa-file-alt text-primary text-2xl mr-3"></i>
+                                    <div>
+                                        <div class="font-semibold text-gray-800 dark:text-white">Current File</div>
+                                        <div class="text-sm text-gray-500 dark:text-gray-300">Type:
+                                            <strong>@Model.FileType</strong></div>
+                                    </div>
+                                </div>
+                                <div class="space-x-2">
+                                    <a href="@Model.FilePath" target="_blank" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-external-link-alt"></i> Open
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-gray-500 dark:text-gray-300 italic">No file currently uploaded</div>
+                        }
+                    </div>
+
+                    <!-- Upload New File -->
+                    <div class="w-full">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Upload New
+                            File</label>
+
+                        <div id="dropzone-edit"
+                             class="flex flex-col items-center justify-center w-full px-4 py-10 border-2 border-dashed border-gray-300 dark:border-zinc-600 rounded-lg bg-white dark:bg-zinc-800 cursor-pointer
+         hover:border-green-500 transition group text-center"
+                             onclick="document.getElementById('file').click()"
+                             ondragover="event.preventDefault()"
+                             ondrop="handleDropEdit(event)">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 class="w-10 h-10 mb-3 text-gray-400 group-hover:text-green-500 transition"
+                                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M4 4v16h16V4H4zm4 10l4-4 4 4m-4-4v8"/>
+                            </svg>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                <span class="font-semibold text-green-600 group-hover:underline">Click to upload</span>
+                                or drag & drop
+                            </p>
+                            <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">Only .pdf, .docx, etc. are
+                                allowed</p>
+                            <p id="edit-file-name" class="mt-3 text-lg text-green-600 font-medium hidden"></p>
+
+                            <!-- Hidden file input -->
+                            <input type="file" id="file" name="file" accept=".pdf,.doc,.docx,.txt"
+                                   onchange="updateFileNameEdit()" class="hidden"/>
+                        </div>
+
+                        <div class="text-sm text-gray-500 mt-2">Leave empty if you don't want to replace the current
+                            file.
+                        </div>
+                    </div>
+
+
+                    <!-- Submit Buttons -->
+                    <button type="submit"
+                            class="w-full py-3 rounded text-white font-semibold primary primary-hover transition shadow-md">
+                        Save Changes
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right: Tips Section -->
+            <div class="lg:col-span-4 bg-zinc-100 dark:bg-zinc-800 px-6 py-10">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">📚 Document Editing Tips</h2>
+                <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 text-sm">
+                    <li>Update your title to reflect the content of your document clearly.</li>
+                    <li>Ensure the subject is selected correctly for proper categorization.</li>
+                    <li>Provide a concise and helpful description.</li>
+                    <li>You may upload a new file if needed or leave the file section empty.</li>
+                    <li>Use the visibility setting to control who can view the document.</li>
+                </ul>
+
+                @if (Model.CreatedAt.HasValue || Model.UpdatedAt.HasValue)
+                {
+                    <hr class="border-gray-300 dark:border-gray-600 mt-6">
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                        Created: <strong>@Model.CreatedAt?.ToString("yyyy-MM-dd HH:mm")</strong><br/>
+                        Updated: <strong>@Model.UpdatedAt?.ToString("yyyy-MM-dd HH:mm")</strong>
+                    </p>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateFileNameEdit() {
+        const fileInput = document.getElementById('file');
+        const fileNameLabel = document.getElementById('edit-file-name');
+
+        if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            fileNameLabel.textContent = `📎 Selected: ${file.name}`;
+            fileNameLabel.classList.remove("hidden");
+        } else {
+            fileNameLabel.textContent = '';
+            fileNameLabel.classList.add("hidden");
+        }
+    }
+
+    function handleDropEdit(event) {
+        event.preventDefault();
+        const fileInput = document.getElementById('file');
+        fileInput.files = event.dataTransfer.files;
+        updateFileNameEdit();
+    }
+</script>
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Lo?i b? validation cho tr??ng file khi form submit
+        $(document).ready(function () {
+            $('form').submit(function () {
+                // Lo?i b? thu?c t�nh required t? input file n?u c�
+                $('#file').removeAttr('required');
+                return true;
+            });
+        });
+
+        // File Preview Function
+        function previewFile(filePath, fileType, fileName) {
+            const modal = new bootstrap.Modal(document.getElementById('filePreviewModal'));
+            const previewContent = document.getElementById('previewContent');
+            const fileInfo = document.getElementById('fileInfo');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            // Set modal title and file info
+            document.getElementById('filePreviewModalLabel').innerHTML =
+                `<i class="fas fa-file-alt text-primary me-2"></i>Preview: ${fileName}`;
+            fileInfo.textContent = `File Type: ${fileType}`;
+            downloadBtn.href = filePath;
+
+            // Show loading state
+            previewContent.innerHTML = `
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Loading preview...</p>
+                </div>
+            `;
+
+            modal.show();
+
+            // Generate preview based on file type
+            setTimeout(() => {
+                generatePreview(filePath, fileType, previewContent);
+            }, 500);
+        }
+
+        function generatePreview(filePath, fileType, container) {
+            const lowerFileType = fileType.toLowerCase();
+
+            if (lowerFileType.includes('pdf')) {
+                // PDF Preview
+                container.innerHTML = `
+                    <div class="p-4 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-file-pdf fa-5x text-danger mb-3"></i>
+                            <h5>PDF Document</h5>
+                        </div>
+                        <iframe src="${filePath}"
+                                width="100%"
+                                height="500px"
+                                style="border: 1px solid #ddd; border-radius: 8px;">
+                            <p class="text-muted">
+                                Your browser doesn't support PDF preview.
+                                <a href="${filePath}" target="_blank" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-external-link-alt me-1"></i>Open PDF
+                                </a>
+                            </p>
+                        </iframe>
+                    </div>
+                `;
+            } else if (lowerFileType.includes('image') ||
+                lowerFileType.match(/\.(jpg|jpeg|png|gif|bmp|webp)$/i)) {
+                // Image Preview
+                container.innerHTML = `
+                    <div class="p-4 text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-image fa-2x text-info mb-2"></i>
+                            <h6>Image Preview</h6>
+                        </div>
+                        <img src="${filePath}"
+                             class="img-fluid rounded shadow"
+                             style="max-height: 500px; max-width: 100%;"
+                             alt="Image preview"
+                             onerror="this.parentElement.innerHTML='<div class=\\'alert alert-warning\\'>Cannot preview this image format</div>'">
+                    </div>
+                `;
+            } else if (lowerFileType.includes('text') ||
+                lowerFileType.match(/\.(txt|md|csv|json|xml|html|css|js)$/i)) {
+                // Text file preview
+                fetch(filePath)
+                    .then(response => response.text())
+                    .then(text => {
+                        const truncatedText = text.length > 5000 ? text.substring(0, 5000) + '...\n\n[Content truncated]' : text;
+                        container.innerHTML = `
+                            <div class="p-4">
+                                <div class="mb-3 text-center">
+                                    <i class="fas fa-file-alt fa-2x text-success mb-2"></i>
+                                    <h6>Text Content Preview</h6>
+                                </div>
+                                <pre class="bg-light p-3 rounded" style="max-height: 400px; overflow-y: auto; font-size: 0.9em;">${escapeHtml(truncatedText)}</pre>
+                            </div>
+                        `;
+                    })
+                    .catch(() => {
+                        container.innerHTML = `
+                            <div class="p-4 text-center">
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Cannot preview text content
+                                </div>
+                            </div>
+                        `;
+                    });
+            } else if (lowerFileType.includes('word') || lowerFileType.includes('doc')) {
+                // Word document
+                container.innerHTML = `
+                    <div class="p-4 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-file-word fa-5x text-primary mb-3"></i>
+                            <h5>Microsoft Word Document</h5>
+                            <p class="text-muted">Word documents cannot be previewed directly in browser</p>
+                        </div>
+                        <div class="d-grid gap-2 col-6 mx-auto">
+                            <a href="${filePath}" class="btn btn-primary" target="_blank">
+                                <i class="fas fa-external-link-alt me-2"></i>Open in New Tab
+                            </a>
+                            <a href="${filePath}" class="btn btn-outline-secondary" download>
+                                <i class="fas fa-download me-2"></i>Download File
+                            </a>
+                        </div>
+                    </div>
+                `;
+            } else if (lowerFileType.includes('excel') || lowerFileType.match(/\.(xls|xlsx)$/i)) {
+                // Excel file
+                container.innerHTML = `
+                    <div class="p-4 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-file-excel fa-5x text-success mb-3"></i>
+                            <h5>Microsoft Excel Document</h5>
+                            <p class="text-muted">Excel files cannot be previewed directly in browser</p>
+                        </div>
+                        <div class="d-grid gap-2 col-6 mx-auto">
+                            <a href="${filePath}" class="btn btn-success" target="_blank">
+                                <i class="fas fa-external-link-alt me-2"></i>Open in New Tab
+                            </a>
+                            <a href="${filePath}" class="btn btn-outline-secondary" download>
+                                <i class="fas fa-download me-2"></i>Download File
+                            </a>
+                        </div>
+                    </div>
+                `;
+            } else if (lowerFileType.includes('powerpoint') || lowerFileType.match(/\.(ppt|pptx)$/i)) {
+                // PowerPoint file
+                container.innerHTML = `
+                    <div class="p-4 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-file-powerpoint fa-5x text-warning mb-3"></i>
+                            <h5>Microsoft PowerPoint Presentation</h5>
+                            <p class="text-muted">PowerPoint files cannot be previewed directly in browser</p>
+                        </div>
+                        <div class="d-grid gap-2 col-6 mx-auto">
+                            <a href="${filePath}" class="btn btn-warning" target="_blank">
+                                <i class="fas fa-external-link-alt me-2"></i>Open in New Tab
+                            </a>
+                            <a href="${filePath}" class="btn btn-outline-secondary" download>
+                                <i class="fas fa-download me-2"></i>Download File
+                            </a>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Unknown file type
+                container.innerHTML = `
+                    <div class="p-4 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-file fa-5x text-secondary mb-3"></i>
+                            <h5>File Preview Not Available</h5>
+                            <p class="text-muted">This file type (${fileType}) cannot be previewed</p>
+                        </div>
+                        <div class="d-grid gap-2 col-6 mx-auto">
+                            <a href="${filePath}" class="btn btn-primary" target="_blank">
+                                <i class="fas fa-external-link-alt me-2"></i>Open in New Tab
+                            </a>
+                            <a href="${filePath}" class="btn btn-outline-secondary" download>
+                                <i class="fas fa-download me-2"></i>Download File
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+
+}

@@ -1,0 +1,767 @@
+@using System.Web
+@model ClientService.DTO.EventDTO
+@{
+    ViewData["Title"] = "Edit Event - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Edit Event
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <div class="flex items-center justify-between mb-4">
+                <!-- Back button -->
+                <a asp-controller="Event" asp-action="IndexAdmin"
+                   class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-white bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-full shadow hover:bg-gray-200 hover:shadow-md hover:-translate-x-1 transition-transform duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Back</span>
+                </a>
+            </div>
+            <div class="relative bg-gray-50 dark:bg-gray-700 rounded-2xl shadow-lg overflow-hidden">
+                <form method="post" asp-action="EditAdmin" asp-controller="Event" enctype="multipart/form-data"
+                      class="py-5" id="editEventForm" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="EventId"/>
+                    <input type="hidden" asp-for="UserId"/>
+                    <input type="hidden" asp-for="CreateAt"/>
+                    <input type="hidden" asp-for="CreateBy"/>
+                    <input type="hidden" asp-for="IsDelete"/>
+                    <input type="hidden" asp-for="IsActive"/>
+                    <input type="hidden" asp-for="MediaUrl"/>
+
+                    <!-- Creator Info -->
+                    <div class="flex items-center gap-4 px-8 mb-8">
+                        <img src="@Model.CreatorAvatar" alt="Avatar"
+                             class="w-12 h-12 rounded-full border border-gray-300">
+                        <div>
+                            <p class="text-lg font-semibold text-gray-600 dark:text-gray-300 hover:underline">
+                                <a href="@Url.Action("DetailAdmin", "User", new { id = Model.CreateBy })"
+                                   class="hover:text-blue-600">@Model.CreatorFullName</a></p>
+                            <p class="text-sm text-gray-500 dark:text-gray-300">
+                                Created on @Model.CreateAt?.ToString("MMMM dd, yyyy")
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 px-8">
+                        <!-- Event Title -->
+                        <div class="md:col-span-2">
+                            <label for="eventName" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Event Title *</label>
+                            <input asp-for="Name" type="text" id="eventName"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   required minlength="5" maxlength="100">
+                            <span asp-validation-for="Name" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="md:col-span-2">
+                            <label for="description" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Event Description *</label>
+                            <textarea asp-for="Description" id="description"
+                                      class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                      rows="4" required minlength="20" maxlength="1000"></textarea>
+                            <span asp-validation-for="Description" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Event Type -->
+                        <div>
+                            <label for="eventType" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Event Type *</label>
+                            <div class="relative w-full">
+                                <select id="eventType" asp-for="Type" required
+                                        class="w-full pl-3 pr-10 py-3 text-sm dark:bg-gray-800 dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none">
+                                    <option value="">Select type</option>
+                                    <option value="Workshop">Workshop</option>
+                                    <option value="Seminar">Seminar</option>
+                                    <option value="Meetup">Meetup</option>
+                                    <option value="Competition">Competition</option>
+                                    <option value="Conference">Conference</option>
+                                    <option value="Training">Training</option>
+                                    <option value="Hackathon">Hackathon</option>
+                                    <option value="Networking">Networking</option>
+                                    <option value="Talkshow">Talkshow</option>
+                                    <option value="Webinar">Webinar</option>
+                                </select>
+                                <div class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Type" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Location -->
+                        <div>
+                            <label for="location" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Location/Campus *</label>
+                            <input asp-for="Location" type="text" id="location"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   required minlength="3" maxlength="100">
+                            <span asp-validation-for="Location" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Start Time -->
+                        <div>
+                            <label for="startDate" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Start Time *</label>
+                            <input type="datetime-local" asp-for="StartDate" id="startDate"
+                                   value="@Model.StartDate?.ToString("yyyy-MM-ddTHH:mm")"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   required>
+                            <span asp-validation-for="StartDate" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- End Time -->
+                        <div>
+                            <label for="endDate" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">End Time *</label>
+                            <input type="datetime-local" asp-for="EndDate" id="endDate"
+                                   value="@Model.EndDate?.ToString("yyyy-MM-ddTHH:mm")"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   required>
+                            <span asp-validation-for="EndDate" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Status -->
+                        <div>
+                            <label for="status" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Status *</label>
+                            <div class="relative w-full">
+                                <select id="status" asp-for="Status" required
+                                        class="w-full pl-3 pr-10 py-3 text-sm dark:bg-gray-800 dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none">
+                                    <option value="">-- Select status --</option>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Rejected">Rejected</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                                <div class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Status" class="text-red-500 text-sm"></span>
+                        </div>
+                    </div>
+
+                    <!-- Media + Action Buttons Row -->
+                    <div class="mt-6 px-8 flex flex-col lg:flex-row gap-6 items-start lg:items-stretch">
+
+                        <!-- Upload Media File -->
+                        <div class="w-full lg:w-2/3">
+                            <label class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Event Media (Optional)</label>
+
+                            <div class="flex flex-col sm:flex-row items-start sm:space-x-6">
+                                <!-- Image Preview Box -->
+                                <div class="relative w-full sm:w-64 h-40 sm:h-48 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600 group cursor-pointer"
+                                     onclick="openImageModal(document.getElementById('media-preview').src)">
+                                    <img id="media-preview"
+                                         src="@Model.MediaUrl"
+                                         alt="Event Media"
+                                         class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                                    <div class="absolute bottom-2 right-2 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition">
+                                        Click to enlarge
+                                    </div>
+                                </div>
+
+                                <!-- Upload Button + Info -->
+                                <div class="mt-4 sm:mt-0 flex-1">
+                                    <label for="mediaFile"
+                                           class="cursor-pointer mt-32 inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md shadow transition">
+                                        <i class="bx bx-upload mr-2"></i>Choose Media
+                                    </label>
+                                    <input type="file" id="mediaFile" name="File" asp-for="File" accept="image/*,video/*" class="hidden">
+                                    <span asp-validation-for="File" class="text-red-500 text-sm mt-2 block"></span>
+                                    <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                        Supported: .jpg, .jpeg, .png, .gif, .mp4, .mov, .avi (max 10MB)
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="w-full lg:w-1/3 flex flex-col justify-end items-end h-full mt-60">
+                            <div class="flex flex-col sm:flex-row gap-4 mt-4 lg:mt-auto">
+                                <button type="submit" id="submitBtn"
+                                        class="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition shadow">
+                                    Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+
+<!-- Edit Confirmation Modal -->
+<div id="confirmModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 rounded-xl shadow-lg w-96 p-6">
+        <h2 class="text-xl font-semibold text-gray-800 dark:text-white">Confirm Edit</h2>
+        <p class="text-gray-600 dark:text-gray-300 mt-2">Are you sure you want to update this event information?</p>
+
+        <!-- Action Buttons -->
+        <div class="mt-6 flex justify-end gap-3">
+            <button class="close-modal px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg">Cancel</button>
+            <button type="submit" form="eventEditForm"
+                    class="px-4 py-2 bg-blue-500 hover:bg-blue-600 dark:bg-gray-900 dark:hover:bg-gray-500 text-white rounded-lg">
+                Confirm
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Success Notification Modal -->
+<div id="notification-modal-success"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button id="close-success-notification"
+                class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+
+        <!-- Success Icon -->
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-green-100">
+            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+
+        <h2 id="notification-title-success" class="text-2xl font-semibold mb-4 text-green-600">Event Updated
+            Successfully!</h2>
+        <p id="notification-message-success" class="text-gray-700 mb-6">Your event has been updated successfully.</p>
+        <a asp-action="IndexAdmin" asp-controller="Event" id="ok-success-btn"
+           class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition">View Event List</a>
+    </div>
+</div>
+
+<!-- Error Notification Modal -->
+<div id="notification-modal-failure"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button id="close-failure-notification"
+                class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+
+        <!-- Error Icon -->
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-red-100">
+            <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+                <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+            </svg>
+        </div>
+
+        <h2 id="notification-title-failure" class="text-2xl font-semibold mb-4 text-red-600">Event Update Failed!</h2>
+        <p id="notification-message-failure" class="text-gray-700 mb-6">An error occurred while updating the event.</p>
+        <button id="ok-failure-btn" class="px-6 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">Try
+            Again
+        </button>
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div id="imageModal" class="fixed inset-0 bg-black bg-opacity-90 flex justify-center items-center z-50 hidden">
+    <div class="relative max-w-4xl max-h-[90vh] animate-slideDownFade">
+        <button onclick="closeImageModal()"
+                class="absolute top-4 right-4 text-white bg-black bg-opacity-50 rounded-full p-2 hover:bg-opacity-70 transition">
+            <i class="bx bx-x text-2xl"></i>
+        </button>
+        <img id="modalImage" src="" alt="Full Image" class="max-w-full max-h-full object-contain rounded">
+    </div>
+</div>
+
+
+
+<script>
+    function previewMedia(input) {
+        const preview = document.getElementById('media-preview');
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // Nếu là video, bạn có thể xử lý tùy chỉnh riêng ở đây
+                preview.src = '/img/video-placeholder.png';
+            }
+        }
+    }
+
+    function openImageModal(url) {
+        const modal = document.getElementById("imageModal");
+        const img = document.getElementById("modalImage");
+        img.src = url;
+        modal.classList.remove("hidden");
+
+        // Thêm sự kiện đóng khi click ra ngoài
+        modal.addEventListener("click", handleOutsideClick);
+    }
+
+    function closeImageModal() {
+        const modal = document.getElementById("imageModal");
+        const img = document.getElementById("modalImage");
+        modal.classList.add("hidden");
+        img.src = "";
+
+        // Gỡ bỏ sự kiện khi modal đóng
+        modal.removeEventListener("click", handleOutsideClick);
+    }
+
+    function handleOutsideClick(event) {
+        const img = document.getElementById("modalImage");
+        // Nếu click không nằm trên hình thì đóng modal
+        if (!img.contains(event.target)) {
+            closeImageModal();
+        }
+    }
+</script>
+
+
+<script>
+    // JavaScript to handle modal and form submission
+    document.addEventListener('DOMContentLoaded', function () {
+        const openModalBtns = document.querySelectorAll('.open-modal');
+        const closeModalBtns = document.querySelectorAll('.close-modal');
+        const modals = document.querySelectorAll('.modal');
+        const form = document.querySelector('form');
+
+        openModalBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const targetModalId = this.getAttribute('data-target');
+                const targetModal = document.getElementById(targetModalId);
+                if (targetModal) {
+                    targetModal.classList.remove('hidden');
+                }
+            });
+        });
+
+        closeModalBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const modal = this.closest('.modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        // Close modal when clicking outside
+        modals.forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                }
+            });
+        });
+
+        // Handle form submission when confirm button is clicked
+        const confirmBtn = document.querySelector('#confirmModal button[type="submit"]');
+        if (confirmBtn && form) {
+            confirmBtn.addEventListener('click', function () {
+                // Add form id for proper submission
+                form.setAttribute('id', 'eventEditForm');
+                form.submit();
+            });
+        }
+
+        // Handle success/error notifications
+        @if (TempData["Success"] != null && TempData["Success"].ToString().ToLower() == "true")
+        {
+            <text>
+                showSuccessModal();
+            </text>
+        }
+
+        @if (TempData["Error"] != null && TempData["Error"].ToString().ToLower() == "true")
+        {
+            <text>
+                var errorMessage = '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["ErrorMessage"]?.ToString() ?? "An unexpected error occurred"))';
+                showFailureModal(errorMessage);
+            </text>
+        }
+    });
+
+    function showSuccessModal() {
+        const modal = document.getElementById('notification-modal-success');
+        if (modal) {
+            modal.classList.remove('hidden');
+        }
+    }
+
+    function showFailureModal(message) {
+        const modal = document.getElementById('notification-modal-failure');
+        const messageElement = document.getElementById('notification-message-failure');
+        if (modal && messageElement) {
+            messageElement.textContent = message;
+            modal.classList.remove('hidden');
+        }
+    }
+</script>
+<script>
+    // Enhanced validation script for EditAdmin view
+    document.addEventListener('DOMContentLoaded', function () {
+        let isSubmitting = false;
+
+        // Add character counter for description
+        const description = document.getElementById('description');
+        if (description) {
+            const charCountDiv = document.createElement('div');
+            charCountDiv.className = 'text-sm text-gray-500 mt-1 flex justify-between';
+            charCountDiv.innerHTML = '<span id="charCount">0/1000 characters (min: 20)</span>';
+
+            description.parentNode.insertBefore(charCountDiv, description.nextSibling);
+
+            const charCount = document.getElementById('charCount');
+
+            description.addEventListener('input', function () {
+                const length = this.value.length;
+                charCount.textContent = `${length}/1000 characters (min: 20)`;
+
+                if (length < 20) {
+                    charCount.classList.add('text-red-500');
+                    charCount.classList.remove('text-green-500');
+                } else {
+                    charCount.classList.add('text-green-500');
+                    charCount.classList.remove('text-red-500');
+                }
+            });
+
+            description.dispatchEvent(new Event('input'));
+        }
+
+        // Enhanced media preview functionality
+        const mediaInput = document.getElementById('mediaFile');
+        const preview = document.getElementById('media-preview');
+
+        if (mediaInput && preview) {
+            mediaInput.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+
+                if (file) {
+                    // Validate file type
+                    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'video/mp4', 'video/mov', 'video/avi'];
+                    if (!validTypes.includes(file.type)) {
+                        // Show error message for invalid file type
+                        showValidationError(mediaInput, 'Please select a valid image or video file (JPG, PNG, GIF, WebP, MP4, MOV, AVI)');
+                        this.value = '';
+                        return;
+                    }
+
+                    // Validate file size (max 10MB for admin)
+                    if (file.size > 10 * 1024 * 1024) {
+                        showValidationError(mediaInput, 'File size must be less than 10MB');
+                        this.value = '';
+                        return;
+                    }
+
+                    // Clear any existing error message
+                    clearValidationError(mediaInput);
+
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function (e) {
+                            preview.src = e.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    } else if (file.type.startsWith('video/')) {
+                        preview.src = '/img/video-placeholder.png'; // You might want to add this placeholder
+                    }
+                }
+            });
+        }
+
+        // Set minimum date validation
+        const now = new Date();
+        const minDateTime = now.toISOString().slice(0, 16);
+        const startDateInput = document.getElementById('startDate');
+        const endDateInput = document.getElementById('endDate');
+
+        if (startDateInput) startDateInput.min = minDateTime;
+        if (endDateInput) endDateInput.min = minDateTime;
+
+        // Validate end time is after start time
+        if (startDateInput && endDateInput) {
+            startDateInput.addEventListener('change', function () {
+                const startTime = this.value;
+                endDateInput.min = startTime;
+
+                if (endDateInput.value && endDateInput.value <= startTime) {
+                    endDateInput.value = '';
+                    showValidationError(endDateInput, 'End date must be after start date');
+                } else {
+                    clearValidationError(endDateInput);
+                }
+            });
+
+            endDateInput.addEventListener('change', function () {
+                const startTime = startDateInput.value;
+                const endTime = this.value;
+
+                if (startTime && endTime && endTime <= startTime) {
+                    showValidationError(this, 'End date must be after start date');
+                    this.value = '';
+                } else {
+                    clearValidationError(this);
+                }
+            });
+        }
+
+        // Real-time validation for required fields
+        const requiredFields = [
+            { id: 'eventName', minLength: 5, maxLength: 100, message: 'Event title must be between 5-100 characters' },
+            { id: 'eventType', message: 'Please select an event type' },
+            { id: 'location', minLength: 3, maxLength: 100, message: 'Location must be between 3-100 characters' },
+            { id: 'status', message: 'Please select a status' }
+        ];
+
+        requiredFields.forEach(field => {
+            const element = document.getElementById(field.id);
+            if (element) {
+                element.addEventListener('blur', function () {
+                    validateField(this, field);
+                });
+
+                element.addEventListener('input', function () {
+                    if (this.value.trim()) {
+                        clearValidationError(this);
+                    }
+                });
+            }
+        });
+
+        // Enhanced form submission handler
+        const form = document.getElementById('editEventForm');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                if (isSubmitting) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                let hasErrors = false;
+
+                // Validate description length
+                if (description && description.value.trim().length < 20) {
+                    e.preventDefault();
+                    showValidationError(description, 'Event description must be at least 20 characters long');
+                    const charCount = document.getElementById('charCount');
+                    if (charCount) {
+                        charCount.textContent = `${description.value.length}/1000 characters (min: 20) - Please add more details`;
+                        charCount.classList.add('text-red-500');
+                        charCount.classList.remove('text-green-500');
+                    }
+                    hasErrors = true;
+                }
+
+                // Validate all required fields
+                requiredFields.forEach(field => {
+                    const element = document.getElementById(field.id);
+                    if (element && !validateField(element, field)) {
+                        hasErrors = true;
+                    }
+                });
+
+                // Validate date fields
+                if (startDateInput && !startDateInput.value) {
+                    showValidationError(startDateInput, 'Start date is required');
+                    hasErrors = true;
+                }
+
+                if (endDateInput && !endDateInput.value) {
+                    showValidationError(endDateInput, 'End date is required');
+                    hasErrors = true;
+                }
+
+                // Validate start date is in the future (allow some flexibility for admin)
+                if (startDateInput && startDateInput.value) {
+                    const startDate = new Date(startDateInput.value);
+                    const now = new Date();
+                    if (startDate < now) {
+                        showValidationError(startDateInput, 'Start date should be in the future');
+                        hasErrors = true;
+                    }
+                }
+
+                // Validate end date is after start date
+                if (startDateInput && endDateInput && startDateInput.value && endDateInput.value) {
+                    const startDate = new Date(startDateInput.value);
+                    const endDate = new Date(endDateInput.value);
+                    if (endDate <= startDate) {
+                        showValidationError(endDateInput, 'End date must be after start date');
+                        hasErrors = true;
+                    }
+                }
+
+                if (hasErrors) {
+                    e.preventDefault();
+                    // Focus on first field with error
+                    const firstError = document.querySelector('.border-red-500');
+                    if (firstError) {
+                        firstError.focus();
+                    }
+                    return false;
+                }
+
+                // Show loading state if no errors
+                const submitBtn = document.getElementById('submitBtn');
+                if (submitBtn) {
+                    isSubmitting = true;
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="bx bx-loader-alt animate-spin mr-2"></i>Saving Changes...';
+
+                    setTimeout(() => {
+                        isSubmitting = false;
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = 'Save Changes';
+                    }, 10000);
+                }
+
+                return true;
+            });
+        }
+
+        // Reset form state on page load
+        window.addEventListener('load', function () {
+            resetSubmitButton();
+        });
+
+        // Reset button state when there are validation errors
+        const hasErrors = document.querySelector('.text-red-500') ||
+            document.querySelector('[asp-validation-for]');
+
+        if (hasErrors) {
+            resetSubmitButton();
+        }
+
+        function resetSubmitButton() {
+            const submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Save Changes';
+                isSubmitting = false;
+            }
+        }
+
+        function validateField(element, fieldConfig) {
+            const value = element.value.trim();
+
+            // Check if field is required and empty
+            if (!value) {
+                showValidationError(element, fieldConfig.message);
+                return false;
+            }
+
+            // Check minimum length
+            if (fieldConfig.minLength && value.length < fieldConfig.minLength) {
+                showValidationError(element, fieldConfig.message);
+                return false;
+            }
+
+            // Check maximum length
+            if (fieldConfig.maxLength && value.length > fieldConfig.maxLength) {
+                showValidationError(element, fieldConfig.message);
+                return false;
+            }
+
+            // Clear error if validation passes
+            clearValidationError(element);
+            return true;
+        }
+
+        function showValidationError(element, message) {
+            // Add error styling
+            element.classList.add('border-red-500');
+            element.classList.remove('border-gray-300', 'border-green-500');
+
+            // Remove existing error message
+            const existingError = element.parentNode.querySelector('.validation-error');
+            if (existingError) {
+                existingError.remove();
+            }
+
+            // Add error message
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'validation-error text-red-500 text-sm mt-1';
+            errorDiv.textContent = message;
+            element.parentNode.appendChild(errorDiv);
+        }
+
+        function clearValidationError(element) {
+            // Remove error styling
+            element.classList.remove('border-red-500');
+            element.classList.add('border-gray-300');
+
+            // Remove error message
+            const existingError = element.parentNode.querySelector('.validation-error');
+            if (existingError) {
+                existingError.remove();
+            }
+        }
+
+        // Initialize validation state
+        if (description) {
+            description.dispatchEvent(new Event('input'));
+        }
+    });
+
+    // Image modal functions (keeping existing functionality)
+    function previewMedia(input) {
+        const preview = document.getElementById('media-preview');
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = '/img/video-placeholder.png';
+            }
+        }
+    }
+
+    function openImageModal(url) {
+        const modal = document.getElementById("imageModal");
+        const img = document.getElementById("modalImage");
+        img.src = url;
+        modal.classList.remove("hidden");
+
+        modal.addEventListener("click", handleOutsideClick);
+    }
+
+    function closeImageModal() {
+        const modal = document.getElementById("imageModal");
+        const img = document.getElementById("modalImage");
+        modal.classList.add("hidden");
+        img.src = "";
+
+        modal.removeEventListener("click", handleOutsideClick);
+    }
+
+    function handleOutsideClick(event) {
+        const img = document.getElementById("modalImage");
+        if (!img.contains(event.target)) {
+            closeImageModal();
+        }
+    }
+</script>

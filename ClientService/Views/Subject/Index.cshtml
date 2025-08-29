@@ -1,0 +1,627 @@
+@model ClientService.DTO.SubjectViewIndexDTO
+@{
+    ViewData["Title"] = "Subject Management - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+
+@{
+    var currentPage = Model.Pagination?.Page ?? 1;
+    var totalPages = Model.Pagination?.TotalPages ?? 1;
+}
+
+<div
+    class="flex flex-col h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Manage Subjects
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <!-- Search & Filter Container -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- Search & Title -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-2xl font-semibold text-gray-800 dark:text-white">Search & Filter</h3>
+                        </div>
+
+                        <form asp-action="SearchSubjects" method="get" class="flex gap-3">
+                            <div class="relative w-full">
+                                <input type="text" name="keyword" value="@ViewBag.Keyword"
+                                       placeholder="Search by username, email, phone..."
+                                       class="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-gray-100 dark:bg-zinc-700 border border-gray-300 dark:border-zinc-600 focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800 dark:text-white placeholder:text-gray-400 dark:placeholder:text-zinc-400"/>
+                                <i class="bx bx-search-alt absolute left-3 top-2.5 text-lg text-gray-500 dark:text-zinc-300"></i>
+                            </div>
+
+                            <button type="submit"
+                                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
+                                Search
+                            </button>
+
+                            <a href="@Url.Action("Index")"
+                               class="p-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg flex items-center justify-center transition"
+                               title="Reset Filters">
+                                <i class="bx bx-refresh text-xl"></i>
+                            </a>
+
+                            <select name="isDeleted" class="...">
+                                <option value="">-- Status --</option>
+                                <option value="false"
+                                        selected="@(Model.SubjectDTO.IsDeleted == false ? "selected" : null)">Active
+                                </option>
+                                <option value="true"
+                                        selected="@(Model.SubjectDTO.IsDeleted == true ? "selected" : null)">Disabled
+                                </option>
+                            </select>
+                        </form>
+                    </div>
+
+                    <!-- Filter Button -->
+                    <div class="flex lg:justify-end items-start pt-6 lg:pt-0">
+                        <!-- Nút tạo mới Major với SVG -->
+                        <button data-target="createSubjectModal" title="Create new Subject" class="open-modal bg-green-500 dark:bg-gray-900 hover:bg-green-600 dark:hover:bg-gray-600
+                            text-white font-semibold py-2 px-2 mr-2 rounded-lg transition-all inline-flex items-center gap-2">
+                            <!-- SVG icon -->
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                 viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M12 4v16m8-8H4"></path>
+                            </svg>
+                        </button>
+                        <button data-target="filterModal"
+                                class="open-modal inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 px-4 rounded-lg transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 13.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 019 17v-3.586L3.293 6.707A1 1 0 013 6V4z"/>
+                            </svg>
+                            Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Customer List Table -->
+            <div
+                class="bg-gradient-to-br from-white to-gray-50 dark:from-zinc-800 dark:to-zinc-900 p-6 rounded-2xl shadow-2xl border border-gray-200 dark:border-zinc-700"
+                style="min-height: 310px;">
+                <div class="flex justify-between items-center mb-6 border-b pb-4 border-gray-200 dark:border-zinc-600">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2 tracking-tight">
+                        📝 List of Subjects
+                    </h3>
+                    <form id="paginationForm" method="get" class="flex items-center">
+                        <select name="limit"
+                                class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-800 dark:text-white bg-gray-100 dark:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                onchange="document.getElementById('paginationForm').submit()">
+                            <option value="5" selected="@(Context.Request.Query["limit"] == "5" ? "selected" : null)">
+                                5
+                            </option>
+                            <option value="10" selected="@(Context.Request.Query["limit"] == "10" ? "selected" : null)">
+                                10
+                            </option>
+                            <option value="20" selected="@(Context.Request.Query["limit"] == "20" ? "selected" : null)">
+                                20
+                            </option>
+                            <option value="50" selected="@(Context.Request.Query["limit"] == "50" ? "selected" : null)">
+                                50
+                            </option>
+                            <option value="100"
+                                    selected="@(Context.Request.Query["limit"] == "100" ? "selected" : null)">100
+                            </option>
+                        </select>
+                    </form>
+                </div>
+                <div class="" style="min-height: 350px;">
+                    <table class="w-full border-collapse">
+                        <thead>
+                        <tr class="bg-blue-100 dark:bg-blue-900 text-gray-600 dark:text-gray-300 uppercase text-xs">
+                            <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Subject name</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Create at</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Status</th>
+                            <th class="border border-gray-200 px-4 py-2 text-center">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-sm text-gray-700 dark:text-gray-300">
+                        @if (Model.ListSubjects.Any())
+                        {
+                            @foreach (var subject in Model.ListSubjects)
+                            {
+                                <tr class="hover:bg-gray-100 dark:hover:bg-gray-800">
+                                    <td class="border border-gray-200 px-4 py-2">@subject.SubjectId</td>
+                                    <td class="border border-gray-200 px-4 py-2">@subject.SubjectName</td>
+                                    <td class="border border-gray-200 px-4 py-2">@subject.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        @if (subject.IsDeleted == true)
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                         stroke-width="2"
+                                                         viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-3-3v3m-7 0h14"/>
+                                                    </svg>
+                                                    Delete
+                                                </span>
+                                        }
+                                        else
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                         stroke-width="2"
+                                                         viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M5 13l4 4L19 7"/>
+                                                    </svg>
+                                                    Active
+                                                </span>
+                                        }
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2 text-center">
+                                        <div class="relative">
+                                            <button class="px-2 py-1 text-gray-900 dark:text-white focus:outline-none"
+                                                    onclick="toggleDropdown(this)">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <div
+                                                class="absolute hidden mt-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 rounded shadow-lg w-40 z-50"
+                                                style="margin-left: -7rem; top: 1.3rem;">
+                                                <a data-target="viewSubjectModal"
+                                                   onclick='showSubjectDetail(JSON.parse(`@Html.Raw(Json.Serialize(subject))`))'
+                                                   class="open-modal cursor-pointer block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">
+                                                    View
+                                                    details
+                                                </a>
+                                                <a data-target="editSubjectModal"
+                                                   onclick='showSubjectEdit(JSON.parse(`@Html.Raw(Json.Serialize(subject))`))'
+                                                   class="open-modal cursor-pointer block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">Edit</a>
+                                                <a data-target="deleteConfirmModal"
+                                                   data-subject-id="@subject.SubjectId"
+                                                   class="block px-4 py-2 text-sm
+                                            @(subject.IsDeleted.GetValueOrDefault()
+                                                                                                          ? "text-gray-400 cursor-not-allowed pointer-events-none cursor-not-allowed"
+                                                                                                          : "open-modal text-red-700 hover:bg-red-700 hover:text-white hover:font-bold dark:hover:bg-gray-600 cursor-pointer")">
+                                                    Delete
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">There is currently no information to display in this
+                                            table.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        <!-- Add more rows as needed -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pt-2">
+                    @if (Model.ListSubjects.Any())
+                    {
+                        <!-- Pagination -->
+                        <div class="flex justify-end items-center mt-4">
+
+                            <!-- Prev button -->
+                            <a href="@Url.Action("Index", new { page = currentPage - 1, limit = Context.Request.Query["limit"] })"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 rounded hover:bg-blue-600 hover:text-white transition
+                                @(currentPage <= 1 ? "pointer-events-none opacity-50" : "")">
+                                Prev
+                            </a>
+
+                            @{
+                                var maxPagesToShow = 3;
+
+                                var startPage = Math.Max(1, currentPage - 1);
+                                var endPage = Math.Min(totalPages, startPage + maxPagesToShow - 1);
+
+                                if (endPage - startPage + 1 < maxPagesToShow)
+                                {
+                                    startPage = Math.Max(1, endPage - maxPagesToShow + 1);
+                                }
+
+
+                                for (var i = startPage; i <= endPage; i++)
+                                {
+                                    <a href="@Url.Action("Index", new { page = i, limit = Context.Request.Query["limit"] })"
+                                       class="px-4 py-2 mx-1 rounded transition
+                                       @(i == currentPage
+                                                                                         ? "bg-blue-600 text-white"
+                                                                                         : "bg-gray-100 text-gray-600 hover:bg-blue-600 hover:text-white")">
+                                        @i
+                                    </a>
+                                }
+
+                                // Hiển thị trang cuối và dấu ...
+                                if (endPage < totalPages)
+                                {
+                                    if (endPage < totalPages - 1)
+                                    {
+                                        <span class="px-2">...</span>
+                                    }
+
+                                    <a href="@Url.Action("Index", new { page = totalPages, limit = Context.Request.Query["limit"] })"
+                                       class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 rounded hover:bg-blue-600 hover:text-white">@totalPages</a>
+                                }
+                            }
+
+                            <!-- Next button -->
+                            <a href="@Url.Action("Index", new { page = currentPage + 1, limit = Context.Request.Query["limit"] })"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 rounded hover:bg-blue-600 hover:text-white transition
+                                @(currentPage >= totalPages ? "pointer-events-none opacity-50" : "")">
+                                Next
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+
+<!-- Modal to confirm subject deletion -->
+<div id="deleteConfirmModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 rounded-md shadow-lg w-96 p-6 animate-slideDownFade">
+        <form asp-action="Delete" asp-controller="Subject" method="post" class="space-y-4">
+            <input type="hidden" id="subjectIdDelete" name="SubjectDTO.SubjectId"/>
+            <h2 class="text-xl font-semibold text-red-600">Confirm Subject Deletion</h2>
+            <p class="text-gray-700 dark:text-gray-300 mt-2">Are you sure you want to delete this subject? This action
+                cannot be undone.</p>
+
+            <!-- Action buttons -->
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" class="close-modal bg-gray-400 hover:bg-gray-500 text-white py-2 px-4 rounded">
+                    Cancel
+                </button>
+                <button type="submit" id="saveDeleteSubject"
+                        class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded">Delete Subject
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+<!-- Modal to add new subjects -->
+<div id="createSubjectModal"
+     class="modal fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-md shadow-xl w-full max-w-lg relative animate-slideDownFade">
+        <!-- Close button -->
+        <button class="close-modal absolute top-4 right-4 text-gray-400 hover:text-red-500 text-2xl font-bold">
+            ✕
+        </button>
+
+        <!-- Title -->
+        <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-5 flex items-center gap-2">
+            🎓 Add New Subject
+        </h3>
+
+        <!-- Form -->
+        <form asp-action="Create" asp-controller="Subject" method="post" class="space-y-4">
+            <!-- Subject Name -->
+            <div>
+                <label for="subjectName" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">📌 Subject Name
+                    *</label>
+                <input type="text" id="subjectName" name="SubjectDTO.SubjectName"
+                       class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                       placeholder="Enter subject name" required>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="subjectDescription" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">📝
+                    Description</label>
+                <textarea id="subjectDescription" name="SubjectDTO.Description"
+                          class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"
+                          rows="3" placeholder="Write something about the subject..."></textarea>
+            </div>
+
+            <!-- Major -->
+            <div>
+                <label for="major" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">🎓 Major *</label>
+                <select id="majorIdofSubject" name="SubjectDTO.MajorId"
+                        class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <option value="">Select a major</option>
+                    @foreach (var major in Model.ListMajors)
+                    {
+                        if (major.IsDeleted != true)
+                        {
+                            <option value="@major.MajorId">@major.MajorName</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!-- Semester -->
+            <div>
+                <label for="semester" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">📅 Semester
+                    *</label>
+                <select id="semesterIdofSubject" name="SubjectDTO.SemesterId"
+                        class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <option value="">Select a semester</option>
+                    @foreach (var semester in Model.ListSemesters)
+                    {
+                        if (semester.IsDeleted != true)
+                        {
+                            <option value="@semester.SemesterId">@semester.SemesterName</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!-- Buttons -->
+            <div class="mt-5 flex justify-end gap-3">
+                <button type="button" class="close-modal bg-gray-400 hover:bg-gray-500 text-white py-2 px-4 rounded">
+                    Cancel
+                </button>
+                <button type="submit"
+                        class="bg-green-500 dark:bg-gray-900 dark:hover:bg-gray-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded transition-all">
+                    Create Subject
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+<!-- Subject Details Modal -->
+<div id="viewSubjectModal"
+     class="modal fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-md shadow-xl w-full max-w-2xl relative animate-slideDownFade">
+        <!-- Close button -->
+        <button class="close-modal absolute top-4 right-4 text-gray-400 hover:text-red-500 text-2xl font-bold">
+            ✕
+        </button>
+
+        <!-- Title -->
+        <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            📄 Subject Details
+        </h3>
+
+        <!-- Modal content -->
+        <div class="grid grid-cols-2 gap-4">
+            <!-- Column 1 -->
+            <div>
+                <label class="block text-gray-700 dark:text-gray-300 font-medium">🔢 Subject ID</label>
+                <input type="text" id="subjectIDDetails" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded 
+                    bg-gray-100 text-gray-500" readonly>
+            </div>
+            <div>
+                <label class="block text-gray-700 dark:text-gray-300 font-medium">📌 Subject Name</label>
+                <input type="text" id="subjectNameDetails" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded
+                    bg-gray-100 text-gray-500" readonly>
+            </div>
+
+            <!-- Column 2 -->
+            <div class="col-span-2">
+                <label class="block text-gray-700 dark:text-gray-300 font-medium">📝 Subject Description</label>
+                <textarea id="subjectDescriptionDetails" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded 
+                    bg-gray-100 text-gray-500 resize-none" rows="2" readonly></textarea>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 dark:text-gray-300 font-medium">📚 Major</label>
+                <input type="text" id="majorNameofSubjectDetails" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded
+                    bg-gray-100 text-gray-500" readonly>
+            </div>
+            <div>
+                <label class="block text-gray-700 dark:text-gray-300 font-medium">📆 Semester</label>
+                <input type="text" id="semesterNameofSubjectDetails" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded
+                    bg-gray-100 text-gray-500" readonly>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 dark:text-gray-300 font-medium">👤 Created by</label>
+                <input type="text" id="createdByDetails" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border
+                    rounded bg-gray-100 text-gray-500" readonly>
+            </div>
+
+            <!-- Row 3: Created & Updated dates -->
+            <div>
+                <label class="block text-gray-700 dark:text-gray-300 font-medium">📅 Created At</label>
+                <input type="text" id="createdAtDetails" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded
+                    bg-gray-100 text-gray-500" readonly>
+            </div>
+            <!-- Row 4: Updated by & Deleted by -->
+            <div>
+                <label class="block text-gray-700 dark:text-gray-300 font-medium">👤 Updated By</label>
+                <input type="text" id="updatedByDetails" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded
+                    bg-gray-100 text-gray-500" readonly>
+            </div>
+            <div>
+                <label class="block text-gray-700 dark:text-gray-300 font-medium">📅 Updated At</label>
+                <input type="text" id="updatedAtDetails" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded 
+                    bg-gray-100 text-gray-500" readonly>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 dark:text-gray-300 font-medium">🚫 Deleted By</label>
+                <input type="text" id="deletedByDetails" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded 
+                    bg-gray-100 text-gray-500" readonly>
+            </div>
+
+            <!-- Row 5: Is Deleted (Checkbox) -->
+            <div class="col-span-2 flex items-center gap-2">
+                <input type="checkbox" id="isDeletedDetails" class="w-5 h-5 text-red-500" disabled>
+                <label class="text-gray-700 dark:text-gray-300">🗑️ Deleted</label>
+            </div>
+        </div>
+
+        <!-- Close button -->
+        <div class="flex justify-end">
+            <button type="button" class="close-modal bg-gray-400 hover:bg-gray-500 text-white py-2 px-4 rounded">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Subject Modal -->
+<div id="editSubjectModal"
+     class="modal fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-md shadow-xl w-full max-w-2xl relative animate-slideDownFade">
+        <!-- Close Button -->
+        <button class="close-modal absolute top-4 right-4 text-gray-400 hover:text-red-500 text-2xl font-bold">
+            ✕
+        </button>
+
+        <!-- Title -->
+        <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            📄 Edit Subject
+        </h3>
+
+        <!-- Input Form -->
+        <form asp-action="Edit" asp-controller="Subject" method="post" class="space-y-4">
+            <input type="hidden" id="subjectIdEdit" name="SubjectDTO.SubjectId"/>
+            <!-- Subject Name -->
+            <div>
+                <label for="subjectName" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">📌 Subject Name
+                    *</label>
+                <input type="text" id="subjectNameEdit" name="SubjectDTO.SubjectName"
+                       class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 
+                        focus:ring-blue-500 focus:outline-none"
+                       placeholder="Enter subject name" required>
+            </div>
+
+            <!-- Subject Description -->
+            <div>
+                <label for="subjectDescription" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">📝
+                    Description</label>
+                <textarea id="subjectDescriptionEdit" name="SubjectDTO.Description"
+                          class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 
+                        focus:ring-blue-500 focus:outline-none resize-none"
+                          rows="3" placeholder="Enter subject description..."></textarea>
+            </div>
+
+            <!-- Major -->
+            <div>
+                <label for="major" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">🎓 Major *</label>
+                <select id="majorNameofSubjectEdit" name="SubjectDTO.MajorId" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border border-gray-300
+                    rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <option value="">Select a major</option>
+                    @foreach (var major in Model.ListMajors)
+                    {
+                        if (major.IsDeleted != true)
+                        {
+                            <option value="@major.MajorId">@major.MajorName</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!-- Semester -->
+            <div>
+                <label for="semester" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">📅 Semester
+                    *</label>
+                <select id="semesterNameofSubjectEdit" name="SubjectDTO.SemesterId" class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border border-gray-300
+                    rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    <option value="">Select a semester</option>
+                    @foreach (var semester in Model.ListSemesters)
+                    {
+                        if (semester.IsDeleted != true)
+                        {
+                            <option value="@semester.SemesterId">@semester.SemesterName</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!-- Is Deleted -->
+            <div>
+                <div class="col-span-2 flex items-center gap-2">
+                    <input type="checkbox" id="isDeletedEdit" name="SubjectDTO.IsDeleted"
+                           class="dark:bg-gray-800 dark:text-white w-5 h-5 text-red-500">
+                    <label class="text-gray-700 dark:text-gray-300">🗑️ Is Deleted</label>
+
+                </div>
+            </div>
+
+            <!-- Cancel and Save Buttons -->
+            <div class="mt-5 flex justify-end gap-3">
+                <button type="button" class="close-modal bg-gray-400 hover:bg-gray-500 text-white py-2 px-4 rounded">
+                    Cancel
+                </button>
+                <button type="submit"
+                        class="bg-green-500 dark:bg-gray-900 dark:hover:bg-gray-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded transition-all">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const success = '@TempData["Success"]';
+            const successMsg = '@TempData["SuccessMessage"]';
+            const redirectUrl = '@TempData["RedirectUrl"]';
+            const error = '@TempData["Error"]';
+            const errorMsg = '@TempData["ErrorMessage"]';
+
+            if (success === "true") {
+                showSuccessModal({
+                    title: successMsg,
+                    message: successMsg,
+                    redirectUrl: redirectUrl
+                });
+            }
+
+            if (error === "true") {
+                showFailureModal({
+                    title: errorMsg,
+                    message: errorMsg
+                });
+            }
+        });
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+<script>
+    function navigateToPage(page) {
+        // Gửi yêu cầu đến server để lấy dữ liệu của trang tương ứng
+        window.location.href = '/Subject/index?page=' + page;
+    }
+
+    const allMajors = @Html.Raw(Json.Serialize(Model.ListMajors));
+    const allSemesters = @Html.Raw(Json.Serialize(Model.ListSemesters));
+</script>

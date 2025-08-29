@@ -1,0 +1,163 @@
+@model ClientService.DTO.DashBoardDTO
+@{
+    ViewData["Title"] = "Find Partner Statistics - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="post-statistic flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto">
+        <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Find Partner Post Statistics
+            </h4>
+        </div>
+
+        <div class="p-3">
+            <!-- Quick info cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                <!-- Total posts -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Posts</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.PartnerFindingPosts.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Find partner posts created</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-group bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Posts this month -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Posts This Month</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.PostsThisMonthCount</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Posts in the current month</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-time-five bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Post chart -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white">Partner Post Created by Month</h3>
+                    <div id="lastUpdatedText" class="text-sm text-gray-500 dark:text-gray-400 italic"></div>
+                </div>
+                <div class="relative h-72">
+                    <canvas id="partnerPostCreatedChart" class="w-full h-full"></canvas>
+                </div>
+            </div>
+
+            <!-- Popular posts table -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex justify-between items-center">
+                    <span>Recent Posts</span>
+                    <a href="@Url.Action("IndexAdmin", "PartnerFindingPost")"
+                       class="text-sm text-blue-600 hover:underline">View All</a>
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                        <tr class="bg-blue-100 dark:bg-blue-900 text-gray-500 dark:text-gray-300 uppercase text-xs">
+                            <th class="border border-gray-200 px-4 py-2 text-left">Title</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Author</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Created</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Status</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-gray-700 dark:text-gray-300 text-sm">
+                        @if (Model.MostPopularPartnerPosts.Any())
+                        {
+                            @foreach (var post in Model.MostPopularPartnerPosts)
+                            {
+                                <tr class="border-t">
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        <a href="@Url.Action("DetailAdmin", "PartnerFindingPost", new { id = post.PartnerFindingPostId })"
+                                           class="text-blue-600 hover:underline">
+                                            @post.Title
+                                        </a>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        <div class="flex items-center">
+                                            <!-- Avatar -->
+                                            <img
+                                                src="@(string.IsNullOrEmpty(post.UserProfilePicture) ? "/img/avatar_main.jpg" : post.UserProfilePicture)"
+                                                alt="Avatar"
+                                                class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-300">
+
+
+                                            <!-- Thông tin người dùng -->
+                                            <div>
+                                                    <span class="font-semibold text-gray-800 dark:text-white block">
+                                                        <a href="@Url.Action("DetailAdmin", "User", new { id = post.CreatedBy })">@post.UserFullName </a>
+                                                    </span>
+                                                <span
+                                                    class="text-sm text-gray-600 dark:text-gray-300">@post.UserEmail</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        @(post.CreatedAt.HasValue ? post.CreatedAt.Value.ToString("MMM dd, yyyy") : "N/A")
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2 @(post.IsDeleted == true ? "text-red-500" : "text-green-500")">
+                                        @(post.IsDeleted == true ? "Delete" : "Active")
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">
+                                            There is currently no information to display in this
+                                            table.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    window.partnerPostChartData = @Html.Raw(Json.Serialize(Model.MonthlyPartnerPostCounts));
+    const now = new Date();
+    const monthNames = ["January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"];
+    document.getElementById("lastUpdatedText").textContent =
+        `Last updated: ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+</script>

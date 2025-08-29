@@ -1,0 +1,761 @@
+:root {
+    /* Primary Theme */
+    --primary: #ff5e3a; /* Màu chính */
+    --primary-hover: #ff763a; /* Hover cho nút/link chính */
+    --primary-light: #f9e2b3; /* Nền phụ hoặc hover nhẹ */
+    --primary-dark: #3f4257; /* Dùng cho nhấn mạnh hơn */
+    /* Text Colors */
+    --text-light: #ffffff; /* Chữ sáng trên nền tối */
+    --text-dark: #1f2937; /* Chữ tối trên nền sáng */
+    --text-muted: #6b7280; /* Mô tả, phụ đề */
+    /* Background */
+    --bg-light: #f9fafb; /* Nền tổng thể sáng */
+    --bg-dark: #111827; /* Nền tổng thể tối */
+    --bg-muted: #f3f4f6; /* Nền phụ nhẹ */
+    /* Border & Divider */
+    --border: #e5e7eb;
+    --divider: #d1d5db;
+    /* Accent (Secondary tone, nếu muốn) */
+    --accent: #3498db; /* Xanh làm điểm nhấn nhẹ */
+    --accent-hover: #2980b9;
+    /* Success / Error / Warning */
+    --success: #2ecc71;
+    --error: #e74c3c;
+    --warning: #f1c40f;
+    --primary-admin: #0C4DA1;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/Poppins-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/Poppins-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/Poppins-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/Poppins-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/Poppins-Light.ttf') format('truetype');
+    font-weight: 300;
+    font-style: normal;
+}
+
+
+html {
+    font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+    font-weight: 400;
+}
+
+/* Heading */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700; /* Bold */
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+}
+
+h1 {
+    font-size: 2rem; /* 28px */
+}
+
+h2 {
+    font-size: 1.75rem; /* 24px */
+}
+
+h3 {
+    font-size: 1.5rem; /* 21px */
+}
+
+h4 {
+    font-size: 1.25rem; /* 18px */
+}
+
+h5 {
+    font-size: 1.125rem; /* 16px */
+}
+
+h6 {
+    font-size: 1rem; /* 14px */
+}
+
+/* Đoạn văn bản */
+p {
+    font-weight: 400; /* Regular */
+    font-size: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* Nút bấm */
+button, .btn {
+    font-weight: 600; /* SemiBold */
+    font-size: 1rem;
+    padding: 0.5rem 1rem;
+}
+
+/* Caption, status nhỏ, thẻ phụ */
+.caption, small, .meta-text {
+    font-weight: 300; /* Light */
+    font-size: 0.875rem;
+    color: #777;
+}
+
+/* Background Colors */
+.primary {
+    background-color: var(--primary) !important;
+}
+
+.primary-hover:hover {
+    background-color: var(--primary-hover) !important;
+}
+
+.bg-primary-light {
+    background-color: var(--bg-light);
+}
+
+.bg-primary-dark {
+    background-color: var(--primary-dark);
+}
+
+.bg-accent {
+    background-color: var(--accent);
+}
+
+.bg-accent-hover:hover {
+    background-color: var(--accent-hover);
+}
+
+.bg-muted {
+    background-color: var(--bg-muted);
+}
+
+.bg-light {
+    background-color: var(--bg-light);
+}
+
+.bg-dark {
+    background-color: var(--bg-dark);
+}
+
+.primary-admin {
+    background-color: var(--primary-admin);
+}
+
+/* Text Colors */
+.text-primary {
+    color: var(--primary) !important;
+}
+
+.text-primary-hover:hover {
+    color: var(--primary-hover) !important;
+}
+
+.text-light {
+    color: var(--text-light);
+}
+
+.text-dark {
+    color: var(--text-dark);
+}
+
+.text-muted {
+    color: var(--text-muted);
+}
+
+.text-accent {
+    color: var(--accent);
+}
+
+.text-accent-hover:hover {
+    color: var(--accent-hover);
+}
+
+/* Border Colors */
+.border-primary {
+    border-color: var(--primary) !important;
+}
+
+.border-muted {
+    border-color: var(--border);
+}
+
+/* Utility Colors */
+.text-success {
+    color: var(--success);
+}
+
+.text-error {
+    color: var(--error);
+}
+
+.text-warning {
+    color: var(--warning);
+}
+
+.bg-success {
+    background-color: var(--success);
+}
+
+.bg-error {
+    background-color: var(--error);
+}
+
+.bg-warning {
+    background-color: var(--warning);
+}
+
+
+a {
+    text-decoration: none;
+}
+
+header .search-container {
+    margin-left: -18rem;
+}
+
+header .nav-container {
+    margin-left: -18rem;
+}
+
+header #notificationPanel i,
+header #notificationButton i {
+    font-size: 1.5rem;
+}
+
+.spinner {
+    width: 48px;
+    height: 48px;
+    border: 6px solid rgba(0, 0, 0, 0.1);
+    border-top: 6px solid var(--primary, #3498db); /* fallback nếu không có --primary */
+    border-radius: 50%;
+    animation: spin 0.8s ease-in-out infinite;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Sidebar user*/
+.header-main .bx,
+.header-main-admin .bx {
+    font-size: 1.3rem;
+}
+
+#backToTopBtn .bx,
+#sidebarLeft .bx {
+    font-size: 1.45rem;
+}
+
+.header-main .dropdown::before,
+.header-main-admin .dropdown::before {
+    content: '';
+    position: absolute;
+    top: -6px; /* nhô lên trên */
+    right: 20px; /* chỉnh vị trí bên phải */
+    width: 12px;
+    height: 12px;
+    background: white;
+    transform: rotate(45deg);
+    box-shadow: -1px -1px 1px rgba(0, 0, 0, 0.05); /* hiệu ứng đổ bóng */
+    z-index: -1;
+}
+
+/*.header-main #notificationPanel{
+    left: -14.5rem;
+}*/
+
+/* Mobile (điện thoại) */
+@media (max-width: 767.98px) {
+    #mobileSidebarLeft .bx {
+        font-size: 1.45rem;
+    }
+
+    .header-main #notificationPanel.dropdown::before,
+    .header-main #messagePanel.dropdown::before {
+        display: none;
+    }
+
+    .header-main #notificationPanel,
+    .header-main-admin #notificationPanel,
+    .header-main #messagePanel,
+    .header-main-admin #themePanel {
+        margin-top: 16px;
+    }
+
+}
+
+/* Tablet */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .header-main #notificationPanel,
+    .header-main-admin #notificationPanel {
+        left: -21.5rem;
+    }
+
+    .header-main #messagePanel {
+        left: -21.6rem;
+    }
+
+    .header-main-admin #themePanel {
+        left: -4.5rem;
+    }
+}
+
+/* Laptop nhỏ */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+    .header-main #notificationPanel,
+    .header-main-admin #notificationPanel {
+        left: -21.5rem;
+    }
+
+    .header-main #messagePanel {
+        left: -21.6rem;
+    }
+
+    .header-main-admin #themePanel {
+        left: -4.5rem;
+    }
+}
+
+/* Desktop lớn */
+@media (min-width: 1280px) {
+    .header-main #notificationPanel,
+    .header-main-admin #notificationPanel {
+        left: -21.5rem;
+    }
+
+    .header-main #messagePanel {
+        left: -21.6rem;
+    }
+
+    .header-main-admin #themePanel {
+        left: -4.5rem;
+    }
+}
+
+/* Home */
+.home .indicator {
+    width: 10px;
+    height: 10px;
+}
+
+.home #eventSlides {
+    width: 100%;
+    display: flex;
+}
+
+.home .slide {
+    min-width: 100%;
+}
+
+.home .carousel-container {
+    display: flex;
+    transition: transform 0.5s ease-in-out;
+}
+
+.home .carousel-control {
+    background-color: #000;
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.home #prevButton i,
+.home #nextButton i {
+    font-size: .8rem;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #cccccc;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background-color: #f3f4f6;
+}
+
+.otp-input {
+    width: 60px;
+    height: 60px;
+    font-size: 2rem;
+    text-align: center;
+    border: 2px solid #ccc;
+    border-radius: 12px;
+    outline: none;
+    transition: all 0.3s ease-in-out;
+    background-color: #f7fafc;
+}
+
+.otp-input:focus {
+    border-color: #ff7f00;
+    background-color: #fff7e6;
+}
+
+.otp-input:hover {
+    border-color: #ff7f00;
+    background-color: #fff7e6;
+}
+
+.otp-input:valid {
+    border-color: #28a745;
+}
+
+.otp-input:invalid {
+    border-color: #dc3545;
+}
+
+.home .chat-icon {
+    font-size: 1.5rem;
+}
+
+.sidebar-admin .nav-child i {
+    margin-top: -4px;
+}
+
+
+.clock {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    padding: 10px 16px;
+    background-color: rgba(0, 0, 0, 0.8); /* Đen mờ, tạo cảm giác tối trên nền trắng */
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    backdrop-filter: blur(10px); /* Hiệu ứng kính mờ */
+    z-index: 9999;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background-color 0.3s ease;
+}
+
+.clock .time {
+    font-size: 20px;
+    font-weight: 600;
+    animation: blink 1s ease-in-out infinite;
+}
+
+.clock .date {
+    font-size: 14px;
+    opacity: 0.9;
+    text-transform: capitalize;
+}
+
+/* Blink effect for seconds or colon */
+@keyframes blink {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.7;
+    }
+}
+
+/* Optional: Responsive for smaller screens */
+@media (max-width: 500px) {
+    .clock {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 8px 12px;
+    }
+
+    .clock .time {
+        font-size: 18px;
+    }
+
+    .clock .date {
+        font-size: 12px;
+    }
+}
+
+
+.sidebar-admin .bxs-circle {
+    font-size: .3rem;
+}
+
+.sidebar-admin bx,
+.sidebar-admin span,
+.sidebar-admin .nav-child a {
+    font-size: .9rem !important;
+}
+
+.chat .chat-dropdown {
+    margin-left: -9.9rem;
+    top: .7rem;
+}
+
+#memberListModal .member_list-container {
+    height: 10rem;
+}
+
+#userModal .modal-new-account {
+    height: 40rem;
+}
+
+#popularPostsModal .modal-popular-post {
+    height: 40rem;
+}
+
+.post-details .main-img-container {
+    width: 28rem;
+    height: 28rem;
+}
+
+.event-details .user_join-container {
+    max-height: 35rem;
+}
+
+/* Kiểu dáng cho file item */
+.file-item {
+    @apply flex items-center space-x-2 bg-gray-100 p-2 rounded-lg shadow-md;
+}
+
+.hidden-sidebar {
+    transform: translateX(-100%);
+}
+
+/* Zoom create image */
+.zoomedImage {
+    height: 45rem;
+}
+
+#imagePostModal .comment_container {
+    height: 50vh;
+}
+
+.multiline-ellipsis {
+    display: -webkit-box;
+    -webkit-line-clamp: 4; /* Số dòng cần hiển thị */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-btn.active {
+    color: #000000;
+}
+
+/* Notification */
+.main-container .notification-panel {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #fff;
+    width: 100%;
+    max-width: 720px;
+}
+
+.notification-panel button {
+    font-size: 13px;
+}
+
+.notification-panel .text-sm {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.notification-panel .text-xs {
+    font-size: 12px;
+}
+
+.filter-btn.active {
+    background-color: var(--primary);
+}
+
+.filter-btn:not(.active) {
+    background-color: #374151;
+}
+
+.main-container .hidden-notification {
+    display: none;
+}
+
+.sent {
+    justify-content: flex-end;
+
+}
+
+.received {
+    justify-content: flex-start;
+}
+
+
+@keyframes slideDownFade {
+    0% {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.animate-slideDownFade {
+    animation: slideDownFade 0.4s ease-out forwards;
+}
+
+button.active {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+button.active .chevron-icon {
+    transform: rotate(90deg);
+}
+
+.chevron-icon {
+    transition: transform 0.3s ease;
+}
+
+#sidebarLeftAdmin .logo-text {
+    font-size: 2.6rem !important;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Main Feed Like Button States */
+.like-button {
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.like-button:hover {
+    transform: scale(1.05);
+}
+
+.like-button.liked {
+    color: #3b82f6 !important; /* Blue color for liked state */
+}
+
+.like-button.liked i {
+    color: #3b82f6 !important; /* Blue color for liked icon */
+}
+
+.like-button.processing {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Modal Like Button States */
+.like-button-modal {
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.like-button-modal:hover {
+    transform: scale(1.05);
+}
+
+.like-button-modal.text-blue-500 {
+    color: #3b82f6 !important;
+}
+
+.like-button-modal.text-blue-500 i {
+    color: #3b82f6 !important;
+}
+
+/* Like Count Animation */
+.like-count {
+    transition: transform 0.2s ease;
+}
+
+.like-count:hover {
+    transform: scale(1.02);
+}
+
+/* Icon States */
+.bx-like {
+    color: inherit;
+}
+
+.bxs-like.text-blue-500 {
+    color: #3b82f6 !important;
+}
+
+/* Animation for like action */
+@keyframes likeAnimation {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.like-button.liked i,
+.like-button-modal.text-blue-500 i {
+    animation: likeAnimation 0.3s ease;
+}
+
+/* Ensure consistent styling */
+.like-button i,
+.like-button-modal i {
+    transition: color 0.2s ease;
+}
+
+/* Processing state */
+.like-button.processing,
+.like-button-modal.processing {
+    opacity: 0.6;
+    pointer-events: none;
+    cursor: not-allowed;
+}

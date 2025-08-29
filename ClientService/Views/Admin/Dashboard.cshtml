@@ -1,0 +1,762 @@
+@model ClientService.DTO.DashBoardDTO
+@{
+    ViewData["Title"] = "Dashboard - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto">
+        <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Dashboard
+            </h4>
+        </div>
+
+        <div class="p-3">
+            <!-- Thẻ thông tin nhanh -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4">
+                <!-- Improved Users Stats Card -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Users</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Users.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Active in the system</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-user bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Staff -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Staffs</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Staffs.Count(s => s.Role != null && s.Role.Contains("Staff"))</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Active in the system</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-id-card bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Posts -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Posts</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Posts.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Active in the system</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-file bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Groups -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Groups</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Groups.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Active in the system</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-community bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Thẻ thông tin nhanh khác -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4">
+                <!-- Documents -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Documents</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Documents.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Active in the system</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-book bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Events -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Events</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Events.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Active in the system</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-calendar-event bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Partner Finding Posts -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Partner Finding Posts</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.PartnerFindingPosts.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Active in the system</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-spreadsheet bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Reports</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Reports.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Active in the system</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-file-report bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">
+                    Post & Online Users (7 days)
+                </h3>
+                <div class="relative w-full" style="height: 320px;">
+                    <canvas id="postUserComboChart" class="absolute top-0 left-0 w-full h-full"></canvas>
+                </div>
+            </div>
+
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                <!-- Biểu đồ phân bổ vai trò người dùng -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg flex items-center justify-center h-[300px] max-h-[300px]">
+                    <canvas id="userRoleChart" class="!w-[250px] !h-[250px]"></canvas>
+                </div>
+
+
+                <!-- Recent Violation Reports -->
+                <div class="col-span-2 bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex justify-between items-center">
+                        <span>Recent User Reports</span>
+                        <a asp-controller="Admin" asp-action="ReportAccount"
+                           class="open-modal cursor-pointer text-sm text-blue-600 hover:underline">View All</a>
+                    </h3>
+                    <table class="w-full text-left">
+                        <thead>
+                        <tr class="bg-blue-100 dark:bg-blue-900 text-gray-500 dark:text-gray-300 uppercase text-xs">
+                            <th class="border border-gray-200 px-4 py-2 text-left">Reported User</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Reason</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Reported Date</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Status</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-gray-700 dark:text-gray-300 text-sm">
+                        @if (Model.Reports.Any())
+                        {
+                            @foreach (var report in Model.Reports.Take(6))
+                            {
+                                @if (report.TargetUser != null)
+                                {
+                                    if (report.TargetType == "User")
+                                    {
+                                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-600">
+                                            <td class="border border-gray-200 px-4 py-2">
+                                                <div class="flex items-center gap-3">
+                                                    <img
+                                                        src="@(string.IsNullOrEmpty(report.TargetUser.ProfilePicture) ? "/img/avatar_main.jpg" : report.TargetUser.ProfilePicture)"
+                                                        class="w-10 h-10 rounded-full border object-cover shadow-sm"/>
+                                                    <div>
+                                                        <p class="font-semibold text-gray-900 dark:text-white">
+                                                            <a href="@Url.Action("DetailAdmin", "User", new { id = report.TargetUser?.UserId })">@report.TargetUser?.FullName</a>
+                                                        </p>
+                                                        <p class="text-xs text-gray-500 dark:text-gray-400">@report.TargetUser.Email</p>
+                                                    </div>
+                                                </div>
+
+                                            </td>
+                                            <td class="border border-gray-200 px-4 py-2">@report.Reason</td>
+                                            <td class="border border-gray-200 px-4 py-2">@report.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                                            <td class="border border-gray-200 px-4 py-2">
+                                                @if (report.Status == "Pending")
+                                                {
+                                                    <span
+                                                        class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-yellow-800 bg-yellow-100 rounded-full">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                                 stroke-width="2"
+                                                                 viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                            </svg>
+                                                            Pending
+                                                        </span>
+                                                }
+                                                else if (report.Status == "InReview")
+                                                {
+                                                    <span
+                                                        class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                                 stroke-width="2"
+                                                                 viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                      d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                            </svg>
+                                                            In Review
+                                                        </span>
+                                                }
+                                                else if (report.Status == "Resolved")
+                                                {
+                                                    <span
+                                                        class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                                 stroke-width="2"
+                                                                 viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                      d="M5 13l4 4L19 7"/>
+                                                            </svg>
+                                                            Resolved
+                                                        </span>
+                                                }
+                                                else
+                                                {
+                                                    <span
+                                                        class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-gray-800 bg-gray-100 rounded-full">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                                 stroke-width="2"
+                                                                 viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                      d="M4 6h16M4 12h16M4 18h16"/>
+                                                            </svg>
+                                                        @report.Status
+                                                        </span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">There is currently no information to display in this
+                                            table.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                <!-- Bảng người dùng mới -->
+                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex justify-between items-center">
+                        <span>New Users</span>
+                        <a asp-controller="Admin" asp-action="Users" class="text-sm text-blue-600 hover:underline">View
+                            All</a>
+                    </h3>
+                    <table class="w-full text-left">
+                        <thead>
+                        <tr class="bg-blue-100 dark:bg-blue-900 text-gray-500 dark:text-gray-300 uppercase text-xs">
+                            <th class="border border-gray-200 px-4 py-2 text-left">Full Name</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Registration Date</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Status</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-gray-700 dark:text-gray-300 text-sm">
+                        @if (Model.Users.Any())
+                        {
+                            @foreach (var user in Model.Users
+                                          .Where(u => u.IsDeleted != true)
+                                          .OrderByDescending(u => u.CreatedAt)
+                                          .Take(4))
+
+                            {
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-600">
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        <div class="flex items-center">
+                                            <!-- Avatar -->
+                                            <img
+                                                src="@(string.IsNullOrEmpty(user.ProfilePicture) ? "/img/avatar_main.jpg" : user.ProfilePicture)"
+                                                alt="Avatar"
+                                                class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-300">
+
+                                            <!-- Thông tin người dùng -->
+                                            <div>
+                                                <span class="font-semibold text-gray-800 dark:text-white block">
+                                                        <a href="@Url.Action("DetailAdmin", "User", new { id = user.UserId })"> @user.FullName</a>
+                                                </span>
+                                                <span
+                                                    class="text-sm text-gray-600 dark:text-gray-300">@user.Email</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2">@user.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        @if (user.IsDeleted == true)
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                                     viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-3-3v3m-7 0h14"/>
+                                                </svg>
+                                                Delete
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                                     viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                                Active
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">There is currently no information to display in this
+                                            table.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+
+                <!-- Bảng thống kê hoạt động -->
+                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex justify-between items-center">
+                        <span>Daily Activity Statistics</span>
+                    </h3>
+                    <table class="w-full text-left">
+                        <thead>
+                        <tr class="bg-blue-100 dark:bg-blue-900 text-gray-500 dark:text-gray-300 uppercase text-xs">
+                            <th class="border border-gray-200 px-4 py-2 text-left">Date</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Online Users</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Posts</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Documents</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-gray-700 dark:text-gray-300 text-sm">
+                        @if (Model.DailyOnlineStats.Any())
+                        {
+                            @foreach (var stat in Model.DailyOnlineStats)
+                            {
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-600">
+                                    <td class="border border-gray-200 px-4 py-2">@stat.Date.ToString("yyyy-MM-dd")</td>
+                                    <td class="border border-gray-200 px-4 py-2">@stat.OnlineUserCount</td>
+                                    <td class="border border-gray-200 px-4 py-2">@stat.PostCount</td>
+                                    <td class="border border-gray-200 px-4 py-2">@stat.DocumentCount</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">There is currently no information to display in this
+                                            table.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- Bài viết mới nhất -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex justify-between items-center">
+                    <span>Latest Posts</span>
+                    <a asp-controller="Admin" asp-action="Posts" class="text-sm text-blue-600 hover:underline">View
+                        All</a>
+                </h3>
+                <table class="w-full text-left">
+                    <thead>
+                    <tr class="bg-blue-100 dark:bg-blue-900 text-gray-500 dark:text-gray-300 uppercase uppercase text-xs">
+                        <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Title</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Posted By</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Date posted</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody class="text-gray-700 dark:text-gray-300 text-sm">
+                    @if (Model.Posts.Any())
+                    {
+                        @foreach (var post in Model.Posts)
+                        {
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-600">
+                                <td class="border border-gray-200 px-4 py-2">@post.PostId</td>
+                                <td class="border border-gray-200 px-4 py-2">@post.Content</td>
+                                <td class="border border-gray-200 px-4 py-2">
+                                    <div class="flex items-center">
+                                        <!-- Avatar -->
+                                        <img
+                                            src="@(string.IsNullOrEmpty(post.UserProfilePicture) ? "/img/avatar_main.jpg" : post.UserProfilePicture)"
+                                            alt="Avatar"
+                                            class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-300">
+
+                                        <!-- Thông tin người dùng -->
+                                        <div>
+                                            <span class="font-semibold text-gray-800 dark:text-white block">
+                                                <a href="@Url.Action("DetailAdmin", "User", new { id = post.UserId })"> @post.UserFullName</a>
+                                            </span>
+                                            <span
+                                                class="text-sm text-gray-600 dark:text-gray-300">@post.UserEmail</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="border border-gray-200 px-4 py-2">@post.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                                <td class="border border-gray-200 px-4 py-2">
+                                    @if (post.Status == "Active")
+                                    {
+                                        <span
+                                            class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                                 viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-3-3v3m-7 0h14"/>
+                                            </svg>
+                                            Delete
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span
+                                            class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                                 viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            Active
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr class="h-96">
+                            <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                            <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                <div class="flex flex-col justify-center items-center h-full gap-2">
+                                    <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                    </svg>
+                                    <p class="text-lg font-medium">No data available</p>
+                                    <p class="text-sm">There is currently no information to display in this table.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+
+            <!-- Thành viên nổi bật trong tuần -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mt-3">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex justify-between items-center">
+                    <span>Top Active Users This Week</span>
+                </h3>
+                <table class="w-full text-left">
+                    <thead>
+                    <tr class="bg-blue-100 dark:bg-blue-900 text-gray-500 dark:text-gray-300 uppercase text-xs">
+                        <th class="border border-gray-200 px-4 py-2 text-left">Name</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Email</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Posts</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Documents</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Comments</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Total Interactions</th>
+                    </tr>
+                    </thead>
+                    <tbody class="text-gray-700 dark:text-gray-300 text-sm">
+                    @if (Model.TopActiveUsers.Any())
+                    {
+                        @foreach (var user in Model.TopActiveUsers)
+                        {
+                            var colorClass = user.TotalInteraction switch
+                            {
+                                >= 200 => "text-green-500",
+                                >= 100 => "text-yellow-500",
+                                _ => "text-red-500"
+                            };
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-600">
+                                <td class="border border-gray-200 px-4 py-2">
+                                    <a href="@Url.Action("DetailAdmin", "User", new { id = user.UserId })"
+                                       class="font-semibold text-gray-800 dark:text-white block"> @user.FullName</a>
+                                </td>
+                                <td class="border border-gray-200 px-4 py-2">@user.Email</td>
+                                <td class="border border-gray-200 px-4 py-2">@user.PostCount</td>
+                                <td class="border border-gray-200 px-4 py-2">@user.DocumentCount</td>
+                                <td class="border border-gray-200 px-4 py-2">@user.CommentCount</td>
+                                <td class="border border-gray-200 px-4 py-2 @colorClass">@user.TotalInteraction</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr class="h-96">
+                            <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                            <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                <div class="flex flex-col justify-center items-center h-full gap-2">
+                                    <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                    </svg>
+                                    <p class="text-lg font-medium">No data available</p>
+                                    <p class="text-sm">There is currently no information to display in this table.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Script tạo biểu đồ -->
+<script>
+    const ctx = document.getElementById('userRoleChart').getContext('2d');
+
+    const userRoleChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Staff', 'Student', 'Alumni'],
+            datasets: [{
+                label: 'User Role Distribution',
+                data: [
+                    @ViewBag.StaffCount,
+                    @ViewBag.UserStudentCount,
+                    @ViewBag.UserAlumniCount
+                ],
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'],
+                borderColor: '#ffffff',
+                borderWidth: 2,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            animation: {
+                animateRotate: true,
+                animateScale: true,
+                duration: 1200,
+                easing: 'easeOutBounce'
+            },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#000000',
+                        font: {
+                            size: 14,
+                            family: 'Inter, sans-serif',
+                            weight: '500'
+                        },
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#1f2937',
+                    titleColor: '#facc15',
+                    bodyColor: '#f9fafb',
+                    padding: 10,
+                    cornerRadius: 6
+                }
+            }
+        }
+    });
+</script>
+<script>
+    const comboCtx = document.getElementById("postUserComboChart").getContext("2d");
+
+    const postUserComboChart = new Chart(comboCtx, {
+        type: "bar",
+        data: {
+            labels: @Html.Raw(Json.Serialize(Model.DailyOnlineStats.Select(d => d.Date.ToString("MM-dd")))),
+            datasets: [
+                {
+                    type: 'line',
+                    label: 'Online Users',
+                    data: @Html.Raw(Json.Serialize(Model.DailyOnlineStats.Select(d => d.OnlineUserCount))),
+                    borderColor: '#f43f5e', // rose-500
+                    backgroundColor: 'rgba(244, 63, 94, 0.1)', // nhẹ nhàng
+                    pointBackgroundColor: '#f43f5e',
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    yAxisID: 'y2',
+                    tension: 0.4,
+                },
+                {
+                    type: 'bar',
+                    label: 'Posts',
+                    data: @Html.Raw(Json.Serialize(Model.DailyOnlineStats.Select(d => d.PostCount))),
+                    backgroundColor: '#3b82f6', // blue-500
+                    borderRadius: 6,
+                    barPercentage: 0.5
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#374151', // gray-700
+                        font: {
+                            weight: 'bold'
+                        }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#1f2937', // dark tooltip
+                    titleColor: '#fff',
+                    bodyColor: '#e5e7eb',
+                    cornerRadius: 8,
+                    padding: 12
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: '#6b7280', // gray-500
+                    },
+                    grid: {
+                        display: false
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Posts',
+                        color: '#6b7280',
+                        font: {weight: 'bold'}
+                    },
+                    ticks: {
+                        color: '#6b7280',
+                    },
+                    grid: {
+                        color: '#e5e7eb'
+                    }
+                },
+                y2: {
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Online Users',
+                        color: '#6b7280',
+                        font: {weight: 'bold'}
+                    },
+                    ticks: {
+                        color: '#6b7280',
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                }
+            }
+        }
+    });
+</script>

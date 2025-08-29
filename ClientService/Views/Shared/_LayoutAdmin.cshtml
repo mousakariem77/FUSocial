@@ -1,0 +1,714 @@
+﻿@using System.IdentityModel.Tokens.Jwt
+@using System.Security.Claims
+@using System.Web
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" type="image/x-icon" href="~/logo.ico"/>
+    <link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+    <link rel="stylesheet" href="~/fonts/basic/boxicons.css"/>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/CLIENTSERVICE.styles.css" asp-append-version="true"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {}
+            }
+        }
+    </script>
+</head>
+<body>
+@{
+    var token = Context.Request.Cookies["AuthToken"];
+    var adminImageUrl = "https://containerforimage.blob.core.windows.net/img-moc/ef2f1bc4-a0c9-4b2d-ab48-1e1c8d95544f.jpg";
+    var adminName = "Unknown Admin";
+    var adminRole = "Unknown Role";
+    var isAdmin = false;
+    var isStaffContent = false;
+    var isStaffEvent = false;
+    var isAuthenticated = false;
+
+    if (!string.IsNullOrEmpty(token))
+    {
+        try
+        {
+            var handler = new JwtSecurityTokenHandler();
+            var jwtToken = handler.ReadJwtToken(token);
+
+            if (jwtToken.ValidTo > DateTime.UtcNow)
+            {
+                adminImageUrl = jwtToken.Claims.FirstOrDefault(c => c.Type == "img")?.Value ?? adminImageUrl;
+                adminName = jwtToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value ?? adminName;
+
+                var roles = jwtToken.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList();
+                adminRole = roles.Contains("Admin") ? "Admin" :
+                    roles.Contains("Staff_Content") ? "Staff_Content" :
+                    roles.Contains("Staff_Event") ? "Staff_Event" :
+                    roles.FirstOrDefault() ?? adminRole;
+
+                isAdmin = roles.Contains("Admin");
+                isStaffContent = roles.Contains("Staff_Content");
+                isStaffEvent = roles.Contains("Staff_Event");
+                isAuthenticated = true;
+            }
+        }
+        catch
+        {
+            isAuthenticated = false;
+        }
+    }
+
+    var isDashboard = ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" &&
+                      ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard";
+}
+<div class="sidebar-admin flex h-screen header-main-admin">
+    <!-- Sidebar Left -->
+    <aside id="sidebarLeftAdmin"
+           class="transition-all duration-300 ease-in-out h-screen fixed top-0 left-0 z-30 flex-col py-4
+                    dark:bg-gray-800 shadow-md
+                    w-[22%] lg:flex hidden overflow-y-auto bg-gray-50">
+
+        <!-- Logo -->
+        <a asp-controller="Admin" asp-action="Dashboard"
+           class="flex items-center text-black dark:text-white px-4 py-4 -mt-4">
+            <img src="/img/logo.png" class="h-20 w-20"/>
+            <span class="logo-text text-blue-700 font-bold">FU<span
+                    class="logo-text text-orange-500">Social</span></span>
+        </a>
+
+        <!-- Menu Items -->
+        <nav class="mt-6">
+            <ul class="space-y-2">
+                <!-- Dashboard -->
+                <li>
+                    <a asp-controller="Admin" asp-action="Dashboard"
+                       class="flex items-center px-4 py-3 text-gray-900 hover:bg-blue-100 hover:border-l-4 hover:border-blue-500 pl-3
+                            hover:text-blue-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-600 
+                            @(ViewBag.ActivePage == "Dashboard" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "") )">
+                        <i class="bx bxs-tachometer text-2xl"></i>
+                        <span class="ml-4">Dashboard</span>
+                    </a>
+                </li>
+
+                <!-- Account -->
+                <li>
+                    <button onclick="toggleMenu('accounts')"
+                            class="flex items-center justify-between w-full px-4 py-3 text-gray-900 hover:bg-blue-100 hover:border-l-4 hover:border-blue-500 pl-3
+                        @(new[] { "UserManagement", "StaffManagement", "CreateStaff", "AccountStatistics", "ReportAccount" }.Contains(ViewBag.ActivePage as string)
+                                                               ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900"
+                                                               : "")
+                        hover:text-blue-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-600 -mt-2 @(!isAdmin ? "opacity-50 cursor-not-allowed pointer-events-none" : "")"
+                            onclick="@(!isAdmin ? "return false;" : "toggleMenu('accounts')")"
+                            @(!isAdmin ? "disabled title=\"Admin access required\"" : "")>
+                        <div class="flex items-center">
+                            <i class="bx bxs-user text-2xl"></i>
+                            <span class="ml-4">Account Management</span>
+                        </div>
+                        <div class="flex items-center">
+                            @if (!isAdmin)
+                            {
+                                <i class="bx bx-lock-alt text-gray-400 mr-2"></i>
+                            }
+                            <i class="bx bx-chevron-right chevron-icon"></i>
+                        </div>
+                    </button>
+                    <ul id="accounts" class="nav-child hidden space-y-2 ml-8">
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="User"
+                               asp-action="IndexAdmin" class="block px-4 py-3 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "UserManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                User Management
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="Staff" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "StaffManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Staff Management
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Staff"
+                               asp-action="Create" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "CreateStaff" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Create Staff Account
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="ReportAccount" class="flex items-center hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "ReportAccount" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                block px-4 py-3 -mt-2 text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle mr-2"></i>
+                                <span class="mr-2">Reported Accounts</span>
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="AccountStatistics" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "AccountStatistics" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Account Statistics
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Post -->
+                <li>
+                    <button onclick="toggleMenu('posts')"
+                            class="flex items-center justify-between w-full px-4 py-3 text-gray-900 hover:bg-blue-100 hover:border-l-4 hover:border-blue-500 pl-3
+                        @(new[] { "PostManagement", "PostStatistics", "ReportPost" }.Contains(ViewBag.ActivePage as string)
+                                                               ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900"
+                                                               : "")
+                        hover:text-blue-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-600 -mt-2 @(!(isAdmin || isStaffContent) ? "opacity-50 cursor-not-allowed pointer-events-none" : "")"
+                            onclick="@(!(isAdmin || isStaffContent) ? "return false;" : "toggleMenu('posts')")"
+                            @(!(isAdmin || isStaffContent) ? "disabled title=\"Admin or Staff Content access required\"" : "")>
+                        <div class="flex items-center">
+                            <i class="bx bxs-layout text-2xl"></i>
+                            <span class="ml-4">Post Management</span>
+                        </div>
+                        <div class="flex items-center">
+                            @if (!(isAdmin || isStaffContent))
+                            {
+                                <i class="bx bx-lock-alt text-gray-400 mr-2"></i>
+                            }
+                            <i class="bx bx-chevron-right chevron-icon"></i>
+                        </div>
+                    </button>
+                    <ul id="posts" class="nav-child hidden space-y-2 ml-8">
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="Posts" class="block px-4 py-3 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "PostManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Post List
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="ReportPost" class="flex items-center hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "ReportPost" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                block px-4 py-3 -mt-2 text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle mr-1"></i>
+                                <span class="mr-2">Reported Posts</span>
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="PostStatistics" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "PostStatistics" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Post Statistics
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Comments -->
+                <li>
+                    <button onclick="toggleMenu('comments')"
+                            class="flex items-center justify-between w-full px-4 py-3 text-gray-900 hover:bg-blue-100 hover:border-l-4 hover:border-blue-500 pl-3
+                        @(new[] { "CommentManagement", "ReportComment" }.Contains(ViewBag.ActivePage as string)
+                                                               ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900"
+                                                               : "")
+                        hover:text-blue-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-600 -mt-2 @(!(isAdmin || isStaffContent) ? "opacity-50 cursor-not-allowed pointer-events-none" : "")"
+                            onclick="@(!(isAdmin || isStaffContent) ? "return false;" : "toggleMenu('comments')")"
+                            @(!(isAdmin || isStaffContent) ? "disabled title=\"Admin or Staff Content access required\"" : "")>
+                        <div class="flex items-center">
+                            <i class="bx bxs-comment text-2xl"></i>
+                            <span class="ml-4">Comment Management</span>
+                        </div>
+                        <div class="flex items-center">
+                            @if (!(isAdmin || isStaffContent))
+                            {
+                                <i class="bx bx-lock-alt text-gray-400 mr-2"></i>
+                            }
+                            <i class="bx bx-chevron-right chevron-icon"></i>
+                        </div>
+                    </button>
+                    <ul id="comments" class="nav-child hidden space-y-2 ml-8">
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="Comments" class="block px-4 py-3 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "CommentManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Comment List
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="ReportComment" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "ReportComment" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Reported Comments
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Groups -->
+                <li>
+                    <button onclick="toggleMenu('groups')"
+                            class="flex items-center justify-between w-full px-4 py-3 text-gray-900 hover:bg-blue-100 hover:border-l-4 hover:border-blue-500 pl-3
+                        @(new[] { "GroupManagement", "GroupStatistics", "ReportGroup", "ReportMemberGroup" }.Contains(ViewBag.ActivePage as string)
+                                                               ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900"
+                                                               : "")
+                        hover:text-blue-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-600 -mt-2 @(!(isAdmin || isStaffContent) ? "opacity-50 cursor-not-allowed pointer-events-none" : "")"
+                            onclick="@(!(isAdmin || isStaffContent) ? "return false;" : "toggleMenu('groups')")"
+                            @(!(isAdmin || isStaffContent) ? "disabled title=\"Admin or Staff Content access required\"" : "")>
+                        <div class="flex items-center">
+                            <i class="bx bxs-group text-2xl"></i>
+                            <span class="ml-4">Group Management</span>
+                        </div>
+                        <div class="flex items-center">
+                            @if (!(isAdmin || isStaffContent))
+                            {
+                                <i class="bx bx-lock-alt text-gray-400 mr-2"></i>
+                            }
+                            <i class="bx bx-chevron-right chevron-icon"></i>
+                        </div>
+                    </button>
+                    <ul id="groups" class="nav-child hidden space-y-2 ml-8">
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Group"
+                               asp-action="IndexAdmin" class="block px-4 py-3 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "GroupManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Group List
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="ReportGroup" class="flex items-center hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "ReportGroup" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                block px-4 py-3 -mt-2 text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle mr-1"></i>
+                                <span class="mr-2">Reported Groups</span>
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="ReportMemberGroup" class="flex items-center hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "ReportMemberGroup" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                block px-4 py-3 -mt-2 text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle mr-2"></i>
+                                <span class="mr-2">Reported Member Groups</span>
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="GroupStatistics" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "GroupStatistics" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Group Statistics
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Documents -->
+                <li>
+                    <button onclick="toggleMenu('documents')"
+                            class="flex items-center justify-between w-full px-4 py-3 text-gray-900 hover:bg-blue-100 hover:border-l-4 hover:border-blue-500 pl-3
+                        @(new[] { "DocumentManagement", "DocumentStatistics", "CreateAdmin", "ReportDocument" }.Contains(ViewBag.ActivePage as string)
+                                                               ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900"
+                                                               : "")
+                        hover:text-blue-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-600 -mt-2 @(!(isAdmin || isStaffContent) ? "opacity-50 cursor-not-allowed pointer-events-none" : "")"
+                            onclick="@(!(isAdmin || isStaffContent) ? "return false;" : "toggleMenu('documents')")"
+                            @(!(isAdmin || isStaffContent) ? "disabled title=\"Admin or Staff Content access required\"" : "")>
+                        <div class="flex items-center">
+                            <i class="bx bxs-file text-2xl"></i>
+                            <span class="ml-4">Document Management</span>
+                        </div>
+                        <div class="flex items-center">
+                            @if (!(isAdmin || isStaffContent))
+                            {
+                                <i class="bx bx-lock-alt text-gray-400 mr-2"></i>
+                            }
+                            <i class="bx bx-chevron-right chevron-icon"></i>
+                        </div>
+                    </button>
+                    <ul id="documents" class="nav-child hidden space-y-2 ml-8">
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Document"
+                               asp-action="IndexAdmin" class="block px-4 py-3 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "DocumentManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Document List
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Document"
+                               asp-action="CreateAdmin" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "CreateAdmin" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Add New Document
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="ReportDocument" class="flex items-center hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "ReportDocument" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                block px-4 py-3 -mt-2 text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle mr-1"></i>
+                                <span class="mr-2">Reported Documents</span>
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="DocumentStatistics" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "DocumentStatistics" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Document Statistics
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Find Partner  -->
+                <li>
+                    <button onclick="toggleMenu('findPartners')"
+                            class="flex items-center justify-between w-full px-4 py-3 text-gray-900 hover:bg-blue-100 hover:border-l-4 hover:border-blue-500 pl-3
+                        @(new[] { "PartnerManagement", "PartnerStatistics" }.Contains(ViewBag.ActivePage as string)
+                                                               ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900"
+                                                               : "")
+                        hover:text-blue-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-600 -mt-2 @(!(isAdmin || isStaffContent) ? "opacity-50 cursor-not-allowed pointer-events-none" : "")"
+                            onclick="@(!(isAdmin || isStaffContent) ? "return false;" : "toggleMenu('findPartners')")"
+                            @(!(isAdmin || isStaffContent) ? "disabled title=\"Admin or Staff Content access required\"" : "")>
+                        <div class="flex items-center">
+                            <i class="bx bxs-receipt text-2xl"></i>
+                            <span class="ml-4">Find Partner Management</span>
+                        </div>
+                        <div class="flex items-center">
+                            @if (!(isAdmin || isStaffContent))
+                            {
+                                <i class="bx bx-lock-alt text-gray-400 mr-2"></i>
+                            }
+                            <i class="bx bx-chevron-right chevron-icon"></i>
+                        </div>
+                    </button>
+                    <ul id="findPartners" class="nav-child hidden space-y-2 ml-8">
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="PartnerFindingPost"
+                               asp-action="IndexAdmin" class="block px-4 py-3 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "PartnerManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Find Partner List
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="PartnerStatistics" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "PartnerStatistics" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Find Partner Statistics
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Events -->
+                <li>
+                    <button onclick="toggleMenu('events')"
+                            class="flex items-center justify-between w-full px-4 py-3 text-gray-900 hover:bg-blue-100 hover:border-l-4 hover:border-blue-500 pl-3
+                        @(new[] { "EventManagement", "EventStatistics", "CreateEvent" }.Contains(ViewBag.ActivePage as string)
+                                                               ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900"
+                                                               : "")
+                        hover:text-blue-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-600 -mt-2 @(!(isAdmin || isStaffEvent) ? "opacity-50 cursor-not-allowed pointer-events-none" : "")"
+                            onclick="@(!(isAdmin || isStaffEvent) ? "return false;" : "toggleMenu('events')")"
+                            @(!(isAdmin || isStaffEvent) ? "disabled title=\"Admin or Staff Event access required\"" : "")>
+                        <div class="flex items-center">
+                            <i class="bx bxs-briefcase text-2xl"></i>
+                            <span class="ml-4">Event Management</span>
+                        </div>
+                        <div class="flex items-center">
+                            @if (!(isAdmin || isStaffEvent))
+                            {
+                                <i class="bx bx-lock-alt text-gray-400 mr-2"></i>
+                            }
+                            <i class="bx bx-chevron-right chevron-icon"></i>
+                        </div>
+                    </button>
+                    <ul id="events" class="nav-child hidden space-y-2 ml-8">
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Event"
+                               asp-action="IndexAdmin" class="block px-4 py-3 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "EventManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Event List
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Event"
+                               asp-action="CreateAdmin" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "CreateEvent" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Add New Event
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Admin"
+                               asp-action="EventStatistics" class="block px-4 py-2 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "EventStatistics" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Event Statistics
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Categories -->
+                <li>
+                    <button onclick="toggleMenu('categories')"
+                            class="flex items-center justify-between w-full px-4 py-3 text-gray-900 hover:bg-blue-100 hover:border-l-4 hover:border-blue-500 pl-3
+                        @(new[] { "MajorManagement", "SemesterManagement", "SubjectManagement", "CampusManagement" }.Contains(ViewBag.ActivePage as string)
+                                                               ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900"
+                                                               : "")
+                        hover:text-blue-700 dark:text-white dark:hover:text-white dark:hover:bg-gray-600 -mt-2 @(!isAdmin ? "opacity-50 cursor-not-allowed pointer-events-none" : "")"
+                            onclick="@(!isAdmin ? "return false;" : "toggleMenu('categories')")"
+                            @(!isAdmin ? "disabled title=\"Admin access required\"" : "")>
+                        <div class="flex items-center">
+                            <i class="bx bxs-category text-2xl"></i>
+                            <span class="ml-4">Category Management</span>
+                        </div>
+                        <div class="flex items-center">
+                            @if (!isAdmin)
+                            {
+                                <i class="bx bx-lock-alt text-gray-400 mr-2"></i>
+                            }
+                            <i class="bx bx-chevron-right chevron-icon"></i>
+                        </div>
+                    </button>
+                    <ul id="categories" class="nav-child hidden space-y-2 ml-8">
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Major"
+                               asp-action="Index" class="block px-4 py-3 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "MajorManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Major List
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Semester"
+                               asp-action="Index" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "SemesterManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Semester List
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Subject"
+                               asp-action="Index" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "SubjectManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Subject List
+                            </a>
+                        </li>
+                        <li class="hover:bg-blue-100 dark:hover:bg-gray-600">
+                            <a asp-controller="Campus"
+                               asp-action="Index" class="block px-4 py-3 -mt-2 hover:border-l-4 hover:border-blue-500 pl-3
+                                @(ViewBag.ActivePage == "CampusManagement" ? "bg-blue-100 text-blue-700 border-l-4 border-blue-500 dark:bg-gray-900" : "")
+                                text-gray-900 hover:text-blue-700 dark:text-white dark:hover:text-white">
+                                <i class="bx bxs-circle"></i>
+                                Campus List
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Right Side -->
+    <div id="mainContentWrapper" class="flex-1 flex flex-col transition-all duration-300 ease-in-out">
+
+        <!-- Header -->
+        <header id="headerAdmin"
+                class="bg-gray-50 dark:bg-gray-800 h-16 shadow-md shadow-blue-900/20 z-10 w-full flex items-center px-4 fixed top-0">
+            <div class="flex items-center w-full">
+
+                <!-- Right Section -->
+                <div class="section-header-icon flex items-center space-x-8 ml-auto">
+
+                    <!-- Theme Dropdown -->
+                    <div class="relative inline-block">
+                        <button class="relative" onclick="toggleDropdown(this)">
+                            <i class="bx bx-moon text-xl text-gray-700 dark:text-gray-50 focus:text-[var(--primary)]"></i>
+                        </button>
+
+                        <div id="themePanel"
+                             class="dropdown fixed inset-x-0 top-[60px] sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-3 w-full sm:w-28 bg-gray-50 dark:bg-gray-900 border
+                                border-gray-200 rounded-none sm:rounded-xl shadow-xl hidden z-50 transition-all duration-300 ease-in-out transform scale-95
+                                origin-top">
+
+                            <div class="pt-4">
+                                <!-- Header -->
+                                <div class="flex justify-between items-center px-4 mb-3">
+                                    <button id="toggle-dark-mode" class="flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-full p-1 w-14 h-7
+                                    relative focus:outline-none">
+                                        <span class="sr-only">Change Mode</span>
+
+                                        <!-- Mặt trời (sáng) -->
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             class="h-4 w-4 text-yellow-500 absolute left-2 dark:opacity-100 transition-opacity"
+                                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                                        </svg>
+
+                                        <!-- Mặt trăng (tối) -->
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             class="h-4 w-4 text-indigo-600 absolute right-2 dark:opacity-0 opacity-100 transition-opacity"
+                                             fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                                        </svg>
+
+                                        <!-- Nút trượt -->
+                                        <span
+                                            class="bg-white dark:bg-gray-800 rounded-full w-5 h-5 absolute left-1 dark:left-8 transition-all duration-300 transform"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Avatar Section -->
+                    <div class="relative hidden lg:block">
+                        <div
+                            class="flex items-center space-x-2 cursor-pointer group hover:bg-gray-700 px-2 py-2 rounded-md transition duration-200"
+                            onclick="toggleDropdown(this)">
+                            <!-- Avatar with online dot -->
+                            <div class="relative py-1">
+                                <img src="@adminImageUrl" alt="User Avatar"
+                                     class="w-10 h-10 rounded-full border-2 border-white group-hover:ring group-hover:ring-green-400 transition duration-200">
+                                <span
+                                    class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                            </div>
+
+                            <!-- Username -->
+                            <span
+                                class="text-gray-800 dark:text-white font-medium transition duration-200 group-hover:text-green-300 hidden lg:inline">@adminName</span>
+
+                            <!-- Dropdown icon -->
+                            <svg
+                                class="w-4 h-4 text-white transition duration-200 group-hover:text-green-300 hidden lg:inline"
+                                xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+
+                        <!-- Dropdown Menu (dưới avatar) -->
+                        <ul id="userDropdownMenu"
+                            class="dropdown absolute right-0 -mt-1 bg-gray-50 dark:bg-gray-900 border border-gray-200 rounded-xl shadow-xl w-64 hidden z-50 transition-all duration-300
+                    ease-in-out transform scale-95 origin-top-right">
+
+                            <li class="flex items-center px-4 py-3 border-b border-gray-200">
+                                <img src="@adminImageUrl" alt="User Avatar"
+                                     class="w-11 h-11 rounded-full mr-3 border border-gray-300">
+                                <div>
+                                    <p class="text-gray-800 dark:text-white font-semibold">@adminName</p>
+                                    <p class="text-sm text-gray-600 dark:text-white">@adminRole?.Replace("_", " ")</p>
+                                </div>
+                            </li>
+                            <li>
+                                <a href="/Admin/Profile" class="flex items-center gap-3 px-4 py-2 text-gray-700 text-primary-hover hover:bg-gray-100
+                                        transition-colors">
+                                    <i class="bx bx-user-circle text-xl"></i> Profile
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="Auth" asp-action="LogoutAdmin" class="flex items-center gap-3 px-4 py-2 text-red-700 text-primary-hover hover:bg-gray-100
+                                transition-colors">
+                                    <i class="bx bx-log-out-circle text-xl text-red-500"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div id="content" class="flex-1 ml-[22%]">
+
+            <main role="main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+</div>
+<!-- Cropper JS -->
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.5.13/dist/cropper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+<script src="~/js/ui-controls.js"></script>
+<script src="~/js/majorScripts.js"></script>
+<script src="~/js/campusScripts.js"></script>
+<script src="~/js/semesterScripts.js"></script>
+<script src="~/js/subjectScripts.js"></script>
+<script src="~/js/chartScripts.js"></script>
+
+@Html.Partial("_NotificationModals")
+<script src="~/js/notificationScripts.js"></script>
+<script>
+    @if (TempData["Success"] != null && TempData["Success"].ToString().ToLower() == "true")
+    {
+        <text>
+            document.addEventListener('DOMContentLoaded', function () {
+                showSuccessModal();
+            });
+        </text>
+    }
+
+    @if (TempData["Error"] != null && TempData["Error"].ToString().ToLower() == "true")
+    {
+        <text>
+            document.addEventListener('DOMContentLoaded', function () {
+                var errorMessage = '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["ErrorMessage"]?.ToString() ?? "An unexpected error occurred"))';
+                showFailureModal(errorMessage);
+            });
+        </text>
+    }
+</script>
+<script src="~/js/darkMode.js"></script>
+@await RenderSectionAsync("Scripts", false)
+</body>
+</html>

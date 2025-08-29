@@ -1,0 +1,810 @@
+@model ClientService.DTO.EventDTO
+@{
+    ViewData["Title"] = "Event Details - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+<div
+    class="event-details w-full h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+        <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+            View Event Details
+        </h4>
+    </div>
+    <div class="flex justify-center items-center">
+        <div class="w-full h-full rounded-2xl shadow-xl overflow-hidden flex flex-1">
+
+            <!-- Left Column: Event Information -->
+            <div class="w-2/3 p-6 relative overflow-y-auto">
+                <!-- Back Button -->
+                <a asp-controller="Event" asp-action="IndexAdmin"
+                   class="absolute top-4 left-4 flex items-center gap-2 px-4 py-2 border border-gray-300 hover:bg-gray-100 
+                        text-gray-800 dark:text-white dark:hover:bg-gray-600 rounded-full shadow-md transition-all duration-300 ease-in-out transform hover:-translate-x-1">
+                    <svg class="w-5 h-5 text-gray-700 dark:text-gray-300" fill="none" stroke="currentColor"
+                         stroke-width="2"
+                         viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    <span class="font-medium">Back</span>
+                </a>
+
+                <!-- Event Status Badge -->
+                <div class="absolute top-4 right-4">
+                    @if (Model.Status == "Pending")
+                    {
+                        <span
+                            class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">
+                            🕒 Pending Review
+                        </span>
+                    }
+                    else if (Model.Status == "Approved")
+                    {
+                        <span
+                            class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 border border-green-200">
+                            ✅ Approved
+                        </span>
+                    }
+                    else if (Model.Status == "Rejected")
+                    {
+                        <span
+                            class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800 border border-red-200">
+                            ❌ Rejected
+                        </span>
+                    }
+                </div>
+
+                <!-- Event Creator -->
+                <div class="flex justify-between items-center gap-4 mt-14">
+                    <a href="#" class="flex items-center gap-3">
+                        <img src="@Model.CreatorAvatar" alt="Creator Avatar"
+                             class="w-14 h-14 rounded-full border border-gray-300 object-cover">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-2xl font-bold text-gray-800 dark:text-white">@Model.CreatorFullName</h1>
+                                @if (Model.IsCreatedByAdmin)
+                                {
+                                    <span
+                                        class="text-xs bg-purple-200 text-purple-800 px-2 py-1 rounded-full">👨‍💼 Admin</span>
+                                }
+                            </div>
+                            <p class="text-sm text-gray-500 dark:text-gray-300">
+                                @(Model.IsCreatedByAdmin ? "Admin Organizer" : "Event Organizer") •
+                                Created on @Model.CreateAt?.ToString("MMMM dd, yyyy")
+                            </p>
+                        </div>
+                    </a>
+                    <div class="flex items-center gap-3">
+                        @if (Model.Status == "Approved")
+                        {
+                            <a asp-controller="Event" asp-action="EditAdmin" asp-route-id="@Model.EventId"
+                               class="text-blue-600 text-sm hover:underline transition duration-150">Edit</a>
+                        }
+                        @if (Model.IsDelete)
+                        {
+                            <a class="open-modal cursor-pointer text-gray-600 text-sm hover:underline pointer-events-none transition duration-150">Delete</a>
+                        }
+                        else
+                        {
+                            <a data-target="deleteConfirmModal"
+                               class="open-modal cursor-pointer text-red-600 text-sm hover:underline transition duration-150">Delete</a>
+                        }
+
+                    </div>
+                </div>
+
+                <!-- Event Information -->
+                <div class="mt-6 bg-gray-50 dark:bg-gray-800 p-6 text-gray-700 dark:text-gray-300">
+                    <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-4">
+                        @Model.Name
+                    </h2>
+
+                    <p class="text-base text-gray-600 dark:text-gray-300 leading-relaxed mb-6 border-l-4 border-blue-500 pl-4 italic">
+                        @Model.Description
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm md:text-base">
+                        <div class="flex items-start gap-3">
+                            <span class="text-xl">📍</span>
+                            <div>
+                                <div class="font-semibold">Location</div>
+                                <div class="text-gray-600 dark:text-gray-300">@Model.Location</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <span class="text-xl">📅</span>
+                            <div>
+                                <div class="font-semibold">Start Time</div>
+                                <div class="text-gray-600 dark:text-gray-300">
+                                    @Model.StartDate?.ToString("MMMM dd, yyyy 'at' HH:mm")
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.EndDate.HasValue)
+                        {
+                            <div class="flex items-start gap-3">
+                                <span class="text-xl">🏁</span>
+                                <div>
+                                    <div class="font-semibold">End Time</div>
+                                    <div class="text-gray-600 dark:text-gray-300">
+                                        @Model.EndDate?.ToString("MMMM dd, yyyy 'at' HH:mm")
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="flex items-start gap-3">
+                            <span class="text-xl">🎭</span>
+                            <div>
+                                <div class="font-semibold">Type</div>
+                                <div class="text-gray-600 dark:text-gray-300">@Model.Type</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Event Action Buttons (only show for pending events) -->
+                @if (Model.Status == "Pending")
+                {
+                    <div
+                        class="mt-6 bg-yellow-50 dark:bg-yellow-900 border border-yellow-200 dark:border-yellow-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-yellow-800 dark:text-yellow-200 mb-3 flex items-center gap-2">
+                            🔍 Review Required
+                        </h3>
+                        <p class="text-yellow-700 dark:text-yellow-300 mb-4 text-sm">
+                            This event is awaiting your review. Please approve or reject this event proposal.
+                        </p>
+                        <div class="flex gap-3">
+                            <form asp-controller="Event" asp-action="ApproveEvent" asp-route-id="@Model.EventId"
+                                  method="post" class="inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit"
+                                        class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg shadow-md transition-all duration-200 flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Approve Event
+                                </button>
+                            </form>
+                            <button type="button"
+                                    data-target="rejectConfirmModal"
+                                    data-event-id="@Model.EventId"
+                                    data-event-name="@Model.Name"
+                                    class="open-modal px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg shadow-md transition-all duration-200 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                                Reject Event
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <!-- Interaction Statistics (only show for approved events) -->
+                @if (Model.Status == "Approved")
+                {
+                    <div class="mt-6 flex gap-6 text-gray-600 dark:text-gray-300">
+                        <p class="font-semibold">👤 <span id="participantCount">@Model.ParticipantCount</span>
+                            participants</p>
+                        <p class="font-semibold">💬 <span id="feedbackCount">0</span> reviews</p>
+                        <p class="font-semibold">⭐ <span id="averageRating">0</span> average rating</p>
+                    </div>
+
+                    <!-- Event Feedback Section -->
+                    <div class="mt-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">📝 Event Feedback & Reviews</h3>
+                            <button onclick="toggleAdminReplyForm()"
+                                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm transition">
+                                💬 Post Admin Reply
+                            </button>
+                        </div>
+
+                        <!-- Admin Reply Form -->
+                        <div id="adminReplyForm" class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg hidden">
+                            <h4 class="text-md font-semibold text-blue-800 mb-3">✍️ Post as Admin</h4>
+                            <form id="adminReplyFormData">
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-blue-700 mb-2">Reply to
+                                        (optional):</label>
+                                    <select id="replyToUser"
+                                            class="w-full px-3 py-2 border border-blue-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                        <option value="">General comment to all participants</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium text-blue-700 mb-2">Your Message:</label>
+                                    <textarea id="adminReplyText" rows="3"
+                                              class="w-full px-3 py-2 border border-blue-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                                              placeholder="Write your admin response here..."
+                                              required></textarea>
+                                </div>
+                                <div class="flex justify-end gap-3">
+                                    <button type="button" onclick="toggleAdminReplyForm()"
+                                            class="px-4 py-2 text-blue-600 bg-blue-100 rounded-md hover:bg-blue-200 transition">
+                                        Cancel
+                                    </button>
+                                    <button type="submit"
+                                            class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                                        📤 Post Reply
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Feedback Display -->
+                        <div id="feedbackContainer"
+                             class="space-y-4 max-h-96 overflow-y-auto border border-gray-200 rounded-lg p-4">
+                            <div id="feedbackLoading" class="text-center py-8">
+                                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
+                                <p class="text-sm text-gray-500 mt-2">Loading feedback...</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else if (Model.Status == "Rejected")
+                {
+                    <div
+                        class="mt-6 bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-red-800 dark:text-red-200 mb-2 flex items-center gap-2">
+                            ❌ Event Rejected
+                        </h3>
+                        <p class="text-red-700 dark:text-red-300 text-sm">
+                            This event has been rejected and will not be published to users. The event creator has been
+                            notified.
+                        </p>
+                    </div>
+                }
+            </div>
+
+            <!-- Right Column: Participants -->
+            @if (Model.Status == "Approved")
+            {
+                <div class="w-1/3 p-6 bg-gray-100 dark:bg-gray-900 border-l border-gray-200 overflow-y-auto">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">👥 Participants (<span
+                            id="memberCount">@Model.ParticipantCount</span>)</h3>
+                    <div id="participantsList" class="user_join-container mt-4 space-y-3 max-h-96 overflow-y-auto pr-2">
+                        <div class="text-center py-4">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
+                            <p class="text-sm text-gray-500 mt-2">Loading participants...</p>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div
+                    class="w-1/3 p-6 bg-gray-100 dark:bg-gray-900 border-l border-gray-200 overflow-y-auto flex items-center justify-center">
+                    <div class="text-center text-gray-500 dark:text-gray-400">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 715 0z"/>
+                        </svg>
+                        <p class="text-lg font-medium mb-2">Participants Not Available</p>
+                        <p class="text-sm">
+                            @if (Model.Status == "Pending")
+                            {
+                                <span>Participants will be shown once the event is approved</span>
+                            }
+                            else if (Model.Status == "Rejected")
+                            {
+                                <span>This event has been rejected</span>
+                            }
+                        </p>
+                    </div>
+                </div>
+            }
+        </div>
+
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteConfirmModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 rounded-md shadow-lg w-96 p-6 animate-slideDownFade">
+        <h2 class="text-xl font-semibold text-red-600">Confirm Event Deletion</h2>
+        <p class="text-gray-700 mt-2 dark:text-gray-300">Are you sure you want to delete this event? This action cannot
+            be undone.</p>
+        <div class="mt-6 flex justify-end gap-3">
+            <button class="close-modal px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg">Cancel</button>
+            <form asp-controller="Event" asp-action="Delete" asp-route-id="@Model.EventId" method="post">
+                @Html.AntiForgeryToken()
+                <button class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg">Delete Event</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Success/Error Notification Modals -->
+<div id="notification-modal-success"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button
+            class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-green-100">
+            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" stroke-width="2"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+        <h2 class="text-2xl font-semibold mb-4 text-green-600">Success!</h2>
+        <p id="successMessage" class="text-gray-700 mb-6">Operation completed successfully</p>
+        <button onclick="closeSuccessModal()"
+                class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition">OK
+        </button>
+    </div>
+</div>
+
+<div id="notification-modal-failure"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button
+            class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-red-100">
+            <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+                <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+            </svg>
+        </div>
+        <h2 class="text-2xl font-semibold mb-4 text-red-600">Error!</h2>
+        <p id="errorMessage" class="text-gray-700 mb-6">An error occurred</p>
+        <button class="close-modal px-6 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">Try Again
+        </button>
+    </div>
+</div>
+<!-- Add this reject confirmation modal after your existing delete modal -->
+<div id="rejectConfirmModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-gray-50 dark:bg-gray-700 rounded-md shadow-lg w-96 p-6 animate-slideDownFade">
+        <h2 class="text-xl font-semibold text-red-600">Confirm Event Rejection</h2>
+        <p class="text-gray-700 mt-2 dark:text-gray-300">
+            Are you sure you want to reject the event "<strong id="eventNameToReject"></strong>"?
+            This action will prevent the event from being published and notify the creator.
+        </p>
+
+        <!-- Form with POST method -->
+        <form method="post" asp-controller="Event" asp-action="RejectEvent" id="rejectEventForm" class="mt-6">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="eventIdToReject"/>
+            <div class="flex justify-end gap-3">
+                <button type="button" class="close-modal px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg">
+                    Cancel
+                </button>
+                <button type="submit" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg">
+                    Reject Event
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    const eventId = @Model.EventId;
+    const eventStatus = '@Model.Status';
+    let feedbackData = [];
+    let participantsData = [];
+
+    document.addEventListener('DOMContentLoaded', function () {
+        setupModalHandlers();
+
+        if (eventStatus === 'Approved') {
+            loadParticipants();
+            loadFeedbacks();
+        }
+
+        setupAdminReplyForm();
+        handleNotifications();
+    });
+
+    function setupModalHandlers() {
+        const openModalBtns = document.querySelectorAll('.open-modal');
+        const closeModalBtns = document.querySelectorAll('.close-modal');
+        const modals = document.querySelectorAll('.modal');
+
+        openModalBtns.forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.preventDefault(); // Prevent any default form submission
+
+                const targetModalId = this.getAttribute('data-target');
+                const eventId = this.getAttribute('data-event-id');
+                const eventName = this.getAttribute('data-event-name');
+
+                // Handle delete modal
+                if (targetModalId === 'deleteConfirmModal') {
+                    const targetModal = document.getElementById(targetModalId);
+                    if (targetModal) {
+                        targetModal.classList.remove('hidden');
+                    }
+                }
+                // Handle reject modal
+                else if (targetModalId === 'rejectConfirmModal') {
+                    document.getElementById('eventIdToReject').value = eventId;
+                    document.getElementById('eventNameToReject').textContent = eventName;
+
+                    const targetModal = document.getElementById(targetModalId);
+                    if (targetModal) {
+                        targetModal.classList.remove('hidden');
+                    }
+                }
+            });
+        });
+
+        closeModalBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const modal = this.closest('.modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        modals.forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                }
+            });
+        });
+    }
+
+    async function loadParticipants() {
+        try {
+            const response = await fetch(`/Event/GetEventMembers?eventId=${eventId}`, {
+                method: 'GET',
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success && data.result) {
+                    const totalMembers = data.result.TotalMembers || data.result.totalMembers || 0;
+                    const participants = data.result.Members || data.result.members || [];
+
+                    participantsData = participants;
+                    updateParticipantsDisplay(participants, totalMembers);
+                    populateReplyToOptions(participants);
+                }
+            }
+        } catch (error) {
+            console.error('Error loading participants:', error);
+        }
+    }
+
+    async function loadFeedbacks() {
+        try {
+            const response = await fetch(`/Feedback/GetEventFeedbacks?eventId=${eventId}`, {
+                method: 'GET',
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success && data.data) {
+                    feedbackData = data.data.feedbacks || [];
+                    updateFeedbackDisplay(data.data);
+                    updateFeedbackStats(data.data);
+                }
+            }
+        } catch (error) {
+            console.error('Error loading feedbacks:', error);
+            document.getElementById('feedbackLoading').innerHTML = `
+                <div class="text-center py-4 text-red-500">
+                    <p class="text-sm">Error loading feedback. Please refresh the page.</p>
+                </div>
+            `;
+        }
+    }
+
+    function updateParticipantsDisplay(participants, totalMembers) {
+        const participantsList = document.getElementById('participantsList');
+        const memberCountSpan = document.getElementById('memberCount');
+        const participantCountSpan = document.getElementById('participantCount');
+
+        if (memberCountSpan) memberCountSpan.textContent = totalMembers;
+        if (participantCountSpan) participantCountSpan.textContent = totalMembers;
+
+        if (participants.length > 0) {
+            participantsList.innerHTML = participants.map(participant => `
+                <a href="#" class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition">
+                    <img src="${participant.Avatar || participant.avatar || '/img/avatar.jpg'}" 
+                         class="w-10 h-10 rounded-full border border-gray-300" alt="User">
+                    <div>
+                        <p class="text-gray-800 dark:text-white font-medium">
+                            ${participant.UserName || participant.userName || 'Unknown User'}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            Joined: ${new Date(participant.RegisteredAt || participant.registeredAt).toLocaleDateString()}
+                        </p>
+                    </div>
+                </a>
+            `).join('');
+        } else {
+            participantsList.innerHTML = `
+                <div class="text-center py-8 text-gray-500">
+                    <svg class="w-12 h-12 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 715 0z"/>
+                    </svg>
+                    <p class="text-sm">No participants yet</p>
+                </div>
+            `;
+        }
+    }
+
+    function updateFeedbackDisplay(feedbackResult) {
+        const feedbackContainer = document.getElementById('feedbackContainer');
+        const feedbacks = feedbackResult.feedbacks || [];
+
+        if (feedbacks.length > 0) {
+            feedbackContainer.innerHTML = feedbacks.map(feedback => {
+                const isAdminReply = feedback.isAdminReply;
+                const avatarSrc = feedback.userAvatar || (isAdminReply ? '/img/admin-avatar.jpg' : '/img/avatar.jpg');
+                const userName = feedback.userName || (isAdminReply ? 'Admin' : 'Anonymous');
+
+                return `
+                    <div class="feedback-item ${isAdminReply ? 'bg-blue-50 border-l-4 border-blue-500' : 'bg-white border border-gray-200'} rounded-lg p-4">
+                        <div class="flex items-start gap-3">
+                            <img src="${avatarSrc}" alt="Avatar" class="w-10 h-10 rounded-full border-2 ${isAdminReply ? 'border-blue-300' : 'border-gray-300'}">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <h4 class="font-semibold ${isAdminReply ? 'text-blue-800' : 'text-gray-800'}">
+                                        ${isAdminReply ? '👨‍💼 ' : ''}${userName}
+                                    </h4>
+                                    ${isAdminReply ? '<span class="text-xs bg-blue-200 text-blue-800 px-2 py-1 rounded-full">Admin</span>' : ''}
+                                    <span class="text-xs text-gray-500">
+                                        ${new Date(feedback.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })}
+                                    </span>
+                                </div>
+                                
+                                ${!isAdminReply && feedback.rating ? `
+                                    <div class="flex items-center gap-1 mb-2">
+                                        ${Array.from({length: 5}, (_, i) =>
+                    `<span class="${i < feedback.rating ? 'text-yellow-400' : 'text-gray-300'}">★</span>`
+                ).join('')}
+                                        <span class="text-sm text-gray-600 ml-2">(${feedback.rating}/5)</span>
+                                    </div>
+                                ` : ''}
+                                
+                                <p class="${isAdminReply ? 'text-blue-800' : 'text-gray-700'} leading-relaxed">
+                                    ${feedback.comment || 'No comment provided'}
+                                </p>
+                                
+                                ${!isAdminReply ? `
+                                    <div class="mt-3 flex gap-2">
+                                        <button onclick="replyToSpecificUser(${feedback.userId || 0}, '${userName}')" 
+                                                class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                            💬 Reply
+                                        </button>
+                                        <button onclick="deleteFeedback(${feedback.feedbackId})" 
+                                                class="text-red-600 hover:text-red-800 text-sm font-medium">
+                                            🗑️ Delete
+                                        </button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            feedbackContainer.innerHTML = `
+                <div class="text-center py-8 text-gray-500">
+                    <div class="text-4xl mb-3">💭</div>
+                    <h3 class="text-lg font-medium mb-2">No feedback yet</h3>
+                    <p class="text-sm">Feedback from participants will appear here once they start rating the event.</p>
+                </div>
+            `;
+        }
+    }
+
+    function updateFeedbackStats(feedbackResult) {
+        const feedbackCountSpan = document.getElementById('feedbackCount');
+        const averageRatingSpan = document.getElementById('averageRating');
+
+        if (feedbackCountSpan) {
+            feedbackCountSpan.textContent = feedbackResult.totalFeedbacks || 0;
+        }
+
+        if (averageRatingSpan) {
+            const avg = feedbackResult.averageRating || 0;
+            averageRatingSpan.textContent = avg > 0 ? avg.toFixed(1) : '0';
+        }
+    }
+
+    function populateReplyToOptions(participants) {
+        const replyToSelect = document.getElementById('replyToUser');
+        if (replyToSelect && participants) {
+            replyToSelect.innerHTML = '<option value="">General comment to all participants</option>' +
+                participants.map(p => `
+                    <option value="${p.UserId || p.userId}">
+                        Reply to ${p.UserName || p.userName || 'Unknown User'}
+                    </option>
+                `).join('');
+        }
+    }
+
+    function setupAdminReplyForm() {
+        const form = document.getElementById('adminReplyFormData');
+        if (form) {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                await submitAdminReply();
+            });
+        }
+    }
+
+    function toggleAdminReplyForm() {
+        const form = document.getElementById('adminReplyForm');
+        if (form) {
+            form.classList.toggle('hidden');
+            if (!form.classList.contains('hidden')) {
+                document.getElementById('adminReplyText').focus();
+            } else {
+                document.getElementById('adminReplyText').value = '';
+                document.getElementById('replyToUser').value = '';
+            }
+        }
+    }
+
+    function replyToSpecificUser(userId, userName) {
+        const replyToSelect = document.getElementById('replyToUser');
+        const adminReplyText = document.getElementById('adminReplyText');
+
+        document.getElementById('adminReplyForm').classList.remove('hidden');
+
+        if (replyToSelect) {
+            replyToSelect.value = userId;
+        }
+
+        if (adminReplyText) {
+            adminReplyText.value = `${userName} `;
+            adminReplyText.focus();
+            adminReplyText.setSelectionRange(adminReplyText.value.length, adminReplyText.value.length);
+        }
+    }
+
+    async function submitAdminReply() {
+        const replyText = document.getElementById('adminReplyText').value.trim();
+        const replyToUserId = document.getElementById('replyToUser').value;
+
+        if (!replyText) {
+            showErrorModal('Please enter your reply message.');
+            return;
+        }
+
+        try {
+            const response = await fetch('/Feedback/AdminReply', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'include',
+                body: JSON.stringify({
+                    eventId: eventId,
+                    replyComment: replyText,
+                    replyToUserId: replyToUserId || null
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    // Thay đổi thông báo thành công
+                    showSuccessModal('Your admin reply has been posted successfully!');
+                    toggleAdminReplyForm();
+                    await loadFeedbacks();
+                } else {
+                    showErrorModal('Failed to post reply: ' + (data.message || 'Unknown error'));
+                }
+            } else {
+                showErrorModal('Server error. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error posting admin reply:', error);
+            showErrorModal('Network error. Please check your connection.');
+        }
+    }
+
+    async function deleteFeedback(feedbackId) {
+        if (!confirm('Are you sure you want to delete this feedback? This action cannot be undone.')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/Feedback/DeleteFeedback?feedbackId=${feedbackId}`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                },
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                showSuccessModal('Feedback deleted successfully!');
+                await loadFeedbacks();
+            } else {
+                showErrorModal('Failed to delete feedback. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error deleting feedback:', error);
+            showErrorModal('Network error. Please check your connection.');
+        }
+    }
+
+    function showSuccessModal(message) {
+        document.getElementById('successMessage').textContent = message;
+        document.getElementById('notification-modal-success').classList.remove('hidden');
+    }
+
+    function showErrorModal(message) {
+        document.getElementById('errorMessage').textContent = message;
+        document.getElementById('notification-modal-failure').classList.remove('hidden');
+    }
+
+    function closeSuccessModal() {
+        document.getElementById('notification-modal-success').classList.add('hidden');
+    }
+
+
+    function handleNotifications() {
+        @if (TempData["Success"] != null && TempData["Success"].ToString().ToLower() == "true")
+        {
+            <text>
+                var actionType = '@Html.Raw(TempData["ActionType"]?.ToString() ?? "")';
+                var successMessage = '@Html.Raw(TempData["SuccessMessage"]?.ToString() ?? "")';
+
+                // Debug log để kiểm tra giá trị
+                console.log('ActionType:', actionType);
+                console.log('SuccessMessage:', successMessage);
+
+                // Check actionType first, then fallback to successMessage
+                if (actionType === 'ApproveEvent') {
+                    showSuccessModal('Event has been approved successfully!');
+                } else if (actionType === 'RejectEvent') {
+                    showSuccessModal('Event has been rejected successfully!');
+                } else if (successMessage && successMessage.trim() !== '') {
+                    showSuccessModal(successMessage);
+                } else {
+                    showSuccessModal('Operation completed successfully');
+                }
+            </text>
+        }
+
+        @if (TempData["Error"] != null && TempData["Error"].ToString().ToLower() == "true")
+        {
+            <text>
+                var errorMessage = '@Html.Raw(TempData["ErrorMessage"]?.ToString() ?? "")';
+                var errorActionType = '@Html.Raw(TempData["ActionType"]?.ToString() ?? "")';
+
+                if (errorMessage && errorMessage.trim() !== '') {
+                    showErrorModal(errorMessage);
+                } else if (errorActionType === 'ApproveEvent') {
+                    showErrorModal('Failed to approve event');
+                } else if (errorActionType === 'RejectEvent') {
+                    showErrorModal('Failed to reject event');
+                } else {
+                    showErrorModal('An unexpected error occurred');
+                }
+            </text>
+        }
+    }
+</script>

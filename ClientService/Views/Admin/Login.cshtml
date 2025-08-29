@@ -1,0 +1,97 @@
+﻿@model ClientService.DTO.LoginDTO
+@{
+    ViewData["Title"] = "Login Admin Page";
+    Layout = "~/Views/Shared/_LayoutEmpty.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div class="min-h-screen bg-gray-100 flex">
+    <!-- Left side: Info Panel -->
+    <div class="hidden md:flex w-1/2 bg-blue-600 text-white items-center justify-center p-12">
+        <div class="max-w-md text-center">
+            <h2 class="text-4xl font-bold mb-4">Welcome to <span class="text-yellow-300">FUSocial</span> Admin</h2>
+            <p class="text-lg mb-6">Empower your management. Monitor activities, review content, and connect the FPT
+                student network with ease.</p>
+            <p class="mt-6 text-sm opacity-80">“Leadership is not about titles, it's about impact.”</p>
+        </div>
+    </div>
+
+    <!-- Right side: Login Form -->
+    <div class="w-full md:w-1/2 bg-white flex items-center justify-center p-8">
+        <div class="w-full max-w-md">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-extrabold text-gray-900">Admin Sign In</h1>
+                <p class="mt-2 text-gray-600 text-sm">Log in to your FUSocial Admin Dashboard</p>
+            </div>
+
+            <!-- Login Form -->
+            <form href="/Admin/Login" method="post" enctype="multipart/form-data" class="space-y-6">
+                <!-- Username -->
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+                    <input id="username" asp-for="username" type="text" placeholder="Admin username"
+                           class="mt-2 w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                    <span asp-validation-for="username" class="text-red-500 text-sm mt-1 block"></span>
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <div class="relative">
+                        <input id="password" asp-for="password" type="password" placeholder="••••••••"
+                               class="mt-2 w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                        <button type="button" onclick="togglePasswordVisibility('password', 'password-eye')"
+                                class="absolute right-3 top-3 text-gray-500 text-primary-hover focus:outline-none"
+                                aria-label="Toggle password visibility">
+                            <i id="password-eye" class="bx bx-hide text-xl mt-3"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="password" class="text-red-500 text-sm mt-1 block"></span>
+                </div>
+
+                <!-- General Error -->
+                <div asp-validation-summary="ModelOnly" class="p-3 bg-red-100 text-red-600 rounded-lg text-sm"></div>
+
+                <!-- Remember & Forgot -->
+                <div class="flex items-center justify-between text-sm text-gray-600">
+                    <label class="flex items-center space-x-2">
+                        <input type="checkbox" id="remember" name="remember" class="accent-blue-600"/>
+                        <span>Remember me</span>
+                    </label>
+                    <a asp-controller="Admin" asp-action="ForgotPassword" class="text-blue-500 hover:underline">Forgot
+                        password?</a>
+                </div>
+
+                <!-- Submit -->
+                <div>
+                    <button type="submit"
+                            class="w-full py-3 px-4 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-all duration-200
+                            focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        Sign In
+                    </button>
+                </div>
+
+                <!-- Security Tip -->
+                <div class="text-sm text-gray-600 mt-4">
+                    <p><strong>Security Tip:</strong> Use a strong password and never share it with anyone.</p>
+                </div>
+
+                <!-- Hidden login error -->
+                <div id="login-error" class="hidden mt-4 text-center text-red-600 text-sm">
+                    <p>Invalid username or password.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="~/js/password.js"></script>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

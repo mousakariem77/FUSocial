@@ -1,0 +1,667 @@
+@using System.Web
+@using ClientService.DTO
+@model ClientService.DTO.CreatePartnerViewModels
+@{
+    ViewData["Title"] = "Create Finding Team Post";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+<div class="w-full px-2 sm:px-6 lg:px-8 mt-6 pb-10">
+    <div class="max-w-7xl mx-auto bg-white dark:bg-zinc-900 rounded shadow-xl overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <div class="lg:col-span-7 xl:col-span-8 p-6 sm:p-10">
+                <div class="flex justify-start mb-6 lg:-mt-6 lg:-ml-6">
+                    <a asp-action="IndexUser" asp-controller="PartnerFindingPost"
+                       class="inline-flex items-center gap-2 px-4 py-2 border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-500 dark:hover:text-white rounded-md text-sm font-medium transition">
+                        <i class="bx bx-arrow-back text-lg"></i>
+                        Back to Posts
+                    </a>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6 text-center">
+                    📢 Create Partner Finding Post
+                </h1>
+
+                <form asp-action="CreateUser" asp-controller="PartnerFindingPost" class="space-y-6" method="post">
+                    <!-- Post Title -->
+                    <div>
+                        <label for="title" class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Post
+                            Title</label>
+                        <input id="title" asp-for="@Model.PartnerPost.Title" type="text"
+                               placeholder="Enter a compelling post title..."
+                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-zinc-800 dark:text-white focus:ring-2 focus:ring-blue-500"/>
+                        <span asp-validation-for="@Model.PartnerPost.Title" class="text-red-500 text-sm"></span>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label for="description" class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Project
+                            Description</label>
+                        <textarea id="description" asp-for="@Model.PartnerPost.Description" rows="4"
+                                  placeholder="Describe your project, goals, expectations, etc."
+                                  class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-zinc-800 dark:text-white focus:ring-2 focus:ring-blue-500"></textarea>
+                        <span asp-validation-for="@Model.PartnerPost.Description" class="text-red-500 text-sm"></span>
+                    </div>
+
+                    <!-- Requirements -->
+                    <div>
+                        <label for="requirements" class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Preferred
+                            Skills & Requirements</label>
+                        <textarea id="requirements" asp-for="@Model.PartnerPost.Requirements" rows="3"
+                                  placeholder="E.g., ReactJS, Figma, good teamwork..."
+                                  class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-zinc-800 dark:text-white focus:ring-2 focus:ring-blue-500"></textarea>
+                        <span asp-validation-for="@Model.PartnerPost.Requirements" class="text-red-500 text-sm"></span>
+                    </div>
+
+                    <!-- Team Members Section -->
+                    <div>
+                        <label class="block font-medium text-gray-700 dark:text-gray-300 mb-2">Team Members</label>
+
+                        <!-- Selected Members List -->
+                        <div id="selectedMembersList" class="space-y-3 mb-4">
+                            <!-- Selected members will appear here -->
+                        </div>
+
+                        <!-- Add Member Input with Autocomplete -->
+                        <div class="mb-4">
+                            <div class="relative">
+                                <input type="text" id="userSearchInput"
+                                       placeholder="Search and select a friend..."
+                                       class="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-zinc-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                                       autocomplete="off">
+                                <button type="button" id="openModalBtn"
+                                        class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-blue-500 dark:text-gray-400 dark:hover:text-blue-400">
+                                    <i class="bx bx-user-plus text-xl mr-3"></i>
+                                </button>
+
+                                <!-- Autocomplete Dropdown -->
+                                <div id="autocompleteList"
+                                     class="absolute w-full bg-white dark:bg-zinc-800 border border-gray-300 dark:border-gray-700 rounded-lg mt-1 shadow-lg hidden z-10 max-h-60 overflow-y-auto">
+                                    <!-- Autocomplete suggestions will appear here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hidden inputs for form submission -->
+                        <div id="hiddenInputsContainer"></div>
+
+                        <!-- Alternative: Add Member Button -->
+                        <button type="button" id="openModalBtn2"
+                                class="mt-2 text-blue-600 dark:text-blue-400 hover:underline text-sm font-semibold">
+                            <i class="bx bx-user-plus mr-1"></i> Add Team Member from Friends
+                        </button>
+                    </div>
+
+                    <!-- Campus and Major - Horizontal Layout -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Campus Selection -->
+                        <div>
+                            <label for="campus"
+                                   class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Campus</label>
+                            <div class="relative w-full">
+                                <select asp-for="@Model.PartnerPost.CampusId" id="campus"
+                                        class="w-full pl-3 pr-3 py-2 text-sm border border-gray-300 rounded
+                                 focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm
+                                 appearance-none">
+                                    @foreach (var campus in Model.Campus)
+                                    {
+                                        <option value="@campus.CampusId">@campus.CampusName</option>
+                                    }
+                                </select>
+                                <!-- Icon mũi tên custom -->
+                                <div
+                                    class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                         viewBox="0 0 24 24"
+                                         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Major Selection -->
+                        <div>
+                            <label for="major"
+                                   class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Major</label>
+                            <div class="relative w-full">
+                                <select asp-for="@Model.PartnerPost.MajorId" id="major"
+                                        class="w-full pl-3 pr-3 py-2 text-sm border border-gray-300 rounded
+                                 focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm
+                                 appearance-none">
+                                    @foreach (var major in Model.Major)
+                                    {
+                                        <option value="@major.MajorId">@major.MajorName</option>
+                                    }
+                                </select>
+                                <!-- Icon mũi tên custom -->
+                                <div
+                                    class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                         viewBox="0 0 24 24"
+                                         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div>
+                        <label for="status" class="block font-medium text-gray-700 dark:text-gray-300 mb-1">Post
+                            Status</label>
+                        <div class="relative w-full">
+                            <select asp-for="@Model.PartnerPost.Status"
+                                    class="w-full pl-3 pr-10 py-3 text-sm border border-gray-300 dark:border-gray-700 rounded focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none bg-white dark:bg-zinc-800 dark:text-white">
+                                <option value="Active" selected>Active</option>
+                                <option value="Closed">Closed</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                            <!-- Arrow icon -->
+                            <div
+                                class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                     viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <span asp-validation-for="@Model.PartnerPost.Status" class="text-red-500 text-sm"></span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit"
+                            class="w-full py-3 rounded text-white font-semibold primary primary-hover transition shadow-md">
+                        Post It!
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column: Help & Tips -->
+            <div class="lg:col-span-5 xl:col-span-4 bg-zinc-100 dark:bg-zinc-800 px-6 py-10">
+                <div class="space-y-6">
+                    <h2 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">💡 Tips for Your Team Post</h2>
+                    <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 text-sm">
+                        <li>Give a clear and catchy project or team name.</li>
+                        <li>Describe the project goals and what you expect from teammates.</li>
+                        <li>Specify the roles and skills you're looking for clearly.</li>
+                        <li>Use the search feature to quickly find and add friends to your team.</li>
+                        <li>Assign appropriate roles (Leader, Member, Coordinator) to team members.</li>
+                        <li>Choose the right status to control the visibility of your post.</li>
+                    </ul>
+                    <hr class="border-gray-300 dark:border-gray-600">
+                    <h3 class="text-lg font-medium text-gray-800 dark:text-white">🎯 Why Find Teammates Here?</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                        Collaborate with motivated peers at your university. Build amazing projects, share knowledge,
+                        and make lasting connections.
+                        Whether for coursework, competitions, or personal projects — this is your platform to find the
+                        perfect team.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Friend List -->
+<div id="friendListModal"
+     class="fixed inset-0 bg-black/40 backdrop-blur-sm flex justify-center items-center z-50 hidden px-8 lg:px-0 sm:px-0">
+    <div
+        class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-md shadow-2xl overflow-hidden animate-fade-in-up max-h-[95vh] sm:mx-0 mx-auto">
+
+        <!-- Header -->
+        <div class="p-4 bg-gray-100 dark:bg-zinc-800 flex justify-between items-center border-b dark:border-zinc-700">
+            <h2 class="text-base sm:text-lg font-semibold text-gray-800 dark:text-white">
+                Select Friends (<span id="friendCount">0</span>)
+            </h2>
+            <button id="closeModalBtn"
+                    class="text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 transition-all">
+                <i class="bx bx-x text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="p-3 border-b dark:border-zinc-700 bg-white dark:bg-zinc-900">
+            <div class="relative">
+                <input type="text" id="modalSearchInput" placeholder="Search friends..."
+                       class="w-full bg-gray-100 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-600 rounded-md px-4 py-2 text-gray-700 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-inner">
+                <i class="bx bx-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400"></i>
+            </div>
+        </div>
+
+        <!-- Friends List -->
+        <div class="p-3 max-h-[60vh] overflow-y-auto bg-gray-50 dark:bg-zinc-800" id="friendsList">
+            <!-- Friends will be loaded here -->
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Modal thông báo thành công -->
+<div id="notification-modal-success"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button id="close-success-notification"
+                class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+
+        <!-- Icon thành công -->
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-green-100">
+            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+
+        <h2 id="notification-title-success" class="text-2xl font-semibold mb-4 text-green-600">Create
+            Successful</h2>
+        <p id="notification-message-success" class="text-gray-700 mb-6">Your post has been create
+            successfully.</p>
+        <a asp-action="IndexUser" asp-controller="PartnerFindingPost" id="ok-success-btn"
+           class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition">OK
+        </a>
+    </div>
+</div>
+
+
+<!-- Modal thông báo không thành công -->
+<div id="notification-modal-failure"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button id="close-failure-notification"
+                class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+
+        <!-- Icon không thành công -->
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-red-100">
+            <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+                <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+            </svg>
+        </div>
+
+        <h2 id="notification-title-failure" class="text-2xl font-semibold mb-4 text-red-600">Registration Failed</h2>
+        <p id="notification-message-failure" class="text-gray-700 mb-6">There was a problem registering your account.
+            Please try
+            again.</p>
+        <button id="ok-failure-btn" class="px-6 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">
+            OK
+        </button>
+    </div>
+</div>
+<script src="~/js/notificationScripts.js"></script>
+<script>
+    @if (TempData["Success"] != null && TempData["Success"].ToString().ToLower() == "true")
+    {
+        <text>
+            document.addEventListener('DOMContentLoaded', function () {
+                showSuccessModal();
+            });
+        </text>
+    }
+
+    @if (TempData["Error"] != null && TempData["Error"].ToString().ToLower() == "true")
+    {
+        <text>
+            document.addEventListener('DOMContentLoaded', function () {
+                var errorMessage = '@Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["ErrorMessage"]?.ToString() ?? "Đã xảy ra lỗi không xác định"))';
+                showFailureModal(errorMessage);
+            });
+        </text>
+    }
+</script>
+<script>
+    // Lấy danh sách người dùng và user hiện tại từ controller
+    const users = @Html.Raw(Json.Serialize(Model.Users ?? new List<UserDTO>()));
+    const currentUser = @Html.Raw(Json.Serialize(Model.User ?? new UserDTO()));
+
+    let selectedMembers = [];
+    let memberIndex = 0;
+
+    // DOM elements
+    const userSearchInput = document.getElementById('userSearchInput');
+    const autocompleteList = document.getElementById('autocompleteList');
+    const selectedMembersList = document.getElementById('selectedMembersList');
+    const hiddenInputsContainer = document.getElementById('hiddenInputsContainer');
+    const friendListModal = document.getElementById('friendListModal');
+    const friendsList = document.getElementById('friendsList');
+    const modalSearchInput = document.getElementById('modalSearchInput');
+    const friendCount = document.getElementById('friendCount');
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function () {
+        loadFriendsInModal();
+        setupEventListeners();
+        addCurrentUserAsLeader();
+    });
+
+    /**
+     * Thêm user hiện tại làm leader của team
+     */
+    function addCurrentUserAsLeader() {
+        if (!currentUser || !currentUser.userId || currentUser.userId <= 0) {
+            return;
+        }
+
+        if (!currentUser.fullName || !currentUser.username) {
+            return;
+        }
+
+        const currentUserForTeam = {
+            userId: currentUser.userId,
+            fullName: currentUser.fullName,
+            username: currentUser.username,
+            email: currentUser.email || '',
+            profilePicture: currentUser.profilePicture || '/img/avatar_main.jpg'
+        };
+
+        addMemberToTeam(currentUserForTeam, 'Leader');
+    }
+
+    function setupEventListeners() {
+        // Autocomplete functionality
+        if (userSearchInput) {
+            userSearchInput.addEventListener('input', handleAutocomplete);
+            userSearchInput.addEventListener('focus', handleAutocomplete);
+            userSearchInput.addEventListener('blur', () => {
+                setTimeout(() => autocompleteList.classList.add('hidden'), 200);
+            });
+        }
+
+        // Modal functionality
+        const openModalBtns = document.querySelectorAll('#openModalBtn, #openModalBtn2');
+        openModalBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                friendListModal.classList.remove('hidden');
+                loadFriendsInModal();
+            });
+        });
+
+        if (document.getElementById('closeModalBtn')) {
+            document.getElementById('closeModalBtn').addEventListener('click', () => {
+                friendListModal.classList.add('hidden');
+            });
+        }
+
+        // Modal search
+        if (modalSearchInput) {
+            modalSearchInput.addEventListener('input', handleModalSearch);
+        }
+
+        // Close modal on backdrop click
+        if (friendListModal) {
+            friendListModal.addEventListener('click', (e) => {
+                if (e.target === friendListModal) {
+                    friendListModal.classList.add('hidden');
+                }
+            });
+        }
+    }
+
+    function handleAutocomplete() {
+        const query = userSearchInput.value.toLowerCase().trim();
+
+        if (query.length === 0) {
+            autocompleteList.classList.add('hidden');
+            return;
+        }
+
+        const filteredUsers = users.filter(user =>
+            (user.fullName.toLowerCase().includes(query) || user.username.toLowerCase().includes(query)) &&
+            !selectedMembers.some(member => member.userId === user.userId)
+        );
+
+        if (filteredUsers.length === 0) {
+            autocompleteList.innerHTML = '<div class="px-4 py-2 text-gray-500 dark:text-gray-400 text-sm">No friends found</div>';
+            autocompleteList.classList.remove('hidden');
+            return;
+        }
+
+        autocompleteList.innerHTML = '';
+        filteredUsers.slice(0, 5).forEach(user => {
+            const div = document.createElement('div');
+            div.className = 'px-4 py-2 hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer flex items-center space-x-3 transition';
+            div.innerHTML = `
+                <img src="${user.profilePicture || '/img/avatar_main.jpg'}" alt="Avatar" class="w-8 h-8 rounded-full object-cover">
+                <div>
+                    <p class="text-sm font-medium text-gray-800 dark:text-white">${user.fullName}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">${user.username}</p>
+                </div>
+            `;
+            div.addEventListener('click', () => addMemberFromAutocomplete(user));
+            autocompleteList.appendChild(div);
+        });
+
+        autocompleteList.classList.remove('hidden');
+    }
+
+    function addMemberFromAutocomplete(user) {
+        addMemberToTeam(user, 'Member');
+        userSearchInput.value = '';
+        autocompleteList.classList.add('hidden');
+    }
+
+    function loadFriendsInModal() {
+        friendsList.innerHTML = '';
+
+        if (users.length === 0) {
+            friendsList.innerHTML = '<div class="text-center text-gray-500 dark:text-gray-400 py-8"><i class="bx bx-user-x text-4xl mb-2"></i><p>No friends found</p><p class="text-xs">Connect with friends to add them to your team</p></div>';
+            friendCount.textContent = '0';
+            return;
+        }
+
+        const availableUsers = users.filter(user =>
+            !selectedMembers.some(member => member.userId === user.userId)
+        );
+
+        friendCount.textContent = availableUsers.length;
+
+        if (availableUsers.length === 0) {
+            friendsList.innerHTML = '<div class="text-center text-gray-500 dark:text-gray-400 py-8"><i class="bx bx-user-check text-4xl mb-2"></i><p>All friends are already in the team</p></div>';
+            return;
+        }
+
+        availableUsers.forEach(user => {
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between py-3 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-700 transition cursor-pointer';
+            div.innerHTML = `
+                <div class="flex items-center space-x-3">
+                        <img src="${user.profilePicture || '/img/avatar_main.jpg'}" alt="Avatar" class="w-10 h-10 rounded-full border border-gray-300 dark:border-gray-600 object-cover">
+                    <div>
+                        <p class="text-sm font-semibold text-gray-800 dark:text-white">${user.fullName}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">${user.username}</p>
+                    </div>
+                </div>
+                <button onclick="addMemberFromModal(${user.userId})" 
+                        class="primary primary-hover text-white px-3 py-1 rounded-lg text-sm transition shadow-sm">
+                    Add
+                </button>
+            `;
+            friendsList.appendChild(div);
+        });
+    }
+
+    function handleModalSearch() {
+        const query = modalSearchInput.value.toLowerCase().trim();
+        const friendItems = friendsList.children;
+
+        Array.from(friendItems).forEach(item => {
+            const nameElement = item.querySelector('.text-sm.font-semibold');
+            const usernameElement = item.querySelector('.text-xs');
+            if (nameElement && usernameElement) {
+                const name = nameElement.textContent.toLowerCase();
+                const username = usernameElement.textContent.toLowerCase();
+                if (name.includes(query) || username.includes(query)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            }
+        });
+    }
+
+    function addMemberFromModal(userId) {
+        const user = users.find(u => u.userId === userId);
+        if (user) {
+            addMemberToTeam(user, 'Member');
+            loadFriendsInModal();
+        }
+    }
+
+    function addMemberToTeam(user, role = 'Member') {
+        if (!user || !user.userId) {
+            return;
+        }
+
+        if (selectedMembers.some(member => member.userId === user.userId)) {
+            return;
+        }
+
+        const member = {
+            userId: user.userId,
+            userName: user.fullName,
+            userEmail: user.email || '',
+            username: user.username,
+            userAvatar: user.profilePicture || '/img/avatar_main.jpg',
+            role: role,
+            index: memberIndex
+        };
+
+        selectedMembers.push(member);
+        renderSelectedMembers();
+        updateHiddenInputs();
+        memberIndex++;
+    }
+
+    function renderSelectedMembers() {
+        selectedMembersList.innerHTML = '';
+
+        if (selectedMembers.length === 0) {
+            selectedMembersList.innerHTML = '<div class="text-center text-gray-500 dark:text-gray-400 py-8 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg"><i class="bx bx-users text-4xl mb-2"></i><p>No team members yet</p><p class="text-xs">Search or click "Add Team Member" to start building your team</p></div>';
+            return;
+        }
+
+        selectedMembers.forEach((member, index) => {
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between p-4 bg-gray-50 dark:bg-zinc-800 rounded-lg border dark:border-gray-700 transition hover:bg-gray-100 dark:hover:bg-zinc-700';
+
+            const isCurrentUser = currentUser && member.userId === currentUser.userId;
+            const currentUserBadge = isCurrentUser ? '<span class="ml-2 px-2 py-1 primary text-white text-xs rounded-full">You</span>' : '';
+
+            div.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:justify-between w-full gap-3 sm:gap-4">
+
+                    <!-- Thông tin người dùng -->
+                    <div class="flex items-center gap-3">
+                        <img src="${member.userAvatar}" alt="Avatar"
+                             class="w-12 h-12 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600 shrink-0">
+                        <div>
+                            <p class="font-medium text-gray-800 dark:text-white text-sm sm:text-base">
+                                ${member.userName}${currentUserBadge}
+                            </p>
+                            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">${member.username}</p>
+                        </div>
+                    </div>
+
+                    <!-- Role và xoá: nằm dưới bên phải trên mobile -->
+                    <div class="flex justify-end gap-3 sm:gap-2 sm:items-center sm:justify-normal mt-2 sm:mt-0">
+                        <select onchange="updateMemberRole(${index}, this.value)"
+                                class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-zinc-900 dark:text-white transition w-auto">
+                            <option value="Member" ${member.role === 'Member' ? 'selected' : ''}>Member</option>
+                            <option value="Leader" ${member.role === 'Leader' ? 'selected' : ''}>Leader</option>
+                            <option value="Coordinator" ${member.role === 'Coordinator' ? 'selected' : ''}>Coordinator</option>
+                        </select>
+
+                        <button onclick="removeMember(${index})"
+                                class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 transition p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20"
+                                title="Remove member">
+                            <i class="bx bx-trash text-lg"></i>
+                        </button>
+                    </div>
+
+                </div>
+            `;
+
+            selectedMembersList.appendChild(div);
+        });
+    }
+
+    function updateMemberRole(index, newRole) {
+        selectedMembers[index].role = newRole;
+        updateHiddenInputs();
+    }
+
+    function removeMember(index) {
+        const member = selectedMembers[index];
+
+        if (currentUser && member.userId === currentUser.userId) {
+            return;
+        }
+
+        selectedMembers.splice(index, 1);
+        renderSelectedMembers();
+        updateHiddenInputs();
+        loadFriendsInModal();
+    }
+
+    function updateHiddenInputs() {
+        hiddenInputsContainer.innerHTML = '';
+
+        selectedMembers.forEach((member, index) => {
+            const userIdInput = document.createElement('input');
+            userIdInput.type = 'hidden';
+            userIdInput.name = `PartnerPost.PartnerPostMembers[${index}].UserId`;
+            userIdInput.value = member.userId;
+
+            const roleInput = document.createElement('input');
+            roleInput.type = 'hidden';
+            roleInput.name = `PartnerPost.PartnerPostMembers[${index}].Role`;
+            roleInput.value = member.role;
+
+            hiddenInputsContainer.appendChild(userIdInput);
+            hiddenInputsContainer.appendChild(roleInput);
+        });
+    }
+
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function (e) {
+        const title = document.getElementById('title').value.trim();
+        if (!title) {
+            e.preventDefault();
+            document.getElementById('title').focus();
+            return;
+        }
+
+        if (selectedMembers.length === 0) {
+            const confirm = window.confirm('You haven\'t added any team members. Do you want to continue?');
+            if (!confirm) {
+                e.preventDefault();
+                return;
+            }
+        }
+
+        if (selectedMembers.length > 0) {
+            const hasLeader = selectedMembers.some(member => member.role === 'Leader');
+            if (!hasLeader) {
+                const confirm = window.confirm('No team leader assigned. Do you want to continue?');
+                if (!confirm) {
+                    e.preventDefault();
+
+                }
+            }
+        }
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

@@ -1,0 +1,565 @@
+@model ClientService.DTO.GroupViewIndexDTO
+@{
+    ViewData["Title"] = "Group Page";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+@{
+    var userId = Model.UserId;
+
+    // ✅ FIX: Only count APPROVED and ACTIVE members (consistent with ViewDetails)
+    var groupMemberCounts = Model.ListGroupMembers
+        .Where(m => (m.Status == "approved" || m.Status == "Approved") &&
+                    m.IsActive == true &&
+                    !m.IsDeleted.GetValueOrDefault(false)) // Filter approved, active, non-deleted members
+        .GroupBy(m => m.GroupId)
+        .ToDictionary(
+            g => g.Key,
+            g => g.Count()
+        );
+
+    // Lấy danh sách nhóm trending dựa trên số lượng thành viên APPROVED và ACTIVE
+    var trendingGroups = Model.ListGroups
+        .Select(group => new
+        {
+            Group = group,
+            MemberCount = groupMemberCounts.ContainsKey(group.GroupId) ? groupMemberCounts[group.GroupId] : 0
+        })
+        .OrderByDescending(item => item.MemberCount)
+        .Take(3)
+        .Select(item => item.Group)
+        .ToList();
+
+    // 1. Danh sách GroupId mà người dùng đã tham gia (APPROVED, ACTIVE, NON-DELETED only)
+    var userGroupIds = new HashSet<long>(
+        Model.ListGroupMembers
+            .Where(m => m.UserId == userId &&
+                        (m.Status == "approved" || m.Status == "Approved") &&
+                        m.IsActive == true &&
+                        !m.IsDeleted.GetValueOrDefault(false))
+            .Select(m => m.GroupId)
+    );
+
+    // ✅ NEW: Get pending requests for current user
+    var userPendingGroupIds = new HashSet<long>(
+        Model.ListGroupMembers
+            .Where(m => m.UserId == userId &&
+                        (m.Status == "pending" || m.Status == "Pending") &&
+                        m.IsActive == true &&
+                        !m.IsDeleted.GetValueOrDefault(false))
+            .Select(m => m.GroupId)
+    );
+
+    // 2. TẤT CẢ các nhóm (All Groups) - chỉ hiển thị active groups
+    var allGroups = Model.ListGroups.ToList();
+
+    // 3. Danh sách nhóm có thể tham gia (không phải người tạo và chưa tham gia)
+    var joinableGroups = Model.ListGroups
+        .Where(g => g.IsActive && g.CreatedBy != userId && !userGroupIds.Contains(g.GroupId));
+
+    // 4. Danh sách nhóm đã tham gia (không phải người tạo, APPROVED và ACTIVE only)
+    var joinedGroups = Model.ListGroups
+        .Where(g => g.IsActive && g.CreatedBy != userId && userGroupIds.Contains(g.GroupId));
+
+    // 5. Danh sách nhóm do người dùng tạo (admin)
+    var adminGroups = Model.ListGroups
+        .Where(g => g.IsActive && g.CreatedBy == userId);
+}
+
+
+<div class="flex flex-col lg:flex-row min-h-screen bg-gray-50 dark:bg-gray-900">
+    <!-- Sidebar Group Navigation -->
+    <div id="mobileSidebarGroup"
+         class="fixed top-0 left-0 h-screen w-72 lg:static lg:h-auto lg:w-1/4 bg-white dark:bg-zinc-900 z-40 lg:z-0
+            transform transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0
+            flex flex-col overflow-y-auto mt-16 lg:mt-0 shadow-lg lg:shadow-none border-r border-gray-200 dark:border-zinc-700 rounded-md px-4 py-6 space-y-4 scrollbar-thin scrollbar-thumb-yellow-500 scrollbar-track-gray-100">
+
+        <!-- Search -->
+        <div class="mt-6 mb-2">
+            <form asp-controller="Group" asp-action="Search" method="get">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-2">
+                        🔍 Search Groups
+                    </label>
+                    <div class="relative">
+                        <input type="text"
+                               name="searchTerm"
+                               value="@Model?.SearchKeyword"
+                               placeholder="Type keywords..."
+                               class="w-full pl-4 pr-10 py-2 text-sm bg-white dark:bg-zinc-800 text-gray-800 dark:text-white
+                                border border-gray-300 dark:border-zinc-700 rounded-md shadow-sm focus:ring-2 focus:ring-yellow-400 focus:outline-none transition"
+                               autocomplete="off">
+                        <i class="bx bx-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-base"></i>
+                    </div>
+                    <!-- ✅ Thêm search suggestions (optional) -->
+                    <div class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                        Search by name group
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="space-y-2 pt-8">
+            <button id="allGroupsTab"
+                    class="tab-button w-full flex items-center gap-3 py-2.5 px-4 rounded-lg bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-white
+                   hover:bg-yellow-500 hover:text-white hover:shadow transition-all text-sm border border-gray-200 dark:border-zinc-700 pb-2">
+                🌐 All Groups (@allGroups.Count())
+            </button>
+
+            <button id="joinedGroupsTab"
+                    class="tab-button w-full flex items-center gap-3 py-2.5 px-4 rounded-lg bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-white
+                   hover:bg-yellow-500 hover:text-white hover:shadow transition-all text-sm border border-gray-200 dark:border-zinc-700 pb-2">
+                👥 Joined Groups (@joinedGroups.Count())
+            </button>
+
+            <button id="myGroupsTab"
+                    class="tab-button w-full flex items-center gap-3 py-2.5 px-4 rounded-lg bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-white
+                   hover:bg-yellow-500 hover:text-white hover:shadow transition-all text-sm border border-gray-200 dark:border-zinc-700 pb-2">
+                🧑‍💻 My Groups (@adminGroups.Count())
+            </button>
+        </div>
+
+        <!-- Create Group -->
+        <div class="p-4 border-t border-gray-200 dark:border-zinc-700">
+            <a asp-controller="Group" asp-action="CreateUser"
+               class="w-full flex items-center justify-center gap-2 py-2.5 px-4 primary primary-hover text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                Create Group
+            </a>
+        </div>
+
+        <!-- Trending Groups -->
+        <div>
+            <h4 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-2 flex items-center">
+                🔥 Trending Groups
+                <span class="ml-2 text-[10px] bg-red-100 text-red-600 px-2 py-0.5 rounded-full">Hot</span>
+            </h4>
+            @if (trendingGroups.Any())
+            {
+                <ul class="space-y-3">
+                    @foreach (var group in trendingGroups.Take(2))
+                    {
+                        var count = groupMemberCounts.ContainsKey(group.GroupId) ? groupMemberCounts[group.GroupId] : 0;
+                        <li class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors">
+                            <img src="@(string.IsNullOrEmpty(group.MediaUrl) ? "/img/avatar_main.jpg" : group.MediaUrl)"
+                                 alt="@group.Name"
+                                 class="w-10 h-10 rounded-full border border-gray-300 dark:border-zinc-700 shadow-sm object-cover">
+                            <div class="flex-1 min-w-0">
+                                <a asp-controller="Group" asp-action="DetailUser" asp-route-id="@group.GroupId"
+                                   class="text-sm font-medium text-gray-800 dark:text-white hover:text-yellow-600 truncate block">
+                                    @group.Name
+                                </a>
+                                <span class="text-xs text-gray-500">@count members</span>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="text-sm text-gray-500 italic">No trending groups yet</p>
+            }
+        </div>
+    </div>
+
+
+    <!-- Main Content Area -->
+    <div class="flex-1 w-full lg:w-3/4 px-4 sm:px-6 md:px-8 py-6 bg-gray-50 dark:bg-gray-900">
+        <!-- Toggle Sidebar Button (Mobile only) -->
+        <button id="toggleMobileSidebarGroup"
+                class="lg:hidden fixed right-5 top-[5.5rem] z-50 bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded-full shadow-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
+                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 13.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 019 17v-3.586L3.293 6.707A1 1 0 013 6V4z"/>
+            </svg>
+        </button>
+        <!-- All Groups Content -->
+        <div id="allGroupsContent">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">All Groups</h2>
+                <div class="text-sm text-gray-500 hidden lg:block">
+                    Showing @allGroups.Count() active groups
+                </div>
+            </div>
+
+            @if (allGroups.Any())
+            {
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                    @foreach (var group in allGroups)
+                    {
+                        var memberCount = groupMemberCounts.ContainsKey(group.GroupId) ? groupMemberCounts[group.GroupId] : 0;
+                        var isUserMember = userGroupIds.Contains(group.GroupId);
+                        var isUserAdmin = group.CreatedBy == userId;
+                        var hasPendingRequest = Model.UserPendingGroups.Contains(group.GroupId);
+                        var privacyLevel = group.PrivacyLevel?.ToLower();
+
+                        <div
+                            class="group-card shadow-lg rounded-lg overflow-hidden bg-white dark:bg-zinc-800 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                            <div class="h-48 w-full relative">
+                                <img
+                                    src="@(string.IsNullOrEmpty(group.MediaUrl) ? "/img/avatar_main.jpg" : group.MediaUrl)"
+                                    class="w-full h-full object-cover" alt="@group.Name">
+                                <div class="absolute top-2 right-2">
+                                    @if (privacyLevel == "private")
+                                    {
+                                        <span
+                                            class="px-2 py-1 bg-orange-100 text-orange-600 text-xs rounded-full border">🔒 Private</span>
+                                    }
+                                    else if (privacyLevel == "secret")
+                                    {
+                                        <span
+                                            class="px-2 py-1 bg-purple-100 text-purple-600 text-xs rounded-full border">🔐 Secret</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="px-2 py-1 bg-green-100 text-green-600 text-xs rounded-full border">🌍 Public</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h5 class="text-xl font-semibold text-gray-800 dark:text-white mb-2 line-clamp-1">@group.Name</h5>
+                                <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 leading-relaxed break-words">@group.Description</p>
+
+                                <div
+                                    class="flex justify-between items-center text-gray-500 dark:text-gray-400 text-sm mb-4">
+                                <span class="flex items-center">
+                                    <i class="bx bx-group mr-1"></i> 
+                                    <strong class="text-yellow-600">@memberCount</strong> Members
+                                </span>
+                                    <span class="flex items-center">
+                                    <i class="bx bx-calendar mr-1"></i>
+                                        @group.CreatedAt?.ToString("MMM dd")
+                                </span>
+                                </div>
+
+                                <!-- ✅ UPDATED: Action buttons with pending request handling -->
+                                <div class="flex gap-2">
+                                    @if (isUserAdmin)
+                                    {
+                                        <!-- User is admin/creator -->
+                                        <a asp-controller="Group" asp-action="DetailUser" asp-route-id="@group.GroupId"
+                                           class="flex-1 px-3 py-2 text-center bg-yellow-600 hover:bg-yellow-700 text-white rounded-md font-medium transition-colors text-sm">
+                                            <i class="bx bx-cog mr-1"></i>Manage
+                                        </a>
+                                    }
+                                    else if (Model.UserPendingGroups.Contains(group.GroupId))
+                                    {
+                                        <a asp-controller="GroupMember" asp-action="CancelRequest"
+                                           asp-route-id="@group.GroupId"
+                                           class="flex-1 px-3 py-2 text-center bg-red-600 hover:bg-red-700 text-white rounded-md font-medium transition-colors text-sm"
+
+                                           title="Cancel Request">
+                                            <i class="bx bx-x mr-1"></i>Cancel
+                                        </a>
+                                        <a asp-controller="Group" asp-action="DetailUser" asp-route-id="@group.GroupId"
+                                           class="px-3 py-2 text-center bg-gray-600 hover:bg-gray-700 text-white rounded-md font-medium transition-colors text-sm">
+                                            <i class="bx bx-show mr-1"></i>View
+                                        </a>
+                                    }
+                                    else if (isUserMember)
+                                    {
+                                        <!-- User is member -->
+                                        <a asp-controller="Group" asp-action="DetailUser" asp-route-id="@group.GroupId"
+                                           class="flex-1 px-3 py-2 text-center bg-green-600 hover:bg-green-700 text-white rounded-md font-medium transition-colors text-sm">
+                                            <i class="bx bx-check-circle mr-1"></i>View Group
+                                        </a>
+                                        <a asp-controller="GroupMember" asp-action="LeaveGroup"
+                                           asp-route-id="@group.GroupId"
+                                           class="px-3 py-2 text-center bg-red-600 hover:bg-red-700 text-white rounded-md font-medium transition-colors text-sm"
+                                        >
+                                            <i class="bx bx-exit mr-1"></i>Leave
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <!-- User can join -->
+                                        @if (privacyLevel == "secret")
+                                        {
+                                            <!-- Secret group - Request to join -->
+                                            <a asp-controller="GroupMember" asp-action="JoinGroup"
+                                               asp-route-id="@group.GroupId"
+                                               class="flex-1 px-3 py-2 text-center bg-purple-600 hover:bg-purple-700 text-white rounded-md font-medium transition-colors text-sm">
+                                                <i class="bx bx-user-check mr-1"></i>Request to Join
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <!-- Public/Private group - Direct join -->
+                                            <a asp-controller="GroupMember" asp-action="JoinGroup"
+                                               asp-route-id="@group.GroupId"
+                                               class="flex-1 px-3 py-2 text-center bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium transition-colors text-sm">
+                                                <i class="bx bx-user-plus mr-1"></i>Join Group
+                                            </a>
+                                        }
+
+                                        <a asp-controller="Group" asp-action="DetailUser" asp-route-id="@group.GroupId"
+                                           class="px-3 py-2 text-center bg-gray-600 hover:bg-gray-700 text-white rounded-md font-medium transition-colors text-sm">
+                                            <i class="bx bx-show mr-1"></i>View
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-12">
+                    <i class="bx bx-group text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-600 mb-2">No Groups Available</h3>
+                    <p class="text-gray-500 mb-4">Be the first to create a group!</p>
+                    <a asp-controller="Group" asp-action="CreateUser"
+                       class="inline-flex items-center px-6 py-3 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg font-medium transition-colors">
+                        <i class="bx bx-plus mr-2"></i>Create Group
+                    </a>
+                </div>
+            }
+        </div>
+
+        <!-- Joined Groups Content -->
+        <div id="joinedGroupsContent" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Joined Groups</h2>
+                <div class="text-sm text-gray-500 hidden lg:block">
+                    You are a member of @joinedGroups.Count() groups
+                </div>
+            </div>
+
+            @if (joinedGroups.Any())
+            {
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                    @foreach (var group in joinedGroups)
+                    {
+                        var memberCount = groupMemberCounts.ContainsKey(group.GroupId) ? groupMemberCounts[group.GroupId] : 0;
+
+                        <div
+                            class="group-card shadow-lg rounded-lg overflow-hidden bg-white dark:bg-zinc-800 hover:shadow-xl transition-all duration-300">
+                            <div class="h-48 w-full relative">
+                                <img
+                                    src="@(string.IsNullOrEmpty(group.MediaUrl) ? "/img/avatar_main.jpg" : group.MediaUrl)"
+                                    class="w-full h-full object-cover" alt="@group.Name">
+                                <div class="absolute top-2 left-2">
+                                    <span class="px-2 py-1 bg-green-100 text-green-600 text-xs rounded-full border">✅ Member</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h5 class="text-xl font-semibold text-gray-800 dark:text-white mb-2">@group.Name</h5>
+                                <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-2 break-words leading-relaxed">@group.Description</p>
+                                <div class="flex justify-between items-center text-gray-500 text-sm mb-4">
+                                <span><i class="bx bx-group mr-1"></i><strong
+                                        class="text-yellow-600">@memberCount</strong> Members</span>
+                                    <span><i class="bx bx-calendar mr-1"></i>@group.CreatedAt?.ToString("MMM dd")</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <a asp-controller="Group" asp-action="DetailUser" asp-route-id="@group.GroupId"
+                                       class="flex-1 px-3 py-2 text-center primary bg-primary-hover text-white rounded-md font-medium transition-colors text-sm">
+                                        <i class="bx bx-show mr-1"></i>View Group
+                                    </a>
+                                    <a asp-controller="GroupMember" asp-action="LeaveGroup"
+                                       asp-route-id="@group.GroupId"
+                                       class="px-3 py-2 text-center bg-red-500 text-white rounded-md hover:bg-red-600 font-medium transition-colors text-sm">
+                                        <i class="bx bx-exit mr-1"></i>Leave
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-12">
+                    <i class="bx bx-user-plus text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-600 mb-2">No Groups Joined Yet</h3>
+                    <p class="text-gray-500 mb-4">Join some groups to connect with others!</p>
+                    <button onclick="document.getElementById('allGroupsTab').click()"
+                            class="inline-flex items-center px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors">
+                        <i class="bx bx-search mr-2"></i>Browse Groups
+                    </button>
+                </div>
+            }
+        </div>
+
+        <!-- My Groups Content -->
+        <div id="myGroupsContent" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white">Groups You Manage</h2>
+                <div class="text-sm text-gray-500 hidden lg:block">
+                    You manage @adminGroups.Count() groups
+                </div>
+            </div>
+
+            @if (adminGroups.Any())
+            {
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                    @foreach (var group in adminGroups)
+                    {
+                        var memberCount = groupMemberCounts.ContainsKey(group.GroupId) ? groupMemberCounts[group.GroupId] : 0;
+
+                        <div
+                            class="group-card shadow-lg rounded-lg overflow-hidden bg-white dark:bg-zinc-800 hover:shadow-xl transition-all duration-300">
+                            <div class="h-48 w-full relative">
+                                <img
+                                    src="@(string.IsNullOrEmpty(group.MediaUrl) ? "/img/avatar_main.jpg" : group.MediaUrl)"
+                                    class="w-full h-full object-cover" alt="@group.Name">
+                                <div class="absolute top-2 left-2">
+                                    <span class="px-2 py-1 bg-yellow-100 text-yellow-600 text-xs rounded-full border">👑 Admin</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h5 class="text-xl font-semibold text-gray-800 dark:text-white mb-2">@group.Name</h5>
+                                <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-2 break-words leading-relaxed">@group.Description</p>
+                                <div class="flex justify-between items-center text-gray-500 text-sm mb-4">
+                                    <!-- ✅ FIX: Use corrected approved, active, non-deleted member count -->
+                                    <span><i class="bx bx-group mr-1"></i><strong
+                                            class="text-yellow-600">@memberCount</strong> Members</span>
+                                    <span><i
+                                            class="bx bx-calendar mr-1"></i>@group.CreatedAt?.ToString("MMM dd yyyy")</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <a asp-controller="Group" asp-action="DetailUser" asp-route-id="@group.GroupId"
+                                       class="flex-1 px-3 py-2 text-center rounded bg-yellow-600 text-white hover:bg-yellow-700 font-medium transition-colors text-sm">
+                                        <i class="bx bx-cog mr-1"></i>Manage
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-12">
+                    <i class="bx bx-crown text-6xl text-gray-300 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-600 mb-2">No Groups Created Yet</h3>
+                    <p class="text-gray-500 mb-4">Create your first group and start building a community!</p>
+                    <a asp-controller="Group" asp-action="CreateUser"
+                       class="inline-flex items-center px-6 py-3 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg font-medium transition-colors">
+                        <i class="bx bx-plus mr-2"></i>Create Your First Group
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<script src="~/js/notification-compatibility.js?v=@DateTime.Now.Ticks"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabs = document.querySelectorAll(".tab-button");
+        const contents = {
+            allGroups: document.getElementById("allGroupsContent"),
+            joinedGroups: document.getElementById("joinedGroupsContent"),
+            myGroups: document.getElementById("myGroupsContent"),
+        };
+
+        function toggleTabs(activeTab) {
+            // Hide all content
+            Object.values(contents).forEach(content => content.classList.add("hidden"));
+
+            // Show corresponding content
+            if (contents[activeTab]) {
+                contents[activeTab].classList.remove("hidden");
+            }
+
+            // Update tab states
+            tabs.forEach(tab => {
+                if (tab.id === `${activeTab}Tab`) {
+                    tab.classList.add("bg-yellow-500", "text-white");
+                    tab.classList.remove("bg-gray-100", "dark:bg-zinc-800", "text-gray-800", "dark:text-white", "hover:bg-yellow-500", "hover:text-white");
+                } else {
+                    tab.classList.remove("bg-yellow-500", "text-white");
+                    tab.classList.add("bg-gray-100", "dark:bg-zinc-800", "text-gray-800", "dark:text-white", "hover:bg-yellow-500", "hover:text-white");
+                }
+            });
+        }
+
+        // Add click events to all tabs
+        tabs.forEach(tab => {
+            tab.addEventListener("click", function () {
+                const tabName = this.id.replace("Tab", "");
+                toggleTabs(tabName);
+            });
+        });
+
+        // Default show "All Groups"
+        toggleTabs("allGroups");
+
+        // ✅ Search functionality
+        const searchInput = document.getElementById("groupSearch");
+        const searchResults = document.getElementById("searchResults");
+
+        if (searchInput && searchResults) {
+            searchInput.addEventListener("input", function () {
+                const query = this.value.trim().toLowerCase();
+
+                if (query.length > 0) {
+                    // Get all group cards
+                    const allGroupCards = document.querySelectorAll(".group-card");
+                    const matchedGroups = [];
+
+                    allGroupCards.forEach(card => {
+                        const groupName = card.querySelector("h5").textContent.toLowerCase();
+                        const groupDescription = card.querySelector("p").textContent.toLowerCase();
+
+                        if (groupName.includes(query) || groupDescription.includes(query)) {
+                            matchedGroups.push({
+                                name: card.querySelector("h5").textContent,
+                                description: card.querySelector("p").textContent,
+                                link: card.querySelector("a").href
+                            });
+                        }
+                    });
+
+                    if (matchedGroups.length > 0) {
+                        searchResults.innerHTML = matchedGroups.map(group => `
+                            <a href="${group.link}" class="block px-4 py-2 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0">
+                                <div class="font-medium text-gray-800">${group.name}</div>
+                                <div class="text-sm text-gray-500 truncate">${group.description}</div>
+                            </a>
+                        `).join('');
+                        searchResults.classList.remove("hidden");
+                    } else {
+                        searchResults.innerHTML = '<div class="px-4 py-2 text-gray-500 text-sm">No groups found</div>';
+                        searchResults.classList.remove("hidden");
+                    }
+                } else {
+                    searchResults.classList.add("hidden");
+                }
+            });
+
+            // Hide search results when clicking outside
+            document.addEventListener("click", function (event) {
+                if (!searchInput.contains(event.target) && !searchResults.contains(event.target)) {
+                    searchResults.classList.add("hidden");
+                }
+            });
+        }
+
+        // Campus filter functionality
+        const campusFilter = document.getElementById("campusFilter");
+        if (campusFilter) {
+            campusFilter.addEventListener("change", function () {
+                const selectedCampus = this.value;
+                const groupCards = document.querySelectorAll(".group-card");
+
+                groupCards.forEach(card => {
+                    if (selectedCampus === "all") {
+                        card.style.display = "block";
+                    } else {
+                        // This is a placeholder - you would need to add campus data to your groups
+                        // For now, we'll show all groups
+                        card.style.display = "block";
+                    }
+                });
+            });
+        }
+    });
+</script>

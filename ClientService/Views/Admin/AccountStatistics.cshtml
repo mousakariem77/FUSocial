@@ -1,0 +1,473 @@
+@using Newtonsoft.Json
+@model ClientService.DTO.DashBoardDTO
+
+@{
+    ViewData["Title"] = " Account Statistics - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+@{
+    var groupedReports = Model.Reports
+        .Where(r => r.TargetType == "User" && r.TargetUser != null)
+        .GroupBy(r => r.TargetUser.UserId)
+        .Select(g => new
+        {
+            g.First().TargetUser,
+            g.OrderByDescending(x => x.CreatedAt).FirstOrDefault()?.Reason,
+            CreatedAt = g.Max(x => x.CreatedAt),
+            Count = g.Count(),
+            Status = g.First().TargetUser.IsDeleted == true ? "Deleted" : "Active"
+        })
+        .OrderByDescending(x => x.CreatedAt)
+        .Take(10)
+        .ToList();
+}
+
+
+<div
+    class="account-statistic flex flex-col lg:flex-row h-screen  bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto">
+        <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Account Statistics
+            </h4>
+        </div>
+
+        <div class="p-3">
+            <!-- Quick account info -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                <!-- Total user accounts -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Accounts</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Users.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Total registered accounts</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-group bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active accounts -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Total Users</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">
+                                @Model.Users.Where(u => u.IsDeleted == false).Count()
+                            </h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Currently active accounts</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-user-check bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Locked accounts -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Locked Accounts</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">
+                                @Model.Users.Where(u => u.IsDeleted == true).Count()</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Accounts that have been locked</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-user-x bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+
+                <!-- Admin accounts -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Staff Accounts</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">
+                                @Model.Staffs.Count(s => s.Role != null && s.Role.Contains("Staff"))
+                            </h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Accounts with Admin privileges</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-shield-alt bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reported accounts -->
+                <div
+                    class="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg p-6 w-full max-w-sm transition duration-300 ease-in-out hover:shadow-xl hover:scale-[1.05]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                                Reported Accounts</p>
+                            <h3 class="text-3xl font-bold text-gray-800 dark:text-white mt-1">@Model.Reports.Count</h3>
+                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Accounts reported for
+                                violations</p>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 rounded-full p-3">
+                            <i class="bx bx-error bx-md"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User registration chart -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-white">User Registrations by Month</h3>
+                    <div id="lastUpdatedText" class="text-sm text-gray-500 dark:text-gray-400 italic"></div>
+                </div>
+                <div class="relative h-72">
+                    <canvas id="userRegistrationChart" class="w-full h-full"></canvas>
+                </div>
+            </div>
+
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6 md:col-span-1">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 text-center">
+                        User Activity Status
+                    </h3>
+                    <div class="relative w-full max-w-sm mx-auto">
+                        <canvas id="userStatusChart" class="w-full h-auto"></canvas>
+                    </div>
+                </div>
+
+
+                <!-- New users table -->
+                <div class="col-span-2 bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex justify-between items-center">
+                        <span>New Users</span>
+                        <a data-target="userModal"
+                           class=" open-modal cursor-pointer text-sm text-blue-600 hover:underline">View
+                            all</a>
+                    </h3>
+                    <table class="w-full text-left">
+                        <thead>
+                        <tr class="bg-blue-100 dark:bg-blue-900 text-gray-500 dark:text-gray-300 text-sm">
+                            <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Full Name</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Registration date</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Role</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Status</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-gray-700 dark:text-gray-300 text-sm">
+                        @if (Model.Users.Any())
+                        {
+                            @foreach (var user in Model.Users
+                                          .Where(u => u.CreatedAt != null)
+                                          .OrderByDescending(u => u.CreatedAt)
+                                          .Take(4))
+                            {
+                                <tr class="hover:bg-gray-100 dark:hover:bg-gray-800">
+                                    <td class="border border-gray-200 px-4 py-2">@user.UserId</td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        <div class="flex items-center">
+                                            <!-- Avatar -->
+                                            <img
+                                                src="@(string.IsNullOrEmpty(user.ProfilePicture) ? "/img/avatar_main.jpg" : user.ProfilePicture)"
+                                                alt="Avatar"
+                                                class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-300">
+
+                                            <!-- Thông tin người dùng -->
+                                            <div>
+                                                    <span class="font-semibold text-gray-800 dark:text-white block">
+                                                        <a href="@Url.Action("DetailAdmin", "User", new { id = user.UserId })">@user.FullName </a>
+                                                    </span>
+                                                <span
+                                                    class="text-sm text-gray-600 dark:text-gray-300">@user.Email</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2">@user.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                                    <td class="border border-gray-200 px-4 py-2">@(user.IsAlumni ?? false ? "Alumni" : "Student")</td>
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        @if (user.IsDeleted == true)
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                         stroke-width="2"
+                                                         viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-3-3v3m-7 0h14"/>
+                                                    </svg>
+                                                    Delete
+                                                </span>
+                                        }
+                                        else
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                         stroke-width="2"
+                                                         viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M5 13l4 4L19 7"/>
+                                                    </svg>
+                                                    Active
+                                                </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">There is currently no information to display in this
+                                            table.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Most active users -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-3">
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-4 flex justify-between items-center">
+                    <span>Reported Accounts</span>
+                    <a asp-controller="Admin" asp-action="ReportAccount" class="text-sm text-blue-600 hover:underline">View
+                        all</a>
+                </h3>
+                <table class="w-full text-left">
+                    <thead>
+                    <tr class="bg-blue-100 dark:bg-blue-900 text-gray-500 dark:text-gray-300 text-sm">
+                        <th class="border border-gray-200 px-4 py-2 text-left">Full Name</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Reason</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Last Report</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Report Count</th>
+                        <th class="border border-gray-200 px-4 py-2 text-left">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody class="text-gray-700 dark:text-gray-300 text-sm">
+                    @if (groupedReports.Any())
+                    {
+                        @foreach (var report in groupedReports)
+                        {
+                            <tr class="hover:bg-gray-100 dark:hover:bg-gray-800">
+                                <td class="border border-gray-200 px-4 py-2">
+                                    <div class="flex items-center">
+                                        <img
+                                            src="@(string.IsNullOrEmpty(report.TargetUser.ProfilePicture) ? "/img/avatar_main.jpg" : report.TargetUser.ProfilePicture)"
+                                            alt="Avatar"
+                                            class="w-10 h-10 rounded-full object-cover mr-3 border border-gray-300">
+                                        <div>
+                                                <span class="font-semibold text-gray-800 dark:text-white block">
+                                                    <a href="@Url.Action("DetailAdmin", "User", new { id = report.TargetUser.UserId })">
+                                                        @report.TargetUser.FullName
+                                                    </a>
+                                                </span>
+                                            <span class="text-sm text-gray-600 dark:text-gray-300">
+                                                    @report.TargetUser.Email
+                                                </span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="border border-gray-200 px-4 py-2">@report.Reason</td>
+                                <td class="border border-gray-200 px-4 py-2">@report.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                                <td class="border border-gray-200 px-4 py-2">@report.Count</td>
+                                <td class="border border-gray-200 px-4 py-2">
+                                    @if (report.Status == "Pending")
+                                    {
+                                        <span
+                                            class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-yellow-800 bg-yellow-100 rounded-full">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                                     viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                </svg>
+                                                Pending
+                                            </span>
+                                    }
+                                    else if (report.Status == "InReview")
+                                    {
+                                        <span
+                                            class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                                     viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                </svg>
+                                                In Review
+                                            </span>
+                                    }
+                                    else if (report.Status == "Resolved")
+                                    {
+                                        <span
+                                            class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                                     viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                                Resolved
+                                            </span>
+                                    }
+                                    else
+                                    {
+                                        <span
+                                            class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-gray-800 bg-gray-100 rounded-full">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                                     viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                          d="M4 6h16M4 12h16M4 18h16"/>
+                                                </svg>
+                                            @report.Status
+                                            </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr class="h-96">
+                            <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                            <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                <div class="flex flex-col justify-center items-center h-full gap-2">
+                                    <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                    </svg>
+                                    <p class="text-lg font-medium">No data available</p>
+                                    <p class="text-sm">There is currently no information to display in this table.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </main>
+
+</div>
+
+<!-- Modal Background -->
+<div id="userModal" class="modal fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center hidden">
+    <div
+        class="modal-new-account bg-gray-50 dark:bg-gray-700 rounded-md shadow-xl relative w-11/12 md:w-4/5 lg:w-3/4 xl:w-2/3 max-w-screen-xl 
+        transform scale-95 transition-transform duration-300 animate-slideDownFade">
+
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center border-b p-4 bg-gray-100 dark:bg-gray-700 rounded-t-xl">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-white">📋 New User List</h2>
+            <button class="close-modal absolute top-4 right-4 text-gray-400 hover:text-red-500 text-2xl font-bold">
+                ✕
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="p-4">
+            <div class="overflow-x-auto max-h-[25rem] overflow-y-auto">
+                <table class="w-full text-sm shadow-sm rounded">
+                    <thead class="bg-gray-200 dark:bg-gray-900 sticky top-0 shadow-md">
+                    <tr class="text-gray-600 dark:text-gray-300 text-left">
+                        <th class="border border-gray-300 px-4 py-3">ID</th>
+                        <th class="border border-gray-300 px-4 py-3">Full name</th>
+                        <th class="border border-gray-300 px-4 py-3">Registration date</th>
+                        <th class="border border-gray-300 px-4 py-3">Role</th>
+                        <th class="border border-gray-300 px-4 py-3">Status</th>
+                        <th class="border border-gray-300 px-4 py-3">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700">
+                    @foreach (var user in Model.Users
+                                  .Where(u => u.CreatedAt != null)
+                                  .OrderByDescending(u => u.CreatedAt))
+                    {
+                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-600 transition">
+                            <td class="border border-gray-300 px-4 py-3">@user.UserId</td>
+                            <td class="border border-gray-300 px-4 py-3 flex items-center">
+                                <img
+                                    src="@(string.IsNullOrEmpty(user.ProfilePicture) ? "/img/avatar_main.jpg" : user.ProfilePicture)"
+                                    alt="Avatar" class="w-10 h-10 rounded-full object-cover mr-3">
+                                <div>
+                                    <span class="font-semibold text-gray-800 dark:text-white">
+                                        <a href="@Url.Action("DetailAdmin", "User", new { id = user.UserId })">
+                                            @user.FullName
+                                        </a>
+                                    </span>
+                                    <span
+                                        class="text-gray-500 dark:text-gray-300 block text-xs">@user.Email</span>
+                                </div>
+                            </td>
+                            <td class="border border-gray-300 px-4 py-3">@user.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                            <td class="border border-gray-300 px-4 py-3">@(user.IsAlumni ?? false ? "Alumni" : "Student")</td>
+                            <td class="border border-gray-300 px-4 py-3 @(user.IsDeleted == true ? "text-red-500" : "text-green-500")">
+                                @(user.IsDeleted == true ? "Delete" : "Active")
+                            </td>
+                            <td class="border border-gray-200 px-4 py-2 text-center">
+                                <div class="relative">
+                                    <button class="px-2 py-1 text-black focus:outline-none"
+                                            onclick="toggleDropdown(this)">
+                                        <i class="bx bx-dots-vertical-rounded"></i>
+                                    </button>
+                                    <div
+                                        class="absolute hidden mt-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 rounded shadow-lg w-40 z-50"
+                                        style="margin-left: -7rem; top: 1.3rem;">
+                                        <a asp-controller="User" asp-action="DetailAdmin" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 
+                                                hover:bg-gray-100 dark:hover:bg-gray-900">View details</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.registrationData = @Html.Raw(JsonConvert.SerializeObject(Model.MonthlyUserRegistrations));
+    window.userActivityStats = @Html.Raw(JsonConvert.SerializeObject(ViewBag.UserActivityStats));
+
+    const studentCount = @Model.StudentCount;
+    const alumniCount = @Model.AlumniCount;
+
+    const now = new Date();
+    const monthNames = ["January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"];
+    document.getElementById("lastUpdatedText").textContent =
+        `Last updated: ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+</script>

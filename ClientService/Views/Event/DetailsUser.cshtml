@@ -1,0 +1,1303 @@
+@model ClientService.DTO.DetailsEventUserView
+@{
+    ViewData["Title"] = "Event Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+<div class="w-full px-2 lg:container lg:mx-auto mt-6 pb-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT: Event Details -->
+        <div class="col-span-12 lg:col-span-8 bg-white rounded shadow-xl overflow-hidden">
+            <!-- Banner -->
+            <div class="relative h-64">
+                <img src="@Model.Event.MediaUrl" alt="Event Banner" class="w-full h-full object-cover">
+
+                <!-- Nút Back -->
+                <a asp-action="IndexUser" asp-controller="Event"
+                   class="absolute top-4 left-4 inline-flex items-center gap-2 px-4 py-2 border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-500 dark:hover:text-white rounded-md text-sm font-medium transition z-10">
+                    <i class="bx bx-arrow-back text-lg"></i>
+                    Back to Events
+                </a>
+
+                <!-- Ngày -->
+                <div
+                    class="absolute top-4 right-4 bg-black/60 backdrop-blur-md px-4 py-2 rounded-lg shadow text-white text-sm font-semibold flex items-center gap-2 z-10">
+                    <i class="bx bx-calendar text-primary text-base"></i>
+                    <span>@Model.Event.StartDate?.ToString("MMM dd, yyyy")</span>
+                </div>
+
+                <!-- Join/Registered Button -->
+                <div id="joinButtonContainer">
+                    <button id="joinEventBtn" data-target="joinEventModal"
+                            class="open-modal absolute bottom-4 right-4 primary primary-hover text-white px-4 py-2 rounded shadow font-semibold transition z-10">
+                        <i class="bx bx-plus-circle mr-2"></i>Join Event
+                    </button>
+
+                    <div id="registeredStatus"
+                         class="absolute bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded shadow font-semibold hidden z-10">
+                        <i class="bx bx-check-circle mr-2"></i>Registered
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="p-6 md:p-8">
+                <!-- Event Creator Info -->
+                <div class="flex items-center gap-4 mb-6 p-4">
+                    <img src="@Model.Event.CreatorAvatar" alt="Creator Avatar"
+                         class="w-12 h-12 rounded-full border border-gray-300 object-cover">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <p class="text-lg font-semibold text-blue-600 hover:underline">@Model.Event.CreatorFullName</p>
+                            @if (Model.Event.IsCreatedByAdmin)
+                            {
+                                <span
+                                    class="text-xs bg-purple-200 text-purple-800 px-2 py-1 rounded-full">👨‍💼 Admin</span>
+                            }
+                        </div>
+                        <p class="text-sm text-gray-500">
+                            @(Model.Event.IsCreatedByAdmin ? "Admin Organizer" : "Event Organizer") •
+                            Created @Model.Event.CreateAt?.ToString("MMM dd, yyyy")
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <h1 class="text-3xl font-bold text-gray-800 mb-4" id="detailEventName">@Model.Event.Name</h1>
+
+                <!-- Participants and stats -->
+                <div class="flex flex-wrap items-center justify-between mb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center -space-x-3" id="participantAvatars">
+                            <div class="w-10 h-10 bg-gray-300 animate-pulse rounded-full border-2 border-white"></div>
+                            <div class="w-10 h-10 bg-gray-300 animate-pulse rounded-full border-2 border-white"></div>
+                            <div class="w-10 h-10 bg-gray-300 animate-pulse rounded-full border-2 border-white"></div>
+                        </div>
+                        <button id="viewAllParticipants" data-target="participantsModal"
+                                class="open-modal text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            View all participants
+                        </button>
+                    </div>
+                    <div class="text-sm text-gray-600 mt-3 lg:mt-0">
+                        <span class="mr-4">👥 <span id="memberCount">Loading...</span> registered</span>
+                        <span class="mr-4">⭐ <span id="averageRating">0</span> avg rating</span>
+                        <span class="mr-4">💬 <span id="feedbackCount">0</span> reviews</span>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="space-y-1 pb-2">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                        Description
+                    </h3>
+                    <div
+                        class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed"
+                        id="detailEventDescription">@Model.Event.Description</div>
+                </div>
+
+                <!-- Event Details Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- Location -->
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            Location
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @Model.Event.Location</div>
+                    </div>
+
+                    <!-- Event Type -->
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            Event Type
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @Model.Event.Type</div>
+                    </div>
+
+                    <!-- Start Time -->
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                            Start Time
+                        </h3>
+                        <div
+                            class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                            @Model.Event.StartDate?.ToString("MMMM dd, yyyy 'at' HH:mm")</div>
+                    </div>
+
+                    <!-- End Time -->
+                    @if (Model.Event.EndDate.HasValue)
+                    {
+                        <div class="space-y-1">
+                            <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center ml-2">
+                                End Time
+                            </h3>
+                            <div
+                                class="text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-4 rounded leading-relaxed">
+                                @Model.Event.EndDate?.ToString("MMMM dd, yyyy 'at' HH:mm")</div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Feedback Section -->
+                <div id="feedbackSection" class="border-t pt-6 mt-6">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="bx bx-star text-yellow-400 mr-2"></i>
+                        Event Feedback
+                        <span id="averageRatingDisplay"
+                              class="ml-2 text-sm bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full hidden"></span>
+                    </h2>
+
+                    <!-- User's Feedback Form (Only if registered and hasn't given feedback) -->
+                    <div id="feedbackForm" class="mb-6 p-4 bg-gray-50 rounded-lg hidden">
+                        <h3 class="text-lg font-medium mb-3 flex items-center">
+                            <i class="bx bx-edit mr-2 text-blue-600"></i>
+                            Share Your Experience
+                        </h3>
+
+                        <form id="feedbackFormData">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Your Rating</label>
+                                <div class="flex items-center gap-1" id="ratingStars">
+                                    <span
+                                        class="feedback-star cursor-pointer text-2xl text-gray-300 hover:text-yellow-400"
+                                        data-rating="1">★</span>
+                                    <span
+                                        class="feedback-star cursor-pointer text-2xl text-gray-300 hover:text-yellow-400"
+                                        data-rating="2">★</span>
+                                    <span
+                                        class="feedback-star cursor-pointer text-2xl text-gray-300 hover:text-yellow-400"
+                                        data-rating="3">★</span>
+                                    <span
+                                        class="feedback-star cursor-pointer text-2xl text-gray-300 hover:text-yellow-400"
+                                        data-rating="4">★</span>
+                                    <span
+                                        class="feedback-star cursor-pointer text-2xl text-gray-300 hover:text-yellow-400"
+                                        data-rating="5">★</span>
+                                </div>
+                                <div id="ratingHint" class="text-xs text-gray-500 mt-1">Click stars to rate (1-5)</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Your Feedback</label>
+                                <textarea id="feedbackComment"
+                                          placeholder="Share your experience about this event..."
+                                          rows="4"
+                                          maxlength="1000"
+                                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"></textarea>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    <span id="charCount">0</span>/1000 characters
+                                </div>
+                            </div>
+
+                            <button type="submit" id="submitFeedbackBtn"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+                                    disabled>
+                                <i class="bx bx-send mr-2"></i>Submit Feedback
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Status Messages -->
+                    <div id="feedbackStatusMessage" class="mb-6 hidden"></div>
+
+                    <!-- Existing Feedbacks Display -->
+                    <div id="feedbacksList" class="space-y-4">
+                        <div id="feedbackLoading" class="text-center py-4">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
+                            <p class="text-sm text-gray-500 mt-2">Loading feedbacks...</p>
+                        </div>
+                    </div>
+
+                    <!-- Load More Button -->
+                    <div id="loadMoreContainer" class="text-center mt-6 hidden">
+                        <button id="loadMoreFeedbacks"
+                                class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-2 rounded font-medium transition">
+                            Load More Feedbacks
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Suggested Events -->
+        <div class="col-span-12 lg:col-span-4">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">🎉 Suggested Events</h3>
+
+            <div class="grid grid-cols-1 gap-4 px-2">
+                @foreach (var events in Model.ListEvent
+                                  .Where(x => x.EventId != Model.Event.EventId)
+                                  .OrderBy(x => Guid.NewGuid())
+                                  .Take(5))
+                {
+                    <div
+                        class="bg-white rounded shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+                        <div class="w-full h-40 overflow-hidden">
+                            <img src="@events.MediaUrl" alt="Suggested Event Banner"
+                                 class="w-full h-full object-cover object-center">
+                        </div>
+                        <div class="p-4 flex flex-col flex-grow">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="text-base font-semibold text-gray-800 leading-snug line-clamp-2">@events.Name</h4>
+                                <span
+                                    class="text-xs primary text-white px-2 py-0.5 rounded-full whitespace-nowrap">@events.Type</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-3 line-clamp-2 leading-relaxed">@events.Description</p>
+                            <div class="flex justify-between text-gray-500 text-xs mt-auto mb-3">
+                                <span>📍 @events.Location</span>
+                                <span>📅 @events.StartDate?.ToString("MMM dd")</span>
+                            </div>
+                            <div class="flex items-center gap-2 mt-auto">
+                                <a asp-action="DetailsUser" asp-controller="Event" asp-route-id="@events.EventId"
+                                   class="flex-1 primary primary-hover text-white py-2 rounded text-center text-sm font-medium transition">
+                                    🔎 View
+                                </a>
+                                <a asp-controller="Event" asp-action="ShareEvent" asp-route-eventId="@events.EventId"
+                                   class="w-10 h-10 bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 rounded-md flex items-center justify-center transition"
+                                   title="Share Event">
+                                    🔗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Participants Modal -->
+<div id="participantsModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 hidden overflow-y-auto px-4 py-6">
+    <div class="bg-white w-full max-w-2xl rounded shadow-2xl overflow-hidden animate-zoomFadeIn">
+        <div class="px-6 py-4 border-b bg-gray-50 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                👥 Event Participants (<span id="modalParticipantCount">0</span>)
+            </h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="px-6 py-4 max-h-96 overflow-y-auto">
+            <div id="participantsListModal" class="space-y-4">
+                <div class="text-center py-8">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
+                    <p class="text-sm text-gray-500 mt-2">Loading participants...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Join Event Modal -->
+<div id="joinEventModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-end sm:items-center z-50 hidden overflow-y-auto px-4 py-6">
+    <div class="bg-white w-full sm:max-w-lg rounded shadow-2xl overflow-hidden animate-zoomFadeIn">
+        <div class="px-4 sm:px-6 py-4 border-b bg-gray-50 flex justify-between items-center">
+            <h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2">
+                📥 Join Event Confirmation
+            </h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="px-4 sm:px-6 py-6 space-y-5">
+            <div class="flex items-center gap-4">
+                <img src="@Model.Event.MediaUrl" alt="Event Image"
+                     class="w-14 h-14 sm:w-16 sm:h-16 rounded object-cover shadow-md">
+                <div>
+                    <h3 class="text-base sm:text-lg font-semibold text-gray-800">@Model.Event.Name</h3>
+                    <p class="text-sm text-gray-500">📅 @Model.Event.StartDate?.ToString("MMM dd, yyyy") •
+                        📍 @Model.Event.Location</p>
+                </div>
+            </div>
+            <div class="bg-blue-50 text-blue-800 px-4 py-3 rounded flex items-start gap-2 text-sm">
+                <i class="bx bx-info-circle mt-1 text-lg"></i>
+                <span>Are you sure you want to register for this event? You'll receive updates and be able to participate.</span>
+            </div>
+        </div>
+        <div class="px-4 sm:px-6 py-4 border-t flex flex-col sm:flex-row justify-end sm:gap-3 gap-2 bg-gray-50">
+            <button type="button"
+                    class="close-modal w-full sm:w-auto bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition">
+                Cancel
+            </button>
+            <button id="confirmJoinEventBtn" type="button"
+                    class="w-full sm:w-auto flex items-center justify-center gap-2 primary primary-hover text-white px-4 py-2 rounded font-semibold transition">
+                <i class="bx bx-check mr-2"></i>Confirm Registration
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div id="notification-modal-success"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button
+            class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-green-100">
+            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" stroke-width="2"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+        <h2 class="text-2xl font-semibold mb-4 text-green-600">Success!</h2>
+        <p id="successMessage" class="text-gray-700 mb-6">Operation completed successfully</p>
+        <button id="notification-ok-btn"
+                class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition">OK
+        </button>
+    </div>
+</div>
+
+<!-- Failure Modal -->
+<div id="notification-modal-failure"
+     class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+    <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 text-center relative mx-4">
+        <button
+            class="close-modal absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-2xl font-bold leading-none">
+            &times;
+        </button>
+        <div class="mx-auto mb-4 w-16 h-16 flex items-center justify-center rounded-full bg-red-100">
+            <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+                <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round" stroke-linejoin="round"></line>
+            </svg>
+        </div>
+        <h2 class="text-2xl font-semibold mb-4 text-red-600">Error!</h2>
+        <p id="failure-message" class="text-gray-700 mb-6">There was an issue. Please try again later.</p>
+        <button class="close-modal px-6 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition">OK</button>
+    </div>
+</div>
+<script>
+    const eventId = @Model.Event.EventId;
+    let userRegistered = false;
+    let selectedRating = 0;
+    let participantsData = [];
+    let feedbackManager;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log('🔍 DetailsUser page loaded, eventId:', eventId);
+
+        checkRegistrationStatus();
+        loadMemberCount(); // Load immediately like DetailsAdmin
+        setupEventListeners();
+        setupModalHandlers();
+        setupFeedbackStars();
+
+
+        // Initialize feedback manager
+        feedbackManager = new EventFeedbackManager(eventId);
+
+        const okBtn = document.getElementById('notification-ok-btn');
+        if (okBtn) {
+            okBtn.addEventListener('click', function () {
+                window.location.reload();
+            });
+        }
+    });
+
+    // Enhanced Feedback functionality
+    class EventFeedbackManager {
+        constructor(eventId) {
+            this.eventId = eventId;
+            this.selectedRating = 0;
+            this.userRegistered = false;
+            this.hasProvidedFeedback = false;
+            this.feedbacks = [];
+            this.displayedFeedbacks = 5;
+
+            this.init();
+        }
+
+        async init() {
+            this.setupEventListeners();
+            await this.checkUserStatus();
+            await this.loadFeedbacks();
+            this.updateUI();
+        }
+
+        setupEventListeners() {
+            const form = document.getElementById('feedbackFormData');
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.submitFeedback();
+                });
+            }
+
+            const commentTextarea = document.getElementById('feedbackComment');
+            if (commentTextarea) {
+                commentTextarea.addEventListener('input', () => {
+                    this.updateCharCount();
+                    this.validateForm();
+                });
+            }
+
+            const loadMoreBtn = document.getElementById('loadMoreFeedbacks');
+            if (loadMoreBtn) {
+                loadMoreBtn.addEventListener('click', () => this.showMoreFeedbacks());
+            }
+        }
+
+        async checkUserStatus() {
+            try {
+                const feedbackResponse = await fetch(`/Feedback/CheckUserFeedback?eventId=${this.eventId}`, {
+                    credentials: 'include'
+                });
+
+                if (feedbackResponse.ok) {
+                    const feedbackData = await feedbackResponse.json();
+                    if (feedbackData.success) {
+                        this.hasProvidedFeedback = feedbackData.hasProvidedFeedback;
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking user status:', error);
+            }
+        }
+
+        async loadFeedbacks() {
+            try {
+                const response = await fetch(`/Feedback/GetEventFeedbacks?eventId=${this.eventId}`, {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        this.feedbacks = data.data.feedbacks || [];
+                        this.updateFeedbacksDisplay(data.data);
+                        this.updateAverageRating(data.data);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading feedbacks:', error);
+                this.showError('Failed to load feedbacks');
+            }
+        }
+
+        updateUI() {
+            const feedbackForm = document.getElementById('feedbackForm');
+            const statusMessage = document.getElementById('feedbackStatusMessage');
+
+            if (userRegistered && !this.hasProvidedFeedback) {
+                feedbackForm.classList.remove('hidden');
+                statusMessage.classList.add('hidden');
+            } else if (this.hasProvidedFeedback) {
+                this.showUserFeedbackStatus();
+            } else if (!userRegistered) {
+                this.showRegistrationPrompt();
+            }
+        }
+
+        showUserFeedbackStatus() {
+            const statusMessage = document.getElementById('feedbackStatusMessage');
+            statusMessage.innerHTML = `
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <div class="flex items-center gap-2 text-green-800">
+                        <i class="bx bx-check-circle text-lg"></i>
+                        <span class="font-medium">Thank you for your feedback!</span>
+                    </div>
+                    <p class="text-green-700 text-sm mt-1">
+                        You have already provided feedback for this event. You can view it below.
+                    </p>
+                </div>
+            `;
+            statusMessage.classList.remove('hidden');
+        }
+
+        showRegistrationPrompt() {
+            const statusMessage = document.getElementById('feedbackStatusMessage');
+            statusMessage.innerHTML = `
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="flex items-center gap-2 text-blue-800">
+                        <i class="bx bx-info-circle text-lg"></i>
+                        <span class="font-medium">Register to provide feedback</span>
+                    </div>
+                    <p class="text-blue-700 text-sm mt-1 mb-3">
+                        You need to register for this event before you can provide feedback.
+                    </p>
+                    <button onclick="document.getElementById('joinEventBtn')?.click()" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm transition">
+                        Register for Event
+                    </button>
+                </div>
+            `;
+            statusMessage.classList.remove('hidden');
+        }
+
+        updateCharCount() {
+            const commentTextarea = document.getElementById('feedbackComment');
+            const charCount = document.getElementById('charCount');
+            if (commentTextarea && charCount) {
+                const length = commentTextarea.value.length;
+                charCount.textContent = length;
+
+                if (length > 900) {
+                    charCount.classList.add('text-red-500');
+                } else {
+                    charCount.classList.remove('text-red-500');
+                }
+            }
+        }
+
+        validateForm() {
+            const commentTextarea = document.getElementById('feedbackComment');
+            const submitBtn = document.getElementById('submitFeedbackBtn');
+
+            if (!submitBtn || !commentTextarea) return;
+
+            const hasRating = selectedRating > 0;
+            const hasComment = commentTextarea.value.trim().length > 0;
+
+            submitBtn.disabled = !(hasRating && hasComment);
+        }
+
+        async submitFeedback() {
+            const commentTextarea = document.getElementById('feedbackComment');
+            const submitBtn = document.getElementById('submitFeedbackBtn');
+
+            if (!selectedRating || !commentTextarea.value.trim()) {
+                this.showError('Please provide both rating and comment.');
+                return;
+            }
+
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bx bx-loader-alt animate-spin mr-2"></i>Submitting...';
+
+            try {
+                const response = await fetch('/Feedback/SubmitFeedback', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        eventId: this.eventId,
+                        rating: selectedRating,
+                        comment: commentTextarea.value.trim()
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        // Sử dụng notification modal thay vì toast
+                        document.getElementById('successMessage').textContent = 'Thank you for your feedback! Your review has been submitted successfully.';
+                        document.getElementById('notification-modal-success').classList.remove('hidden');
+
+                        this.hasProvidedFeedback = true;
+                        this.showUserFeedbackStatus();
+                        document.getElementById('feedbackForm').classList.add('hidden');
+                        await this.loadFeedbacks();
+                    } else {
+                        document.getElementById('failure-message').textContent = 'Failed to submit feedback: ' + (data.message || 'Unknown error');
+                        document.getElementById('notification-modal-failure').classList.remove('hidden');
+                    }
+                } else {
+                    document.getElementById('failure-message').textContent = 'Server error. Please try again later.';
+                    document.getElementById('notification-modal-failure').classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Error submitting feedback:', error);
+                document.getElementById('failure-message').textContent = 'Network error. Please check your connection.';
+                document.getElementById('notification-modal-failure').classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        updateFeedbacksDisplay(feedbackData) {
+            const feedbacksList = document.getElementById('feedbacksList');
+            const loadMoreContainer = document.getElementById('loadMoreContainer');
+
+            if (!feedbacksList) return;
+
+            // Remove loading
+            const loading = document.getElementById('feedbackLoading');
+            if (loading) loading.remove();
+
+            if (feedbackData.feedbacks && feedbackData.feedbacks.length > 0) {
+                const feedbacksToShow = feedbackData.feedbacks.slice(0, this.displayedFeedbacks);
+
+                feedbacksList.innerHTML = this.generateFeedbacksHTML(feedbacksToShow);
+
+                // Show load more button if there are more feedbacks
+                if (feedbackData.feedbacks.length > this.displayedFeedbacks) {
+                    loadMoreContainer.classList.remove('hidden');
+                } else {
+                    loadMoreContainer.classList.add('hidden');
+                }
+            } else {
+                feedbacksList.innerHTML = this.generateNoFeedbacksHTML();
+                loadMoreContainer.classList.add('hidden');
+            }
+        }
+
+        updateAverageRating(feedbackData) {
+            const averageRatingDisplay = document.getElementById('averageRatingDisplay');
+            const averageRatingSpan = document.getElementById('averageRating');
+            const feedbackCountSpan = document.getElementById('feedbackCount');
+
+            if (feedbackData.totalFeedbacks > 0) {
+                if (averageRatingDisplay) {
+                    averageRatingDisplay.innerHTML = `
+                        ⭐ ${feedbackData.averageRating}/5 from ${feedbackData.totalFeedbacks} review${feedbackData.totalFeedbacks !== 1 ? 's' : ''}
+                    `;
+                    averageRatingDisplay.classList.remove('hidden');
+                }
+
+                if (averageRatingSpan) {
+                    averageRatingSpan.textContent = feedbackData.averageRating.toFixed(1);
+                }
+            }
+
+            if (feedbackCountSpan) {
+                feedbackCountSpan.textContent = feedbackData.totalFeedbacks || 0;
+            }
+        }
+
+        generateFeedbacksHTML(feedbacks) {
+            return feedbacks.map(feedback => {
+                const isAdminReply = feedback.isAdminReply;
+                const avatarSrc = isAdminReply
+                    ? (feedback.userAvatar || '/img/admin-avatar.jpg')  // Dùng userAvatar cho cả admin
+                    : (feedback.userAvatar || '/img/avatar.jpg');
+                const userName = feedback.userName || (isAdminReply ? 'Admin' : 'Anonymous');
+
+                return `
+                    <div class="feedback-item ${isAdminReply ? 'bg-blue-50 border-l-4 border-blue-500' : 'bg-white border border-gray-200'} rounded-lg p-4 shadow-sm hover:shadow-md transition">
+                        <div class="flex items-start gap-4">
+                            <img src="${avatarSrc}" 
+                                 alt="Avatar" 
+                                 class="w-12 h-12 rounded-full border-2 ${isAdminReply ? 'border-blue-300' : 'border-gray-300'} object-cover">
+                            <div class="flex-1">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <h4 class="font-semibold ${isAdminReply ? 'text-blue-800' : 'text-gray-800'}">
+                                                ${isAdminReply ? '👨‍💼 ' : ''}${this.escapeHtml(userName)}
+                                            </h4>
+                                            ${isAdminReply ? '<span class="text-xs bg-blue-200 text-blue-800 px-2 py-1 rounded-full">Admin</span>' : ''}
+                                        </div>
+                                        
+                                        ${!isAdminReply && feedback.rating ? `
+                                            <div class="flex items-center gap-2">
+                                                <div class="flex text-yellow-400">
+                                                    ${Array.from({length: 5}, (_, i) =>
+                    `<span class="${i < feedback.rating ? 'text-yellow-400' : 'text-gray-300'}">★</span>`
+                ).join('')}
+                                                </div>
+                                                <span class="text-xs text-gray-500">
+                                                    ${this.formatDate(feedback.createdAt)}
+                                                </span>
+                                            </div>
+                                        ` : `
+                                            <span class="text-xs text-gray-500">
+                                                ${this.formatDate(feedback.createdAt)}
+                                            </span>
+                                        `}
+                                    </div>
+                                </div>
+                                <p class="${isAdminReply ? 'text-blue-800' : 'text-gray-700'} leading-relaxed">
+                                    ${this.escapeHtml(feedback.comment || 'No comment provided')}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        generateNoFeedbacksHTML() {
+            return `
+                <div class="text-center py-8 text-gray-500">
+                    <div class="text-4xl mb-3">💭</div>
+                    <h3 class="text-lg font-medium mb-2">No feedback yet</h3>
+                    <p class="text-sm">Be the first to share your experience about this event!</p>
+                </div>
+            `;
+        }
+
+        showMoreFeedbacks() {
+            this.displayedFeedbacks += 5;
+            this.updateFeedbacksDisplay({feedbacks: this.feedbacks, totalFeedbacks: this.feedbacks.length});
+        }
+
+        escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        showSuccess(message) {
+            this.showNotification(message, 'success');
+        }
+
+        showError(message) {
+            this.showNotification(message, 'error');
+        }
+
+        showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg transition-all duration-300 ${
+                type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <i class="bx ${type === 'success' ? 'bx-check-circle' : 'bx-x-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+    }
+
+    function setupEventListeners() {
+        const joinBtn = document.getElementById('joinEventBtn');
+        if (joinBtn) {
+            joinBtn.addEventListener('click', openJoinModal);
+        }
+
+        const confirmBtn = document.getElementById('confirmJoinEventBtn');
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', confirmRegistration);
+        }
+
+        const viewParticipantsBtn = document.getElementById('viewAllParticipants');
+        if (viewParticipantsBtn) {
+            viewParticipantsBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                console.log('🔍 View participants clicked');
+
+                // Show modal immediately
+                const modal = document.getElementById('participantsModal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    // Load participants data
+                    loadParticipantsModal();
+                } else {
+                    console.error('❌ Participants modal not found!');
+                }
+            });
+        }
+    }
+
+    function setupModalHandlers() {
+        document.querySelectorAll('.open-modal:not(#viewAllParticipants)').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const targetModal = document.getElementById(this.dataset.target);
+                if (targetModal) {
+                    targetModal.classList.remove('hidden');
+                }
+            });
+        });
+
+        document.querySelectorAll('.close-modal').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.classList.add('hidden');
+                });
+            });
+        });
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                }
+            });
+        });
+    }
+
+    function setupFeedbackStars() {
+        const stars = document.querySelectorAll('.feedback-star');
+
+        stars.forEach(star => {
+            star.addEventListener('click', function () {
+                selectedRating = parseInt(this.dataset.rating);
+                updateStars();
+                if (feedbackManager) {
+                    feedbackManager.validateForm();
+                }
+            });
+
+            star.addEventListener('mouseenter', function () {
+                const rating = parseInt(this.dataset.rating);
+                highlightStars(rating);
+            });
+        });
+
+        document.getElementById('ratingStars')?.addEventListener('mouseleave', function () {
+            updateStars();
+        });
+
+        function updateStars() {
+            stars.forEach((star, index) => {
+                if (index < selectedRating) {
+                    star.classList.remove('text-gray-300');
+                    star.classList.add('text-yellow-400');
+                } else {
+                    star.classList.remove('text-yellow-400');
+                    star.classList.add('text-gray-300');
+                }
+            });
+        }
+
+        function highlightStars(rating) {
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.remove('text-gray-300');
+                    star.classList.add('text-yellow-400');
+                } else {
+                    star.classList.remove('text-yellow-400');
+                    star.classList.add('text-gray-300');
+                }
+            });
+        }
+    }
+
+    async function checkRegistrationStatus() {
+        try {
+            const response = await fetch(`/Event/CheckRegistration?eventId=${eventId}`, {
+                method: 'GET',
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    userRegistered = data.isRegistered;
+                    updateRegistrationUI();
+
+                    // Update feedback manager's user status
+                    if (feedbackManager) {
+                        feedbackManager.userRegistered = userRegistered;
+                        feedbackManager.updateUI();
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error checking registration:', error);
+        }
+    }
+
+    async function loadMemberCount() {
+        try {
+            const response = await fetch(`/Event/GetEventMembers?eventId=${eventId}`, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                console.log('🔍 DEBUG: Full API Response:', data);
+                console.log('🔍 DEBUG: Response Result:', data.result);
+
+                if (data.result) {
+                    console.log('🔍 DEBUG: Result Keys:', Object.keys(data.result));
+                    console.log('🔍 DEBUG: Members Array:', data.result.Members || data.result.members);
+
+                    if (data.result.Members && data.result.Members.length > 0) {
+                        console.log('🔍 DEBUG: First Member:', data.result.Members[0]);
+                        console.log('🔍 DEBUG: Member Keys:', Object.keys(data.result.Members[0]));
+                    }
+                }
+
+                if (data.success && data.result) {
+                    // Handle both PascalCase and camelCase from JSON serialization
+                    const totalMembers = data.result.TotalMembers || data.result.totalMembers || 0;
+                    const members = data.result.Members || data.result.members || [];
+
+                    console.log('✅ Parsed member data:', {totalMembers, membersCount: members.length});
+
+                    // ✅ CRITICAL: Set global participantsData for modal
+                    participantsData = members;
+                    console.log('🔗 Set participantsData:', participantsData);
+
+                    // Update main page count
+                    document.getElementById('memberCount').textContent = totalMembers;
+                    updateParticipantAvatars();
+
+                    // ✅ FORCE: Test modal data immediately
+                    console.log('🧪 Testing modal data setup...');
+                    const modalCount = document.getElementById('modalParticipantCount');
+                    if (modalCount) {
+                        modalCount.textContent = totalMembers;
+                        console.log('✅ Modal count set to:', totalMembers);
+                    }
+                } else {
+                    console.error('❌ Invalid response structure:', data);
+                    document.getElementById('memberCount').textContent = '0';
+                    participantsData = []; // ✅ Clear participants data
+                }
+            } else {
+                console.error('❌ HTTP error:', response.status);
+                document.getElementById('memberCount').textContent = '0';
+                participantsData = []; // ✅ Clear participants data
+            }
+        } catch (error) {
+            console.error('❌ Error loading member count:', error);
+            document.getElementById('memberCount').textContent = '0';
+            participantsData = []; // ✅ Clear participants data
+        }
+    }
+
+    // ✅ FIXED: loadParticipantsModal function  
+    async function loadParticipantsModal() {
+        const modalList = document.getElementById('participantsListModal');
+        const modalCount = document.getElementById('modalParticipantCount');
+
+        // ✅ Debug chi tiết từng participant
+        console.log('🔍 Full participants data:', participantsData);
+        if (participantsData.length > 0) {
+            console.log('🔍 First participant structure:', {
+                keys: Object.keys(participantsData[0]),
+                firstParticipant: participantsData[0]
+            });
+        }
+
+        modalCount.textContent = participantsData.length;
+
+        if (participantsData.length > 0) {
+            modalList.innerHTML = participantsData.map(participant => {
+                // ✅ Debug từng participant
+                console.log('🔍 Processing participant:', participant);
+
+                // ✅ Kiểm tra tất cả các trường hợp có thể có của avatar
+                const avatar = participant.Avatar || participant.avatar ||
+                    participant.profilePicture || participant.imageUrl ||
+                    '/img/avatar.jpg';
+
+                // ✅ Kiểm tra cả UserId và userId
+                const userId = participant.UserId || participant.userId || 'unknown';
+                const userName = participant.UserName || participant.userName ||
+                    participant.FullName || participant.fullName ||
+                    'Unknown User';
+                const registeredAt = participant.RegisteredAt || participant.registeredAt ||
+                    participant.joinedAt || new Date().toISOString();
+                const status = participant.Status || participant.status || 'Confirmed';
+
+                console.log('🔍 Participant details:', {
+                    userId,
+                    userName,
+                    avatar,
+                    registeredAt,
+                    status
+                });
+
+                return `
+            <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
+                <img src="${avatar}" 
+                     alt="${userName}" 
+                     class="w-12 h-12 rounded-full border border-gray-300 object-cover"
+                     onerror="this.src='/img/avatar.jpg'"
+                     data-user-id="${userId}">
+                <div class="flex-1">
+                    <p class="font-semibold text-gray-800">${userName}</p>
+                    <p class="text-sm text-gray-500">Joined: ${new Date(registeredAt).toLocaleDateString()}</p>
+                </div>
+                <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
+                    ${status}
+                </span>
+            </div>
+            `;
+            }).join('');
+
+            // ✅ Thêm event listener để debug khi ảnh lỗi
+            document.querySelectorAll('#participantsListModal img').forEach(img => {
+                img.addEventListener('error', function () {
+                    console.error('❌ Image load failed:', this.src);
+                    this.src = '/img/avatar.jpg';
+                });
+            });
+        } else {
+            modalList.innerHTML = `
+        <div class="text-center py-8 text-gray-500">
+            <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 715 0z"/>
+            </svg>
+            <p class="text-lg font-medium mb-2">No participants yet</p>
+            <p class="text-sm">Be the first to join this event!</p>
+        </div>
+        `;
+        }
+    }
+
+    // FIXED: updateParticipantAvatars function
+    function updateParticipantAvatars() {
+        const avatarsContainer = document.getElementById('participantAvatars');
+        console.log('🔍 Updating avatars: container =', !!avatarsContainer, 'data length =', participantsData?.length || 0);
+
+        if (!avatarsContainer) {
+            console.error('❌ Avatars container not found!');
+            return;
+        }
+
+        if (!participantsData || participantsData.length === 0) {
+            // Show placeholder when no participants
+            avatarsContainer.innerHTML = `
+                <div class="w-10 h-10 bg-gray-300 animate-pulse rounded-full border-2 border-white"></div>
+                <div class="w-10 h-10 bg-gray-300 animate-pulse rounded-full border-2 border-white"></div>
+                <div class="w-10 h-10 bg-gray-300 animate-pulse rounded-full border-2 border-white"></div>
+            `;
+            console.log('📝 Set placeholder avatars');
+            return;
+        }
+
+        const maxAvatars = 3;
+        const displayParticipants = participantsData.slice(0, maxAvatars);
+        const remainingCount = Math.max(0, participantsData.length - maxAvatars);
+
+        avatarsContainer.innerHTML = displayParticipants.map(participant => {
+            const userName = participant.UserName || participant.userName || 'U';
+            return `
+            <div class="w-10 h-10 bg-blue-500 text-white flex items-center justify-center rounded-full border-2 border-white text-sm font-medium" title="${userName}">
+                ${userName.charAt(0).toUpperCase()}
+            </div>
+        `;
+        }).join('');
+
+        if (remainingCount > 0) {
+            avatarsContainer.innerHTML += `
+            <div class="w-10 h-10 bg-gray-400 text-white flex items-center justify-center rounded-full border-2 border-white text-sm font-medium">
+                +${remainingCount}
+            </div>
+        `;
+        }
+
+        console.log('✅ Updated avatars:', displayParticipants.length, 'shown, +', remainingCount, 'more');
+    }
+
+    function openJoinModal() {
+        if (userRegistered) {
+            alert('You are already registered for this event!');
+            return;
+        }
+        document.getElementById('joinEventModal').classList.remove('hidden');
+    }
+
+    async function confirmRegistration() {
+        const confirmBtn = document.getElementById('confirmJoinEventBtn');
+        const originalText = confirmBtn.innerHTML;
+
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<i class="bx bx-loader-alt animate-spin mr-2"></i>Registering...';
+
+        try {
+            const response = await fetch('/Event/RegisterForEvent', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'include',
+                body: JSON.stringify({eventId: eventId})
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+
+                // Close join modal
+                document.getElementById('joinEventModal').classList.add('hidden');
+
+                if (data.success) {
+                    // Thay đổi thông báo thành công
+                    document.getElementById('successMessage').textContent = 'You have successfully registered for this event!';
+                    document.getElementById('notification-modal-success').classList.remove('hidden');
+
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    showFailureModal(data.message || 'Registration failed. Please try again.');
+                }
+            } else {
+                showFailureModal('Server error. Please try again later.');
+            }
+        } catch (error) {
+            console.error('Error registering:', error);
+            showFailureModal('Network error. Please check your connection.');
+        } finally {
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = originalText;
+        }
+    }
+
+    function updateRegistrationUI() {
+        const joinBtn = document.getElementById('joinEventBtn');
+        const registeredStatus = document.getElementById('registeredStatus');
+
+        if (userRegistered) {
+            joinBtn.classList.add('hidden');
+            registeredStatus.classList.remove('hidden');
+        } else {
+            joinBtn.classList.remove('hidden');
+            registeredStatus.classList.add('hidden');
+        }
+    }
+
+    function showFeedbackSection() {
+        document.getElementById('feedbackSection').classList.remove('hidden');
+    }
+
+    function showFailureModal(message) {
+        document.getElementById('failure-message').textContent = message;
+        document.getElementById('notification-modal-failure').classList.remove('hidden');
+    }
+
+    // Auto-hide success notification
+    document.getElementById('notification-ok-btn').addEventListener('click', function () {
+        document.getElementById('notification-modal-success').classList.add('hidden');
+    });
+
+    // ✅ Test function để check modal setup
+    function testModalSetup() {
+        console.log('🧪 Testing modal setup...');
+
+        // Check if modal elements exist
+        const modal = document.getElementById('participantsModal');
+        const modalCount = document.getElementById('modalParticipantCount');
+        const modalList = document.getElementById('participantsListModal');
+        const viewBtn = document.getElementById('viewAllParticipants');
+
+        console.log('🔍 Modal elements check:', {
+            modal: modal ? 'found' : 'missing',
+            modalCount: modalCount ? 'found' : 'missing',
+            modalList: modalList ? 'found' : 'missing',
+            viewBtn: viewBtn ? 'found' : 'missing'
+        });
+
+        // Check participantsData
+        console.log('🔍 participantsData check:', {
+            exists: typeof participantsData !== 'undefined',
+            length: participantsData?.length || 0,
+            data: participantsData
+        });
+
+        // Force test modal with current data
+        if (modalCount && modalList) {
+            console.log('🧪 Force testing modal with current data...');
+
+            modalCount.textContent = participantsData?.length || 0;
+
+            if (participantsData && participantsData.length > 0) {
+                modalList.innerHTML = participantsData.map((participant, index) => {
+                    // Sửa ở đây - lấy avatar từ dữ liệu participant
+                    const avatar = participant.Avatar || participant.avatar || '/img/avatar.jpg';
+                    const userName = participant.UserName || participant.userName || `Test User ${index + 1}`;
+                    const registeredAt = participant.RegisteredAt || participant.registeredAt || new Date().toISOString();
+
+                    return `
+                <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
+                    <img src="${avatar}" 
+                         alt="Avatar" 
+                         class="w-12 h-12 rounded-full border border-gray-300 object-cover"
+                         onerror="this.src='/img/avatar.jpg'">
+                    <div class="flex-1">
+                        <p class="font-semibold text-gray-800">${userName}</p>
+                        <p class="text-sm text-gray-500">Joined: ${new Date(registeredAt).toLocaleDateString()}</p>
+                    </div>
+                    <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
+                        Confirmed
+                    </span>
+                </div>
+                `;
+                }).join('');
+
+                console.log('✅ Modal populated with participant data');
+            } else {
+                modalList.innerHTML = `
+                <div class="text-center py-8 text-gray-500">
+                    <p class="text-lg font-medium mb-2">No participants yet</p>
+                    <p class="text-sm">Be the first to join this event!</p>
+                </div>
+            `;
+                console.log('ℹ️ Modal populated with no-participants message');
+            }
+        }
+
+        return {
+            modal: !!modal,
+            modalCount: !!modalCount,
+            modalList: !!modalList,
+            viewBtn: !!viewBtn,
+            participantsCount: participantsData?.length || 0
+        };
+    }
+
+    // ✅ Function để manually trigger modal
+    window.openParticipantsModal = function () {
+        console.log('🔄 Manually opening participants modal...');
+        loadParticipantsModal();
+
+        const modal = document.getElementById('participantsModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            console.log('✅ Modal opened manually');
+        } else {
+            console.error('❌ Modal not found');
+        }
+    };
+
+    // Global test function (can call from console)
+    window.testModal = testModalSetup;
+
+    // Auto test modal setup after page load
+    setTimeout(() => {
+        console.log('🕐 Auto-testing modal setup after 2 seconds...');
+        testModalSetup();
+    }, 2000);
+
+    // ✅ CONSOLE COMMANDS để test:
+    console.log(`
+🛠️  DEBUGGING COMMANDS:
+• testModal() - Test modal setup
+• participantsData - Check current participants data
+• loadMemberCount() - Reload member count
+• loadParticipantsModal() - Load participants modal manually
+• openParticipantsModal() - Force open modal
+`);
+</script>

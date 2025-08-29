@@ -1,0 +1,474 @@
+@model ClientService.DTO.EventProposalDTO
+@{
+ViewData["Title"] = "Event Proposal";
+Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+<div class="w-full px-2 sm:px-6 lg:px-8 mt-6 pb-10">
+    <div class="max-w-7xl mx-auto bg-white dark:bg-zinc-900 rounded shadow-xl overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <!-- Left Column: Form -->
+            <div class="lg:col-span-7 xl:col-span-8 p-6 sm:p-10">
+                <div class="flex justify-start mb-6 lg:-mt-6 lg:-ml-6">
+                    <a asp-action="IndexUser" asp-controller="Event"
+                       class="inline-flex items-center gap-2 px-4 py-2 border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-500 dark:hover:text-white rounded-md text-sm font-medium transition">
+                        <i class="bx bx-arrow-back text-lg"></i>
+                        Back to Events
+                    </a>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2 text-center">
+                    📩 Submit New Event Proposal
+                </h1>
+                <p class="text-gray-600 dark:text-gray-300 text-center mb-6 max-w-2xl mx-auto">
+                    Fill in the form below to propose a new event. The Admin team will review your request and create
+                    the event on your behalf if approved.
+                </p>
+
+                <!-- Success/Error Messages -->
+                @if (TempData["Success"] == "true")
+                {
+                <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded mb-6 text-sm">
+                    ✅ @(TempData["SuccessMessage"] ?? "Success!")
+                </div>
+                }
+
+                @if (TempData["Error"] == "true")
+                {
+                <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6 text-sm">
+                    ❌ @(TempData["ErrorMessage"] ?? "An error occurred.")
+                </div>
+                }
+
+                <div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded mb-6 text-sm">
+                    ⏳ Event review usually takes 1–2 business days. You'll be notified via your FPT email.
+                </div>
+
+                <form asp-action="EventRegistration" asp-controller="Event" method="post" enctype="multipart/form-data"
+                      class="space-y-5" id="eventProposalForm">
+                    @Html.AntiForgeryToken()
+
+                    <div>
+                        <label for="eventName" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">Event
+                            Title *</label>
+                        <input asp-for="Name" type="text" id="eventName" placeholder="e.g. FPT Tech Talk 2025"
+                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded focus:ring-2 focus:ring-blue-400 bg-white dark:bg-zinc-800 dark:text-white"
+                               required minlength="5" maxlength="100">
+                        <span asp-validation-for="Name" class="text-red-500 text-sm"></span>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="eventType" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">Event
+                                Type *</label>
+                            <div class="relative w-full">
+                                <select asp-for="Type" id="eventType" required
+                                        class="w-full pl-3 pr-10 py-2.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none">
+                                    <option value="">Select type</option>
+                                    <option value="Workshop">Workshop</option>
+                                    <option value="Seminar">Seminar</option>
+                                    <option value="Meetup">Meetup</option>
+                                    <option value="Competition">Competition</option>
+                                    <option value="Conference">Conference</option>
+                                    <option value="Training">Training</option>
+                                    <option value="Hackathon">Hackathon</option>
+                                    <option value="Networking">Networking</option>
+                                    <option value="Talkshow">Talkshow</option>
+                                    <option value="Webinar">Webinar</option>
+                                </select>
+                                <div
+                                    class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Type" class="text-red-500 text-sm"></span>
+                        </div>
+                        <div>
+                            <label for="location" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">Location/Campus
+                                *</label>
+                            <input asp-for="Location" type="text" id="location"
+                                   placeholder="e.g. FPT Auditorium or Microsoft Teams"
+                                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded focus:ring-2 focus:ring-blue-400 bg-white dark:bg-zinc-800 dark:text-white"
+                                   required minlength="3" maxlength="100">
+                            <span asp-validation-for="Location" class="text-red-500 text-sm"></span>
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="startDate" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">Start
+                                Time *</label>
+                            <input asp-for="StartDate" type="datetime-local" id="startDate"
+                                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded focus:ring-2 focus:ring-blue-400 bg-white dark:bg-zinc-800 dark:text-white"
+                                   required>
+                            <span asp-validation-for="StartDate" class="text-red-500 text-sm"></span>
+                        </div>
+                        <div>
+                            <label for="endDate" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">End
+                                Time *</label>
+                            <input asp-for="EndDate" type="datetime-local" id="endDate"
+                                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded focus:ring-2 focus:ring-blue-400 bg-white dark:bg-zinc-800 dark:text-white"
+                                   required>
+                            <span asp-validation-for="EndDate" class="text-red-500 text-sm"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="description" class="block text-gray-700 dark:text-gray-300 font-medium mb-1">Event
+                            Description *</label>
+                        <textarea asp-for="Description" id="description" rows="4"
+                                  placeholder="Describe the goals and content of your event..."
+                                  class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded focus:ring-2 focus:ring-blue-400 bg-white dark:bg-zinc-800 dark:text-white"
+                                  required minlength="20" maxlength="1000"></textarea>
+                        <span asp-validation-for="Description" class="text-red-500 text-sm"></span>
+                    </div>
+
+                    <!-- Event Poster Upload Section -->
+                    <div id="event-poster-section">
+                        <div class="flex items-center mb-2">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Upload Event Poster (Optional)
+                            </label>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="relative w-full sm:w-80 h-48 border-2 border-dashed border-primary rounded-xl flex items-center justify-center overflow-hidden bg-gray-50">
+                                <img id="posterPreview" src="" alt="Poster Preview"
+                                     class="w-full h-full object-contain border hidden"/>
+                                <span id="posterPlaceholder"
+                                      class="block text-gray-400 text-sm text-center leading-[8rem]">No image</span>
+                            </div>
+                        </div>
+
+                        <label for="poster"
+                               class="inline-block cursor-pointer text-primary text-primary-hover font-medium mt-3">
+                            <i class="bx bx-upload mr-1"></i> Choose Image
+                        </label>
+                        <input asp-for="File" type="file" id="poster" accept="image/*" class="hidden"/>
+                        <span asp-validation-for="File" class="text-red-500 text-sm"></span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-gray-700 dark:text-gray-300 font-medium mb-1">Please confirm:</label>
+                        <div class="flex items-start gap-2">
+                            <input type="checkbox" id="check1" name="confirmAccuracy" class="mt-1" required>
+                            <label for="check1" class="text-gray-600 dark:text-gray-400 text-sm">I confirm all
+                                information provided is accurate.</label>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <input type="checkbox" id="check2" name="confirmApproval" class="mt-1" required>
+                            <label for="check2" class="text-gray-600 dark:text-gray-400 text-sm">I understand that my
+                                request is subject to Admin approval.</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn"
+                            class="w-full primary primary-hover text-white font-semibold py-3 rounded shadow-md transition-all duration-300">
+                        Submit Proposal
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column: Info -->
+            <div class="lg:col-span-5 xl:col-span-4 bg-zinc-100 dark:bg-zinc-800 px-6 py-10">
+                <div class="space-y-6">
+                    <h2 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">✨ Tips for Your Proposal</h2>
+                    <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-2 text-sm">
+                        <li>Make your event title clear and engaging.</li>
+                        <li>Provide accurate time, date, and location details.</li>
+                        <li>Include a short, informative description.</li>
+                        <li>Attach any proposal documents or posters.</li>
+                    </ul>
+                    <hr class="border-gray-300 dark:border-gray-600">
+                    <h3 class="text-lg font-medium text-gray-800 dark:text-white">🎯 Why Propose an Event?</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                        Hosting events is a great way to engage the FPT community, showcase your team, and build
+                        connections with others. Whether it's a workshop, competition, or panel — let's bring your idea
+                        to life!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+@{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let isSubmitting = false;
+
+        // Add character counter for description
+        const description = document.getElementById('description');
+        if (description) {
+            const charCountDiv = document.createElement('div');
+            charCountDiv.className = 'text-sm text-gray-500 mt-1 flex justify-between';
+            charCountDiv.innerHTML = '<span id="charCount">0/1000 characters (min: 20)</span>';
+            description.parentNode.insertBefore(charCountDiv, description.nextSibling);
+
+            const charCount = document.getElementById('charCount');
+            description.addEventListener('input', function () {
+                const length = this.value.length;
+                charCount.textContent = `${length}/1000 characters (min: 20)`;
+
+                if (length < 20) {
+                    charCount.classList.add('text-red-500');
+                    charCount.classList.remove('text-green-500');
+                } else {
+                    charCount.classList.add('text-green-500');
+                    charCount.classList.remove('text-red-500');
+                }
+            });
+            description.dispatchEvent(new Event('input'));
+        }
+
+        // Add real-time validation for title field
+        const eventNameField = document.getElementById('eventName');
+        if (eventNameField) {
+            // Create title feedback element
+            const titleFeedback = document.createElement('div');
+            titleFeedback.className = 'text-sm mt-1';
+            titleFeedback.id = 'titleFeedback';
+            eventNameField.parentNode.insertBefore(titleFeedback, eventNameField.nextSibling);
+
+            eventNameField.addEventListener('input', function () {
+                const length = this.value.trim().length;
+                const feedback = document.getElementById('titleFeedback');
+
+                if (length === 0) {
+                    feedback.textContent = '';
+                    this.classList.remove('border-red-500', 'border-green-500');
+                } else if (length < 5) {
+                    feedback.textContent = `Title too short (${length}/5 minimum characters)`;
+                    feedback.className = 'text-sm mt-1 text-red-500';
+                    this.classList.add('border-red-500');
+                    this.classList.remove('border-green-500');
+                } else {
+                    feedback.textContent = `Title looks good (${length} characters)`;
+                    feedback.className = 'text-sm mt-1 text-green-500';
+                    this.classList.add('border-green-500');
+                    this.classList.remove('border-red-500');
+                }
+            });
+        }
+
+        // Image preview functionality
+        const posterInput = document.getElementById('poster');
+        const preview = document.getElementById('posterPreview');
+        const placeholder = document.getElementById('posterPlaceholder');
+
+        if (posterInput && preview && placeholder) {
+            posterInput.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                    if (!validTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+                        this.value = '';
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        preview.src = e.target.result;
+                        preview.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    preview.classList.add('hidden');
+                    placeholder.classList.remove('hidden');
+                }
+            });
+        }
+
+        // Set minimum dates
+        const now = new Date();
+        const minDateTime = now.toISOString().slice(0, 16);
+        const startDateInput = document.getElementById('startDate');
+        const endDateInput = document.getElementById('endDate');
+
+        if (startDateInput) startDateInput.min = minDateTime;
+        if (endDateInput) endDateInput.min = minDateTime;
+
+        if (startDateInput && endDateInput) {
+            startDateInput.addEventListener('change', function () {
+                const startTime = this.value;
+                endDateInput.min = startTime;
+                if (endDateInput.value && endDateInput.value <= startTime) {
+                    endDateInput.value = '';
+                }
+            });
+        }
+
+        // FIXED: Form submission handling
+        const form = document.getElementById('eventProposalForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function resetSubmitButton() {
+            if (submitBtn) {
+                isSubmitting = false;
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Submit Proposal';
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function setLoadingState() {
+            if (submitBtn) {
+                isSubmitting = true;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="bx bx-loader-alt animate-spin mr-2"></i>Submitting...';
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // Client-side validation function
+        function validateForm() {
+            let isValid = true;
+            let firstErrorField = null;
+
+            // Reset any previous error states
+            document.querySelectorAll('.border-red-500').forEach(field => {
+                field.classList.remove('border-red-500');
+            });
+
+            // Validate description length
+            const description = document.getElementById('description');
+            if (description && description.value.trim().length < 20) {
+                isValid = false;
+                description.classList.add('border-red-500');
+                if (!firstErrorField) firstErrorField = description;
+
+                const charCount = document.getElementById('charCount');
+                if (charCount) {
+                    charCount.textContent = `${description.value.length}/1000 characters (min: 20) - Please add more details`;
+                    charCount.classList.add('text-red-500');
+                    charCount.classList.remove('text-green-500');
+                }
+            }
+
+            // Validate title length specifically
+            const eventName = document.getElementById('eventName');
+            if (eventName) {
+                if (!eventName.value || eventName.value.trim() === '') {
+                    isValid = false;
+                    eventName.classList.add('border-red-500');
+                    if (!firstErrorField) firstErrorField = eventName;
+                } else if (eventName.value.trim().length < 5) {
+                    isValid = false;
+                    eventName.classList.add('border-red-500');
+                    if (!firstErrorField) firstErrorField = eventName;
+                    // Show specific error for title length
+                    console.log('Event title must be at least 5 characters');
+                }
+            }
+
+            // Validate other required fields
+            const requiredFields = [
+                { id: 'eventType', name: 'Event Type' },
+                { id: 'location', name: 'Location' },
+                { id: 'startDate', name: 'Start Date' },
+                { id: 'endDate', name: 'End Date' }
+            ];
+
+            for (const field of requiredFields) {
+                const element = document.getElementById(field.id);
+                if (element && (!element.value || element.value.trim() === '')) {
+                    isValid = false;
+                    element.classList.add('border-red-500');
+                    if (!firstErrorField) firstErrorField = element;
+                }
+            }
+
+            // Validate checkboxes
+            const check1 = document.getElementById('check1');
+            const check2 = document.getElementById('check2');
+            if (!check1?.checked) {
+                isValid = false;
+                if (!firstErrorField) firstErrorField = check1;
+            }
+            if (!check2?.checked) {
+                isValid = false;
+                if (!firstErrorField) firstErrorField = check2;
+            }
+
+            // Validate date logic
+            const startDate = document.getElementById('startDate');
+            const endDate = document.getElementById('endDate');
+            if (startDate?.value && endDate?.value) {
+                if (new Date(endDate.value) <= new Date(startDate.value)) {
+                    isValid = false;
+                    endDate.classList.add('border-red-500');
+                    if (!firstErrorField) firstErrorField = endDate;
+                }
+            }
+
+            // Focus on first error field
+            if (firstErrorField) {
+                firstErrorField.focus();
+                firstErrorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            return isValid;
+        }
+
+        if (form && submitBtn) {
+            form.addEventListener('submit', function (e) {
+                // Prevent multiple submissions first
+                if (isSubmitting) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Validate form BEFORE changing button state
+                if (!validateForm()) {
+                    e.preventDefault();
+                    // Ensure button is in normal state for validation errors
+                    resetSubmitButton();
+                    return false;
+                }
+
+                // Only set loading state if validation passes
+                setLoadingState();
+
+                // Let form submit normally
+                return true;
+            });
+
+            // Reset button if user starts typing after failed validation
+            ['input', 'change'].forEach(eventType => {
+                form.addEventListener(eventType, function() {
+                    if (!isSubmitting) {
+                        resetSubmitButton();
+                    }
+                });
+            });
+        }
+
+        // Reset button state on page load
+        resetSubmitButton();
+
+        // Handle page navigation
+        window.addEventListener('pageshow', function(event) {
+            resetSubmitButton();
+        });
+
+        // Reset button if there are server errors visible
+        setTimeout(() => {
+            const hasErrors = document.querySelector('.bg-red-50') !== null;
+            const hasSuccess = document.querySelector('.bg-green-50') !== null;
+            if (hasErrors || hasSuccess) {
+                resetSubmitButton();
+            }
+        }, 100);
+    });
+</script>
+}

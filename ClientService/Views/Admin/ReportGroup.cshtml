@@ -1,0 +1,355 @@
+@model ClientService.DTO.ReportViewIndexDTO
+@{
+    ViewData["Title"] = "Report Group - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+
+
+@{
+    var currentPage = Model.Pagination?.Page ?? 1;
+    var totalPages = Model.Pagination?.TotalPages ?? 1;
+}
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Manage Group Reports
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <!-- Search & Filter Container -->
+            <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-2xl shadow-lg mb-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- Search & Title -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-2xl font-semibold text-gray-800 dark:text-white">Search & Filter</h3>
+                        </div>
+
+                        <form asp-action="SearchReportGroup" method="get" class="flex gap-3">
+                            <div class="relative w-full">
+                                <input type="text" name="reason" value="@ViewBag.reason"
+                                       placeholder="Search by report content, user, reason..."
+                                       class="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-gray-100 dark:bg-zinc-700 border border-gray-300 dark:border-zinc-600 focus:ring-2 focus:ring-blue-500 focus:outline-none text-gray-800 dark:text-white placeholder:text-gray-400 dark:placeholder:text-zinc-400"/>
+                                <i class="bx bx-search-alt absolute left-3 top-2.5 text-lg text-gray-500 dark:text-zinc-300"></i>
+                            </div>
+
+                            <!-- Giữ nguyên các parameters khác -->
+                            <input type="hidden" name="page" value="1" /> <!-- Reset về trang 1 khi search -->
+                            <input type="hidden" name="limit" value="@(ViewBag.Limit ?? 5)" />
+
+                            <button type="submit"
+                                    class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
+                                Search
+                            </button>
+
+                            <a href="@Url.Action("ReportGroup")"
+                               class="p-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg flex items-center justify-center transition"
+                               title="Reset Filters">
+                                <i class="bx bx-refresh text-xl"></i>
+                            </a>
+                        </form>
+                    </div>
+
+                    <!-- Filter Button -->
+                    <div class="flex lg:justify-end items-start pt-6 lg:pt-0">
+                        <button data-target="filterModal"
+                                class="open-modal inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 px-4 rounded-lg transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 13.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 019 17v-3.586L3.293 6.707A1 1 0 013 6V4z"/>
+                            </svg>
+                            Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Customer List Table -->
+            <div
+                class="bg-gradient-to-br from-white to-gray-50 dark:from-zinc-800 dark:to-zinc-900 p-6 rounded-2xl shadow-2xl border border-gray-200 dark:border-zinc-700"
+                style="min-height: 310px;">
+                <div class="flex justify-between items-center mb-6 border-b pb-4 border-gray-200 dark:border-zinc-600">
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2 tracking-tight">
+                        📝 Reported Groups List
+                    </h3>
+                    <form id="paginationForm" method="get" class="flex items-center">
+                        <select name="limit"
+                                class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-gray-800 dark:text-white bg-gray-100 dark:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                onchange="document.getElementById('paginationForm').submit()">
+                            <option value="5" selected="@(Context.Request.Query["limit"] == "5" ? "selected" : null)">
+                                5
+                            </option>
+                            <option value="10" selected="@(Context.Request.Query["limit"] == "10" ? "selected" : null)">
+                                10
+                            </option>
+                            <option value="20" selected="@(Context.Request.Query["limit"] == "20" ? "selected" : null)">
+                                20
+                            </option>
+                            <option value="50" selected="@(Context.Request.Query["limit"] == "50" ? "selected" : null)">
+                                50
+                            </option>
+                            <option value="100"
+                                    selected="@(Context.Request.Query["limit"] == "100" ? "selected" : null)">100
+                            </option>
+                        </select>
+                    </form>
+                </div>
+                <div class="" style="min-height: 350px;">
+                    <table class="w-full border-collapse">
+                        <thead>
+                        <tr class="bg-blue-100 dark:bg-blue-900 text-gray-600 dark:text-gray-300 uppercase text-xs">
+                            <th class="border border-gray-200 px-4 py-2 text-left">ID</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Group Name</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Reporter</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Reason</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Report at</th>
+                            <th class="border border-gray-200 px-4 py-2 text-left">Status</th>
+                            <th class="border border-gray-200 px-4 py-2 text-center">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody class="text-sm text-gray-700 dark:text-gray-300">
+                        @if (Model.ListReports != null && Model.ListReports.Any())
+                        {
+                            @foreach (var report in Model.ListReports)
+                            {
+                                <tr class="hover:bg-gray-100 dark:hover:bg-gray-800">
+                                    <td class="border border-gray-200 px-4 py-2">@report.ReportId</td>
+                                    <td class="border border-gray-200 px-4 py-2 max-w-[200px] truncate whitespace-nowrap overflow-hidden">@report.Group?.Name</td>
+
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        <div class="flex items-center gap-3">
+                                            <img
+                                                src="@(string.IsNullOrEmpty(report.Reporter?.ProfilePicture) ? "/img/avatar_main.jpg" : report.Reporter?.ProfilePicture)"
+                                                class="w-10 h-10 rounded-full border object-cover shadow-sm"/>
+                                            <div>
+                                                <p class="font-semibold text-gray-900 dark:text-white">@report.Reporter?.FullName</p>
+                                                <p class="text-xs text-gray-500 dark:text-gray-400">@report.Reporter?.Email</p>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="border border-gray-200 px-4 py-2 max-w-[200px] truncate whitespace-nowrap overflow-hidden italic"
+                                        title="@report.Reason">
+                                        @report.Reason
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2">@report.CreatedAt?.ToString("dd/MM/yyyy")</td>
+
+                                    <td class="border border-gray-200 px-4 py-2">
+                                        @if (report.Status == "Pending")
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-yellow-800 bg-yellow-100 rounded-full">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                         stroke-width="2"
+                                                         viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                    </svg>
+                                                    Pending
+                                                </span>
+                                        }
+                                        else if (report.Status == "Read")
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                         stroke-width="2"
+                                                         viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M5 13l4 4L19 7"/>
+                                                    </svg>
+                                                    Read
+                                                </span>
+                                        }
+                                        else
+                                        {
+                                            <span
+                                                class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-gray-800 bg-gray-100 rounded-full">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                         stroke-width="2"
+                                                         viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M4 6h16M4 12h16M4 18h16"/>
+                                                    </svg>
+                                                @report.Status
+                                                </span>
+                                        }
+                                    </td>
+                                    <td class="border border-gray-200 px-4 py-2 text-center">
+                                        <div class="relative">
+                                            <button class="px-2 py-1 text-gray-900 dark:text-white focus:outline-none"
+                                                    onclick="toggleDropdown(this)">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <div
+                                                class="absolute hidden mt-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 rounded shadow-lg w-40 z-50"
+                                                style="margin-left: -7rem; top: 1.3rem;">
+                                                <a href="@Url.Action("GroupDetails", "Report", new { id = report.ReportId })"
+                                                   class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-50 dark:hover:text-gray-50
+                                                    hover:bg-gray-100 hover:text-gray-700 hover:font-bold dark:hover:bg-gray-900">View
+                                                    details</a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="h-96">
+                                <!-- 👈 đặt chiều cao để có không gian căn giữa -->
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <div class="flex flex-col justify-center items-center h-full gap-2">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+                                        </svg>
+                                        <p class="text-lg font-medium">No data available</p>
+                                        <p class="text-sm">There is currently no information to display in this
+                                            table.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        <!-- Add more rows as needed -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pt-2">
+                    @if (Model.ListReports.Any())
+                    {
+                        <!-- Pagination -->
+                        <div class="flex justify-end items-center mt-4">
+                            <!-- Nút trước -->
+                            <a href="@Url.Action("ReportGroup", new { page = currentPage - 1, limit = Context.Request.Query["limit"] })"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 hover:text-gray-50 rounded hover:bg-blue-600 dark:hover:text-gray-5 dark:hover:bg-gray-600
+                                @(currentPage <= 1 ? "pointer-events-none opacity-50" : "")">
+                                Prev
+                            </a>
+
+                            <!-- Nút số trang -->
+                            @for (var i = 1; i <= totalPages; i++)
+                            {
+                                <a href="@Url.Action("ReportGroup", new { page = i, limit = Context.Request.Query["limit"] })"
+                                   class="px-4 py-2 mx-1 @(i == currentPage ? "bg-blue-500 text-gray-50 dark:hover:text-gray-50 dark:hover:bg-gray-600 dark:bg-gray-900" : "bg-gray-100 hover:text-gray-50 text-gray-600 dark:hover:text-gray-50 dark:hover:bg-gray-600") rounded hover:bg-blue-600">
+                                    @i
+                                </a>
+                            }
+
+                            <!-- Nút tiếp -->
+                            <a href="@Url.Action("ReportGroup", new { page = currentPage + 1, limit = Context.Request.Query["limit"] })"
+                               class="px-4 py-2 mx-1 bg-gray-100 text-gray-600 hover:text-gray-50 rounded hover:bg-blue-600 dark:hover:text-gray-5 dark:hover:bg-gray-600
+                                @(currentPage >= totalPages ? "pointer-events-none opacity-50" : "")">
+                                Next
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+
+
+<!-- Approve Report Confirmation Modal -->
+<div id="approveReportModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 rounded shadow-lg w-96 p-6">
+        <h2 class="text-xl font-semibold text-green-600">Approve Report Confirmation</h2>
+        <p class="text-gray-700 dark:text-gray-300 mt-2">Are you sure you want to approve this report? This action
+            cannot be undone.</p>
+
+        <!-- Action Buttons -->
+        <div class="mt-6 flex justify-end gap-3">
+            <button class="close-modal px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white dark:text-gray-300 rounded">
+                Cancel
+            </button>
+            <button id="approveReportBtn" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded">
+                Approve
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Report Confirmation Modal -->
+<div id="rejectReportModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden">
+    <div class="bg-gray-50 dark:bg-gray-700 rounded shadow-lg w-96 p-6">
+        <h2 class="text-xl font-semibold text-red-600">Reject Report Confirmation</h2>
+        <p class="text-gray-700 dark:text-gray-300 mt-2">Are you sure you want to reject this report? This action cannot
+            be undone.</p>
+
+        <!-- Action Buttons -->
+        <div class="mt-6 flex justify-end gap-3">
+            <button class="close-modal px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white dark:text-gray-300 rounded">
+                Cancel
+            </button>
+            <button id="rejectReportBtn" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded">
+                Reject
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal bộ lọc nhóm -->
+<div id="filterModal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+    <div
+        class="bg-gray-50 dark:bg-gray-700 w-full max-w-2xl rounded-md shadow-xl relative px-6 py-8 animate-slideDownFade">
+        <!-- Close Button -->
+        <button class="close-modal absolute top-4 right-4 text-gray-400 hover:text-red-500 text-2xl font-bold">
+            ✕
+        </button>
+
+        <!-- Header -->
+        <h2 class="text-2xl font-semibold mb-6 text-gray-800 dark:text-white flex items-center gap-2">
+            <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 13.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 019 17v-3.586L3.293 6.707A1 1 0 013 6V4z"/>
+            </svg>
+            Advanced Filters
+        </h2>
+
+        <!-- Filter Form -->
+        <form asp-action="SearchReportGroup" method="get" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Gender -->
+                <div>
+                    <label for="status" class="block mb-1 text-sm text-gray-600 dark:text-gray-300">Status</label>
+                    <select name="status" id="status"
+                            class="w-full px-4 py-2 border border-gray-300 dark:bg-gray-800 dark:text-white rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="">-- Select --</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Read">Read</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex justify-end gap-3 pt-4">
+                <button type="button"
+                        class="close-modal bg-gray-300 hover:bg-gray-400 text-gray-800 dark:bg-zinc-600 dark:hover:bg-zinc-500 dark:text-white px-4 py-2 rounded-md transition">
+                    Cancel
+                </button>
+                <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-md transition">
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

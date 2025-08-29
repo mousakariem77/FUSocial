@@ -1,0 +1,245 @@
+@model ClientService.DTO.StaffDTO
+@{
+    ViewData["Title"] = "Create Staff - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <div class="py-3 px-3 bg-gray-50  dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Create Staff Account
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <div class="relative bg-gray-50 dark:bg-gray-700 rounded-2xl shadow-lg overflow-hidden py-4">
+                <form asp-action="Create" asp-controller="Staff" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="IsActive" value="true">
+
+                    <!-- Avatar ở trên cùng toàn chiều ngang -->
+                    <div class="w-full flex justify-center mb-6 px-8">
+                        <div class="relative w-24 h-24">
+                            <img id="avatar-preview-staff" src="/img/avatar_main.jpg"
+                                 class="w-full h-full rounded-full border-4 border-primary object-cover shadow-sm">
+                            <label for="avatar-upload-staff"
+                                   class="absolute bottom-0 right-0 primary primary-hover text-white p-1.5 rounded-full cursor-pointer shadow-md">
+                                <i class="bx bx-camera text-sm"></i>
+                            </label>
+                            <input type="file" id="avatar-upload-staff" asp-for="File" class="hidden" accept="image/*">
+                        </div>
+                    </div>
+
+                    <!-- Form nhập liệu chia 2 cột -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 px-8">
+                        <!-- Full Name -->
+                        <div>
+                            <label for="FullName" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Full
+                                Name</label>
+                            <input type="text" id="FullName" asp-for="FullName" placeholder="Enter full name"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   required>
+                            <span asp-validation-for="FullName" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Username -->
+                        <div>
+                            <label for="Username"
+                                   class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Username</label>
+                            <input type="text" id="Username" asp-for="Username" placeholder="Enter username"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   required>
+                            <span asp-validation-for="Username" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Email -->
+                        <div>
+                            <label for="Email"
+                                   class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Email</label>
+                            <input type="email" id="Email" asp-for="Email" placeholder="Enter email"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   required>
+                            <span asp-validation-for="Email" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div>
+                            <label for="PhoneNumber" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Phone
+                                Number</label>
+                            <input type="tel" id="PhoneNumber" asp-for="PhoneNumber" placeholder="Enter phone number"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   required>
+                            <span asp-validation-for="PhoneNumber" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Date of Birth -->
+                        <div>
+                            <label for="DateOfBirth" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Date
+                                of
+                                Birth</label>
+                            <input type="date" id="DateOfBirth" asp-for="DateOfBirth"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   required>
+                            <span asp-validation-for="DateOfBirth" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Gender -->
+                        <div>
+                            <label for="Gender"
+                                   class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Gender</label>
+                            <div class="relative w-full">
+                                <select id="Gender" asp-for="Gender"
+                                        class="w-full pl-3 pr-10 py-3 text-sm dark:bg-gray-800 dark:text-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none">
+                                    <option value="">- Select gender -</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <!-- Arrow icon -->
+                                <div
+                                    class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Gender" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Location -->
+                        <div>
+                            <label for="Location"
+                                   class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Location</label>
+                            <input type="text" id="Location" asp-for="Location" placeholder="Enter address"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm">
+                            <span asp-validation-for="Location" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Role -->
+                        <div>
+                            <label for="Role"
+                                   class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Role</label>
+                            <div class="relative w-full">
+                                <select id="Role" asp-for="Role"
+                                        class="w-full pl-3 dark:bg-gray-800 dark:text-white pr-10 py-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none">
+                                    <option value="">- Select Role -</option>
+                                    <option value="Admin">Admin</option>
+                                    <option value="Staff_Content">Staff Content</option>
+                                    <option value="Staff_Event">Staff Event</option>
+                                </select>
+                                <!-- Arrow icon -->
+                                <div
+                                    class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Role" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="relative">
+                            <label for="Password"
+                                   class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Password</label>
+                            <input type="password" id="Password" asp-for="Password"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   placeholder="••••••••"/>
+                            <button type="button" onclick="togglePasswordVisibility('Password', 'password-eye-staff')"
+                                    class="absolute top-2 right-3 text-gray-500 text-primary-hover" tabindex="-1">
+                                <i id="password-eye-staff" class="bx bx-hide mt-11"></i>
+                            </button>
+                            <div class="flex items-center mt-1 gap-2">
+                                <div id="password-strength" class="w-full h-2 bg-gray-200 rounded-full">
+                                    <div id="password-strength-bar-staff" class="h-full rounded-full"></div>
+                                </div>
+                                <div id="password-strength-text-staff" class="text-sm font-semibold"></div>
+                            </div>
+                            <span asp-validation-for="Password" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="relative">
+                            <label for="confirm-password"
+                                   class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Confirm
+                                Password</label>
+                            <input type="password" id="confirm-password" asp-for="ConfirmPassword"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   placeholder="••••••••"/>
+                            <button type="button"
+                                    onclick="togglePasswordVisibility('confirm-password', 'password-eye-confirm-staff')"
+                                    class="absolute top-2 right-3 text-gray-500 text-primary-hover" tabindex="-1">
+                                <i id="password-eye-confirm-staff" class="bx bx-hide mt-11"></i>
+                            </button>
+                            <span asp-validation-for="ConfirmPassword" class="text-red-500 text-sm"></span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="mt-6 text-center px-8">
+                        <button type="submit"
+                                class="open-modal w-full bg-blue-500 dark:bg-gray-900 text-gray-50 font-semibold py-3 
+                                rounded-lg hover:bg-blue-600 dark:hover:bg-gray-800 transition flex items-center justify-center gap-2">
+                            <i class="bx bx-plus"></i>
+                            Create Account
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const success = '@TempData["Success"]';
+            const successMsg = '@TempData["SuccessMessage"]';
+            const redirectUrl = '@TempData["RedirectUrl"]';
+            const error = '@TempData["Error"]';
+            const errorMsg = '@TempData["ErrorMessage"]';
+
+            if (success === "true") {
+                showSuccessModal({
+                    title: successMsg,
+                    message: successMsg,
+                    redirectUrl: redirectUrl
+                });
+            }
+
+            if (error === "true") {
+                showFailureModal({
+                    title: errorMsg,
+                    message: errorMsg
+                });
+            }
+        });
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+
+<script src="~/js/password.js"></script>
+<script>
+    setupPasswordStrength('Password', 'password-strength-bar-staff', 'password-strength-text-staff');
+
+    document.getElementById("avatar-upload-staff").addEventListener("change", function (event) {
+        const file = event.target.files[0];
+        if (file) {
+            const preview = document.getElementById("avatar-preview-staff");
+            preview.src = URL.createObjectURL(file);
+        }
+    });
+</script>
+

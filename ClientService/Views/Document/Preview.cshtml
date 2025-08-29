@@ -1,0 +1,41 @@
+﻿@using System.Net
+@model ClientService.DTO.DocumentDTO
+@{
+    Layout = "~/Views/Shared/_LayoutEmpty.cshtml";
+    var fileUrl = ViewBag.FileUrl as string ?? "";
+    var fileType = (ViewBag.FileType as string ?? "").ToLower();
+    var encodedUrl = WebUtility.UrlEncode(fileUrl);
+    var officeUrl = $"https://view.officeapps.live.com/op/view.aspx?src={encodedUrl}";
+}
+
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css"/>
+
+<div class="flex h-screen bg-gray-100">
+    <div class="flex flex-col w-full h-full">
+        <div class="bg-white shadow px-6 py-4 border-b">
+            <h1 class="text-xl font-semibold text-gray-800">📄 Preview Document: @Model.Title</h1>
+        </div>
+
+        <div class="flex-grow overflow-hidden">
+            @if (fileType == "pdf")
+            {
+                <iframe src="@fileUrl" class="w-full h-full border-0" title="PDF Preview"></iframe>
+            }
+            else if (fileType == "docx" || fileType == "pptx" || fileType == "xlsx")
+            {
+                <iframe src="@officeUrl" class="w-full h-full border-0" title="Office Preview"></iframe>
+            }
+            else
+            {
+                <div class="flex flex-col items-center justify-center h-full text-center px-4">
+                    <p class="text-red-500 text-lg font-semibold">❌ Preview not supported for this file type.</p>
+                    <a href="@fileUrl" target="_blank"
+                       class="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded shadow">
+                        🔗 Open or Download File
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

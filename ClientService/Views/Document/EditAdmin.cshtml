@@ -1,0 +1,417 @@
+﻿@model ClientService.DTO.DocumentDTO
+
+@{
+    ViewData["Title"] = "Edit Document - Admin";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+<script src="~/js/site.js"></script>
+
+<div
+    class="flex flex-col lg:flex-row h-screen bg-gradient-to-r from-indigo-100 via-indigo-300 to-indigo-200 dark:bg-none dark:bg-gray-900">
+    <main class="flex-1 overflow-y-auto">
+        <!-- Header -->
+        <div class="py-3 px-3 bg-gray-50 dark:bg-zinc-800 shadow-sm mt-16">
+            <h4 class="text-lg font-bold tracking-wide text-gray-800 dark:text-white uppercase">
+                Edit Document Details
+            </h4>
+        </div>
+
+        <div class="p-3 pb-3">
+            <!-- Back button -->
+            <div class="flex items-center justify-between mb-4">
+                <a asp-controller="Document" asp-action="IndexAdmin"
+                   class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-white bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-full shadow hover:bg-gray-200 hover:shadow-md hover:-translate-x-1 transition-transform duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Back</span>
+                </a>
+            </div>
+
+            <!-- Main Form Container -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden py-4">
+                <form asp-action="EditAdmin" asp-route-id="@Model.DocumentId" method="post"
+                      enctype="multipart/form-data">
+                    <input type="hidden" asp-for="DocumentId"/>
+                    <input type="hidden" asp-for="UserId"/>
+                    <input type="hidden" asp-for="FilePath"/>
+                    <input type="hidden" asp-for="FileType"/>
+                    <input type="hidden" asp-for="Status"/>
+                    <input type="hidden" asp-for="CreatedAt"/>
+                    <input type="hidden" asp-for="UpdatedAt"/>
+                    <input type="hidden" asp-for="DeletedBy"/>
+                    <input type="hidden" asp-for="DownloadCount"/>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 px-8">
+
+                        <!-- Mã Tài Liệu (hidden) -->
+                        <input type="hidden" id="DocumentId" name="DocumentId" value="@Guid.NewGuid()"/>
+
+
+                        <!-- Tiêu đề tài liệu -->
+                        <div class="w-full">
+                            <label for="Title" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                Document
+                                title
+                            </label>
+                            <input type="text"
+                                   class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                   id="Title" name="Title" value="@Model?.Title" placeholder="Enter title" required/>
+                        </div>
+
+                        <!-- Môn học -->
+                        <div class="grid grid-cols-1">
+                            <label for="SubjectId"
+                                   class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Subject</label>
+                            <div class="relative w-full">
+                                <select asp-for="SubjectId"
+                                        class="w-full pl-3 pr-10 py-3 text-sm dark:bg-gray-800 dark:text-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none shadow-sm appearance-none">
+                                    @if (ViewBag.Subjects == null || ((IEnumerable<dynamic>)ViewBag.Subjects).Cast<object>().Count() == 0)
+                                    {
+                                        <option value="">- Select subject -</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="">- Select subject -</option>
+                                        foreach (var subject in ViewBag.Subjects)
+                                        {
+                                            <option value="@subject.SubjectId"
+                                                    selected="@(subject.SubjectId == Model.SubjectId)">
+                                                @subject.SubjectName
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                                <!-- Arrow icon -->
+                                <div
+                                    class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mô tả -->
+                        <div class="md:col-span-2">
+                            <label for="Description"
+                                   class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Description</label>
+                            <textarea
+                                class="dark:bg-gray-800 dark:text-white w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                id="Description" name="Description" rows="4"
+                                placeholder="Enter document description">@Model?.Description</textarea>
+                        </div>
+
+                        <!-- Tải lên tài liệu -->
+                        <div class="w-full">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Upload File
+                            </label>
+
+                            <div id="dropzone"
+                                 class="flex flex-col items-center justify-center w-full px-4 py-10 border-2 border-dashed border-gray-300 dark:border-zinc-600 rounded-lg bg-white dark:bg-zinc-800 cursor-pointer
+                            hover:border-green-500 transition group text-center"
+                                 onclick="document.getElementById('File').click()"
+                                 ondragover="event.preventDefault()"
+                                 ondrop="handleDrop(event)">
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     class="w-10 h-10 mb-3 text-gray-400 group-hover:text-green-500 transition"
+                                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M4 4v16h16V4H4zm4 10l4-4 4 4m-4-4v8"/>
+                                </svg>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                    <span
+                                        class="font-semibold text-green-600 group-hover:underline">Click to upload</span>
+                                    or drag & drop
+                                </p>
+                                <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                                    Only .pdf, .docx, etc. are
+                                    allowed
+                                </p>
+                                <p id="file-name" class="mt-3 text-lg text-green-600 font-medium hidden"></p>
+
+                                <!-- Hidden file input -->
+                                <input type="file" id="File" name="File" accept=".pdf,.doc,.docx,.txt"
+                                       onchange="updateFileType()" class="hidden"/>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 px-8">
+                            <div>
+                                <label for="Title" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                    File Type
+                                </label>
+                                <input type="text"
+                                       class="dark:bg-gray-800 dark:text-white w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 shadow-sm"
+                                       id="FileType" name="FileType" value="@Model?.FileType" readonly/>
+                            </div>
+                            <div>
+                                <label for="Title" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                                    Visibility
+                                </label>
+                                <div class="relative">
+                                    <select asp-for="Visibility"
+                                            class="w-full pl-3 pr-10 py-3 text-sm border border-gray-300 rounded shadow-sm focus:ring-2 focus:ring-yellow-400 focus:outline-none appearance-none">
+                                        @{
+                                            var visibilities = new List<string> { "Public", "Private", "Restricted" };
+                                        }
+                                        @foreach (var visibility in visibilities)
+                                        {
+                                            <option value="@visibility" selected="@(Model.Visibility == visibility)">
+                                                @visibility
+                                            </option>
+                                        }
+                                    </select>
+                                    <div
+                                        class="pointer-events-none absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <!-- Save button -->
+                    <div class="flex justify-end gap-4 pt-6 mr-6">
+                        <button type="submit"
+                                class="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition shadow">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- File Preview Modal -->
+<div id="filePreviewModal"
+     class="modal fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center hidden z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center gap-2">
+                <i class="bx bx-file text-blue-500"></i>File Preview
+            </h3>
+            <button onclick="closePreviewModal()" class="text-gray-500 hover:text-red-500 text-2xl">
+                <i class="bx bx-x"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-0" style="min-height: 400px; max-height: 70vh; overflow-y: auto;">
+            <div id="previewContent" class="flex items-center justify-center h-full min-h-[400px]">
+                <div class="text-center">
+                    <div
+                        class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto"></div>
+                    <p class="mt-3 text-gray-600 dark:text-gray-400">Loading preview...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div
+            class="flex items-center justify-between p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700">
+            <div class="text-sm text-gray-600 dark:text-gray-400" id="fileInfo"></div>
+            <div class="flex gap-2">
+                <button onclick="closePreviewModal()"
+                        class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                    <i class="bx bx-x mr-1"></i>Close
+                </button>
+                <a id="downloadBtn" href="#" target="_blank"
+                   class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">
+                    <i class="bx bx-download mr-1"></i>Download
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const success = '@TempData["Success"]';
+            const successMsg = '@TempData["SuccessMessage"]';
+            const redirectUrl = '@TempData["RedirectUrl"]';
+            const error = '@TempData["Error"]';
+            const errorMsg = '@TempData["ErrorMessage"]';
+
+            if (success === "true") {
+                showSuccessModal({
+                    title: successMsg,
+                    message: successMsg,
+                    redirectUrl: redirectUrl
+                });
+            }
+
+            if (error === "true") {
+                showFailureModal({
+                    title: errorMsg,
+                    message: errorMsg
+                });
+            }
+        });
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+
+<script>
+    function updateFileType() {
+        const fileInput = document.getElementById('File');
+        const fileNameLabel = document.getElementById('file-name');
+        if (fileInput.files.length > 0) {
+            fileNameLabel.textContent = fileInput.files[0].name;
+        } else {
+            fileNameLabel.textContent = "Choose a file...";
+        }
+    }
+
+    function updateFileType() {
+        const fileInput = document.getElementById('File');
+        const fileTypeInput = document.getElementById('FileType');
+        const fileNameDisplay = document.getElementById('file-name');
+
+        if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            const fileName = file.name;
+            const extension = fileName.split('.').pop().toLowerCase();
+
+            // Danh sách phần mở rộng & loại file (giữ nguyên như bạn làm)
+            const fileTypes = {
+                // Tài liệu văn phòng
+                'pdf': 'PDF Document',
+                'doc': 'Word Document',
+                'docx': 'Word Document',
+                'xls': 'Excel Document',
+                'xlsx': 'Excel Document',
+                'ppt': 'PowerPoint Document',
+                'pptx': 'PowerPoint Document',
+                'odt': 'OpenDocument Text',
+                'ods': 'OpenDocument Spreadsheet',
+                'odp': 'OpenDocument Presentation',
+                'txt': 'Text Document',
+                'rtf': 'Rich Text Format',
+                'csv': 'CSV Document',
+
+                // Hình ảnh
+                'jpg': 'JPEG Image',
+                'jpeg': 'JPEG Image',
+                'png': 'PNG Image',
+                'gif': 'GIF Image',
+                'bmp': 'Bitmap Image',
+                'svg': 'SVG Image',
+                'webp': 'WebP Image',
+                'tiff': 'TIFF Image',
+                'tif': 'TIFF Image',
+                'ico': 'Icon File',
+                'psd': 'Photoshop Document',
+                'ai': 'Adobe Illustrator Document',
+
+                // Âm thanh
+                'mp3': 'MP3 Audio',
+                'wav': 'WAV Audio',
+                'ogg': 'OGG Audio',
+                'aac': 'AAC Audio',
+                'flac': 'FLAC Audio',
+                'm4a': 'M4A Audio',
+                'wma': 'WMA Audio',
+
+                // Video
+                'mp4': 'MP4 Video',
+                'avi': 'AVI Video',
+                'mov': 'QuickTime Video',
+                'wmv': 'Windows Media Video',
+                'mkv': 'Matroska Video',
+                'flv': 'Flash Video',
+                'webm': 'WebM Video',
+                'm4v': 'M4V Video',
+
+                // Nén
+                'zip': 'ZIP Archive',
+                'rar': 'RAR Archive',
+                '7z': '7Z Archive',
+                'tar': 'TAR Archive',
+                'gz': 'GZIP Archive',
+                'bz2': 'BZIP2 Archive',
+
+                // Web
+                'html': 'HTML Document',
+                'htm': 'HTML Document',
+                'css': 'CSS Document',
+                'js': 'JavaScript Document',
+                'json': 'JSON Document',
+                'xml': 'XML Document',
+
+                // Mã nguồn
+                'c': 'C Source Code',
+                'cpp': 'C++ Source Code',
+                'h': 'C/C++ Header',
+                'java': 'Java Source Code',
+                'py': 'Python Source Code',
+                'cs': 'C# Source Code',
+                'php': 'PHP Source Code',
+                'rb': 'Ruby Source Code',
+                'go': 'Go Source Code',
+                'swift': 'Swift Source Code',
+                'ts': 'TypeScript Source Code',
+                'jsx': 'React JSX Source Code',
+                'tsx': 'React TypeScript Source Code',
+
+                // Thiết kế
+                'dwg': 'AutoCAD Drawing',
+                'dxf': 'AutoCAD DXF File',
+                'skp': 'SketchUp Document',
+
+                // Font
+                'ttf': 'TrueType Font',
+                'otf': 'OpenType Font',
+                'woff': 'Web Open Font Format',
+                'woff2': 'Web Open Font Format 2',
+
+                // Cơ sở dữ liệu
+                'sql': 'SQL Database',
+                'db': 'Database File',
+                'accdb': 'Access Database',
+                'mdb': 'Access Database',
+
+                // Email
+                'eml': 'Email Message',
+                'msg': 'Outlook Message',
+
+                // Thực thi
+                'exe': 'Executable File',
+                'dll': 'Dynamic Link Library',
+                'apk': 'Android Package',
+                'app': 'macOS Application',
+                'dmg': 'macOS Disk Image',
+                'deb': 'Debian Package',
+                'rpm': 'Red Hat Package'
+            };
+
+            // Xác định loại file
+            fileTypeInput.value = fileTypes[extension] ?? extension.toUpperCase() + ' File';
+
+            // Hiển thị tên file đã chọn
+            fileNameDisplay.textContent = `📎 Selected: ${file.name}`;
+            fileNameDisplay.classList.remove("hidden");
+        } else {
+            fileTypeInput.value = '';
+            fileNameDisplay.textContent = '';
+            fileNameDisplay.classList.add("hidden");
+        }
+    }
+
+</script>

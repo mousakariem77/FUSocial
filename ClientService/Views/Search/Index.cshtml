@@ -1,0 +1,1745 @@
+﻿@using System.Text.Json
+@model ClientService.DTO.SearchViewModel
+
+@{
+    ViewData["Title"] = "Search Results";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link rel="stylesheet" href="~/css/site.css"/>
+<link rel="stylesheet" href="~/tailwind/build/tailwind.css">
+<link rel="stylesheet" href="~/fonts/boxicons.css"/>
+
+@{
+    var tmp = new[] { "/img/avatar.jpg", "/img/demo.jpg", "/img/bg.jpg", "/img/avatar.jpg", "/img/demo.jpg", "/img/bg.jpg" };
+    var tmpJson = JsonSerializer.Serialize(tmp);
+}
+
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header Section -->
+        <div class="mb-8">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-800 mb-2 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                    Smart Search
+                </h1>
+                <p class="text-gray-600">Easily discover users and posts</p>
+            </div>
+
+            <!-- Enhanced Search Form -->
+            <div class="max-w-4xl mx-auto mb-8">
+                <form asp-action="Index" method="get" class="relative">
+                    <div class="flex flex-col md:flex-row gap-2 w-full">
+                        <!-- Main Search Input -->
+                        <div class="relative flex-1">
+                            <input type="text"
+                                   name="keyword"
+                                   value="@Model.Keyword"
+                                   id="searchInput"
+                                   class="w-full pl-4 pr-10 bg-white text-gray-800 shadow
+                                  focus:outline-none focus:ring-2 focus:ring-green-500
+                                  transition duration-200 rounded-xl text-base sm:text-sm h-12"
+                                   placeholder="Search for users, posts...">
+                        </div>
+
+                        <!-- Search Button -->
+                        <button type="submit"
+                                class="w-full sm:w-auto px-4 py-2 sm:px-8 sm:py-4
+                               primary primary-hover text-white font-semibold
+                               rounded-xl transition-all duration-300 transform hover:scale-105
+                               shadow-md hover:shadow-lg flex items-center justify-center">
+                            <i class="bx bx-search mr-2 text-lg sm:text-xl"></i>
+                            <span class="text-base sm:text-sm">Search</span>
+                        </button>
+                    </div>
+
+                    <!-- Live Search Results -->
+                    <div id="liveSearchResults"
+                         class="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl
+                        border border-gray-200 z-50 hidden max-h-96 overflow-y-auto">
+                        <!-- Results will be populated here -->
+                    </div>
+                </form>
+
+            </div>
+
+            <!-- Error Message -->
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="max-w-4xl mx-auto mb-6">
+                    <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-r-xl shadow-md"
+                         role="alert">
+                        <div class="flex items-center">
+                            <i class="bx bx-error-circle text-2xl mr-3"></i>
+                            <p class="font-medium">@ViewBag.Error</p>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Empty State -->
+            @if (string.IsNullOrEmpty(Model.Keyword))
+            {
+                <div class="text-center py-16">
+                    <div class="relative inline-block">
+                        <div
+                            class="w-24 h-24 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center mb-6 mx-auto shadow-lg">
+                            <i class="bx bx-search text-4xl text-white"></i>
+                        </div>
+                        <div
+                            class="absolute -bottom-2 -right-2 w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center shadow-md">
+                            <i class="bx bx-star text-white text-sm"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-700 mb-2">Start Searching</h3>
+                    <p class="text-gray-500 text-lg max-w-md mx-auto">Enter keywords to discover interesting users and
+                        posts</p>
+                </div>
+            }
+            else if (Model.Users.Count == 0 && Model.Post.Count == 0)
+            {
+                <div class="text-center py-16">
+                    <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+                        <i class="bx bx-sad text-4xl text-gray-400"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold text-gray-600 mb-2">No results found</h3>
+                    <p class="text-gray-500 text-lg">No results for the keyword <span
+                            class="font-semibold text-blue-600">"@Model.Keyword"</span></p>
+                    <p class="text-gray-400 mt-2">Try using a different keyword or check your spelling</p>
+                </div>
+            }
+        </div>
+
+        <!-- Results Section -->
+        @if (Model.Users.Count > 0 || Model.Post.Count > 0)
+        {
+            <!-- Results Summary -->
+            <div class="mb-8 text-center">
+                <div class="inline-flex items-center bg-white rounded-full px-6 py-3 shadow-lg border border-gray-200">
+                    <span class="text-gray-600">Found</span>
+                    <span class="mx-2 px-3 py-1 bg-blue-100 text-blue-700 font-semibold rounded-full text-sm">
+                        @(Model.Users.Count + Model.Post.Count) results
+                    </span>
+                    <span class="text-gray-600">for keyword</span>
+                    <span class="ml-2 font-semibold text-gray-800">"@Model.Keyword"</span>
+                </div>
+            </div>
+
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Users Results -->
+                <!-- Users Results section with friend status indicators -->
+                <div class="lg:col-span-4">
+                    <div class="sticky top-8">
+                        <div class="bg-white rounded-lg shadow-xl border border-gray-100 overflow-hidden">
+                            <div class="primary p-4 text-white">
+                                <h2 class="text-2xl font-bold flex items-center">
+                                    <i class="bx bx-user mr-3 text-3xl"></i>
+                                    Users
+                                    <span class="ml-auto bg-white/20 px-3 py-1 rounded-full text-sm font-medium">
+                            @Model.Users.Count
+                        </span>
+                                </h2>
+                            </div>
+
+                            <div class="max-h-96 overflow-y-auto">
+                                @if (Model.Users.Count > 0)
+                                {
+                                    <div class="p-2">
+                                        @foreach (var user in Model.Users)
+                                        {
+                                            <div
+                                                class="flex items-center p-4 hover:bg-gray-50 rounded-2xl transition-all duration-300 cursor-pointer group border border-transparent hover:border-gray-200 mx-2 mb-2">
+                                                <!-- Avatar with Friend Status Indicator -->
+                                                <div class="relative flex-shrink-0 mr-4">
+                                                    @if (!string.IsNullOrEmpty(user.ProfilePicture))
+                                                    {
+                                                        <img src="@user.ProfilePicture"
+                                                             alt="@user.FullName"
+                                                             class="w-14 h-14 rounded-full object-cover border-3 border-white shadow-lg group-hover:shadow-xl transition-shadow ring-2 ring-gray-100">
+                                                    }
+                                                    else
+                                                    {
+                                                        <div
+                                                            class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow ring-2 ring-gray-100">
+                                                            <i class="bx bx-user text-2xl text-white"></i>
+                                                        </div>
+                                                    }
+                                                    <!-- Alumni Badge -->
+                                                    @if (user.IsAlumni == true)
+                                                    {
+                                                        <div
+                                                            class="absolute -bottom-1 -right-1 w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center shadow-md">
+                                                            <i class="bx bx-medal text-xs text-white"></i>
+                                                        </div>
+                                                    }
+                                                </div>
+
+                                                <!-- User Info -->
+                                                <div class="flex-1 min-w-0">
+                                                    <div class="flex justify-between">
+                                                        <div>
+                                                            <a asp-action="Profile" asp-controller="User"
+                                                               asp-route-id="@user.UserId"
+                                                               class="block font-semibold text-gray-800 hover:text-blue-600 transition-colors truncate group-hover:text-blue-600">
+                                                                @user.FullName
+                                                            </a>
+                                                            <p class="text-sm text-gray-500 truncate">@@@user.Username</p>
+                                                        </div>
+                                                        <!-- Status Badges -->
+                                                        <div class="flex items-center space-x-2 mt-1">
+                                                            @if (user.IsFriend)
+                                                            {
+                                                                <span
+                                                                    class="inline-flex items-center px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded-full">
+                                                                    Friends
+                                                                </span>
+                                                            }
+                                                            else if (user.FriendStatus == "Pending")
+                                                            {
+                                                                <span
+                                                                    class="inline-flex items-center px-2 py-1 text-xs font-medium text-orange-700 bg-orange-100 rounded-full">
+                                                                    Pending
+                                                                </span>
+                                                            }
+
+                                                            @if (user.IsAlumni == true)
+                                                            {
+                                                                <span
+                                                                    class="inline-flex items-center px-2 py-1 text-xs font-medium text-yellow-700 bg-yellow-100 rounded-full">
+                                                                    Alumni
+                                                                </span>
+                                                            }
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Posts Results -->
+                <div class="lg:col-span-8">
+                    <div class="space-y-6">
+                        <div class="primary p-3 rounded-lg text-white shadow-xl">
+                            <h2 class="text-2xl font-bold flex items-center">
+                                <i class="bx bx-news mr-3 text-3xl"></i>
+                                Posts
+                                <span class="ml-auto bg-white/20 px-3 py-1 rounded-full text-sm font-medium">
+                        @Model.Post.Count
+                    </span>
+                            </h2>
+                        </div>
+
+                        @if (Model != null && Model.Post != null && Model.Post.Any())
+                        {
+                            foreach (var post in Model.Post)
+                            {
+                                <article class="bg-white border border-gray-200 rounded-md shadow p-4 mb-7"
+                                         data-post-id="@post.PostId">
+                                    <!-- Post Header -->
+                                    <header class="flex items-center justify-between mb-4">
+                                        <!-- Avatar and user info -->
+                                        <div class="flex items-center space-x-4">
+                                            <a asp-controller="User" asp-action="Profile" asp-route-id="@post.UserId"
+                                               class="block hover:opacity-80 transition-opacity duration-200">
+                                                <img src="@(post.UserProfilePicture ?? "/img/avatar_main.jpg")"
+                                                     alt="Avatar"
+                                                     class="w-11 h-11 rounded-full object-cover border-2 border-gray-300 shadow-md ring-2 ring-white hover:shadow-md hover:scale-105 transition-all duration-200 cursor-pointer">
+                                            </a>
+                                            <div>
+                                                <h3 class="text-base font-semibold text-gray-800 leading-tight">
+                                                    @(post.UserFullName ?? "User")
+                                                </h3>
+                                                <div class="flex items-center text-sm text-gray-500 space-x-3 mt-0.5">
+
+                                                    <span class="access-indicator flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium
+                                        @(post.AccessModifier == "Public" ? "bg-green-100 text-green-700" :
+                                                                                                         post.AccessModifier == "Friends" ? "bg-blue-100 text-blue-700" :
+                                                                                                         "bg-gray-100 text-gray-700")">
+                                                        @if (post.AccessModifier == "Public")
+                                                        {
+                                                            <span>🌍 Public</span>
+                                                        }
+                                                        else if (post.AccessModifier == "Friends")
+                                                        {
+                                                            <span>👥 Friends</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>🔒 Only Me</span>
+                                                        }
+                                                    </span>
+                                                    <span>
+                                                        @((DateTime.Now - post.CreatedAt).TotalHours < 24
+                                                            ? $"{Math.Floor((DateTime.Now - post.CreatedAt).TotalHours)} hours ago"
+                                                            : post.CreatedAt.ToString("dd/MM/yyyy"))
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Dropdown Menu -->
+                                        <div class="relative ml-auto">
+                                            <button class="text-gray-600 hover:text-black focus:outline-none mr-5"
+                                                    onclick="toggleDropdown(this)">
+                                                <i class="bx bx-dots-vertical-rounded"></i>
+                                            </button>
+                                            <!-- Dropdown -->
+                                            <div
+                                                class="chat-dropdown absolute hidden mt-2 right-0 z-50 w-44 translate-x-2 rounded bg-white shadow-xl ring-1 ring-gray-200 transition-all">
+                                                @if (post.UserId == Model.User?.UserId)
+                                                {
+                                                    <!-- Owner options -->
+                                                    <button data-target="editPostModal" data-post-id="@post.PostId"
+                                                            class="open-modal flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                                                        <i class="bx bx-edit text-base"></i>
+                                                        <span>Edit Post</span>
+                                                    </button>
+                                                    <button data-target="deletePostModal" data-post-id="@post.PostId"
+                                                            class="open-modal flex items-center gap-2 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                                                        <i class="bx bx-trash text-base"></i>
+                                                        <span>Delete Post</span>
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <!-- Non-owner options -->
+                                                    <button data-target="reportPostModal" data-post-id="@post.PostId"
+                                                            class="open-modal flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
+                                                        <i class="bx bx-flag text-base"></i>
+                                                        <span>Report Post</span>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    </header>
+
+                                    <!-- Post Content -->
+                                    <div class="mb-4">
+                                        @if (post.Event != null && !post.Event.IsDelete)
+                                        {
+                                            <!-- Event Post Content -->
+                                            @if (!string.IsNullOrEmpty(post.CustomContent))
+                                            {
+                                                <p class="text-gray-800 mb-4">@post.CustomContent</p>
+                                            }
+
+                                            <div
+                                                class="bg-white rounded shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col">
+                                                <!-- Event Image -->
+                                                @if (!string.IsNullOrEmpty(post.Event.MediaUrl))
+                                                {
+                                                    <div class="w-full h-40 overflow-hidden">
+                                                        <img src="@post.Event.MediaUrl" alt="event cover"
+                                                             class="w-full h-full object-cover object-center">
+                                                    </div>
+                                                }
+
+                                                <!-- Event Content -->
+                                                <div class="p-4 flex flex-col flex-grow">
+                                                    <!-- Title + Type -->
+                                                    <div class="flex justify-between items-start mb-2">
+                                                        <h2 class="text-base font-semibold text-gray-800 leading-snug line-clamp-2">
+                                                            @post.Event.Name
+                                                        </h2>
+                                                        @if (!string.IsNullOrEmpty(post.Event.Type))
+                                                        {
+                                                            <span
+                                                                class="text-xs primary text-white px-2 py-0.5 rounded-full whitespace-nowrap">
+                                                                @post.Event.Type
+                                                            </span>
+                                                        }
+                                                    </div>
+
+                                                    <!-- Description -->
+                                                    @if (!string.IsNullOrEmpty(post.Event.Description))
+                                                    {
+                                                        <p class="text-sm text-gray-600 mb-3 line-clamp-[2.5] leading-relaxed">
+                                                            @post.Event.Description
+                                                        </p>
+                                                    }
+
+                                                    <!-- Location & Date -->
+                                                    <div
+                                                        class="flex justify-between text-gray-500 text-xs mt-auto mb-3">
+                                                        @if (!string.IsNullOrEmpty(post.Event.Location))
+                                                        {
+                                                            <span>📍 @post.Event.Location</span>
+                                                        }
+                                                        @if (post.Event.StartDate.HasValue)
+                                                        {
+                                                            <span>📅 @post.Event.StartDate.Value.ToString("dd/MM/yyyy")</span>
+                                                        }
+                                                    </div>
+
+                                                    <!-- Action Buttons -->
+                                                    <div class="flex items-center gap-2 mt-auto">
+                                                        <a asp-action="DetailsUser" asp-controller="Event"
+                                                           asp-route-id="@post.Event.EventId"
+                                                           class="flex-1 primary primary-hover text-white py-2 rounded text-center text-sm font-medium transition">
+                                                            🔎 View Details
+                                                        </a>
+                                                        <a asp-controller="Event" asp-action="ShareEvent"
+                                                           asp-route-eventId="@post.Event.EventId"
+                                                           class="w-10 h-10 bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 rounded-md flex items-center justify-center transition"
+                                                           title="Share Event">
+                                                            🔗
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        else if (post.Document != null && post.Document.IsDeleted == false)
+                                        {
+                                            <!-- Document Post Content -->
+                                            @if (!string.IsNullOrEmpty(post.CustomContent))
+                                            {
+                                                <p class="text-gray-800 mb-4">@post.CustomContent</p>
+                                            }
+
+                                            <div
+                                                class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100">
+                                                <!-- Document Header with Dynamic Colors -->
+                                                @{
+                                                    var (bgGradient, iconColor, fileIcon) = post.Document.FileType.ToLower() switch
+                                                    {
+                                                        "pdf" => ("from-red-500 to-red-600", "text-red-100", "bx-file-pdf"),
+                                                        "doc" or "docx" => ("from-blue-500 to-blue-600", "text-blue-100", "bx-file-doc"),
+                                                        "xls" or "xlsx" => ("from-green-500 to-green-600", "text-green-100", "bx-spreadsheet"),
+                                                        "ppt" or "pptx" => ("from-orange-500 to-orange-600", "text-orange-100", "bx-slideshow"),
+                                                        "jpg" or "jpeg" or "png" or "gif" => ("from-purple-500 to-purple-600", "text-purple-100", "bx-image"),
+                                                        "mp4" or "avi" or "mov" => ("from-pink-500 to-pink-600", "text-pink-100", "bx-video"),
+                                                        "zip" or "rar" => ("from-yellow-500 to-yellow-600", "text-yellow-100", "bx-archive"),
+                                                        _ => ("from-gray-500 to-gray-600", "text-gray-100", "bx-file")
+                                                    };
+                                                }
+
+                                                <div
+                                                    class="relative h-32 bg-gradient-to-br @bgGradient flex items-center justify-center">
+                                                    <!-- Large File Icon -->
+                                                    <div class="text-center">
+                                                        <i class="bx @fileIcon text-5xl @iconColor mb-2"></i>
+                                                        <div
+                                                            class="text-white text-xs font-medium uppercase tracking-wider">
+                                                            @post.Document.FileType
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- FUDoc Badge -->
+                                                    <div class="absolute top-3 left-3">
+                                                        <span
+                                                            class="bg-white/20 backdrop-blur-sm text-white text-xs font-bold px-2 py-1 rounded-full">
+                                                            📚 FUDoc
+                                                        </span>
+                                                    </div>
+
+                                                    <!-- File Size or Status Badge -->
+                                                    <div class="absolute top-3 right-3">
+                                                        @if (post.Document.AverageRating.HasValue)
+                                                        {
+                                                            <span
+                                                                class="bg-white/20 backdrop-blur-sm text-white text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1">
+                                                                ⭐ @post.Document.AverageRating.Value.ToString("F1")
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span
+                                                                class="bg-white/20 backdrop-blur-sm text-white text-xs font-medium px-2 py-1 rounded-full">
+                                                                NEW
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                </div>
+
+                                                <!-- Document Content -->
+                                                <div class="p-5">
+                                                    <!-- Title -->
+                                                    <h3 class="text-lg font-bold text-gray-900 mb-2 line-clamp-2 leading-tight">
+                                                        @post.Document.Title
+                                                    </h3>
+
+                                                    <!-- Description -->
+                                                    @if (!string.IsNullOrEmpty(post.Document.Description))
+                                                    {
+                                                        <p class="text-sm text-gray-600 mb-4 line-clamp-3">
+                                                            @post.Document.Description
+                                                        </p>
+                                                    }
+
+                                                    <!-- Document Meta Info -->
+                                                    <div
+                                                        class="flex items-center justify-between mb-4 text-xs text-gray-500">
+                                                        <div class="flex items-center space-x-4">
+                                                            <span class="flex items-center">
+                                                                <i class="bx bx-calendar text-sm mr-1"></i>
+                                                                @post.Document.CreatedAt.Value.ToString("dd/MM/yyyy")
+                                                            </span>
+                                                            @if (post.Document.DownloadCount.HasValue)
+                                                            {
+                                                                <span class="flex items-center">
+                                                                    <i class="bx bx-download text-sm mr-1"></i>
+                                                                    @post.Document.DownloadCount
+                                                                </span>
+                                                            }
+                                                        </div>
+
+                                                        <!-- Document Status -->
+                                                        @if (!string.IsNullOrEmpty(post.Document.Status))
+                                                        {
+                                                            <span
+                                                                class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                                                @post.Document.Status.ToUpper()
+                                                            </span>
+                                                        }
+                                                    </div>
+
+                                                    <!-- Author Info -->
+                                                    <div class="flex items-center mb-4 pb-4 border-b border-gray-100">
+                                                        <img src="@post.Document.UserProfilePicture"
+                                                             alt="@post.Document.UserFullName"
+                                                             class="w-8 h-8 rounded-full mr-3 object-cover border-2 border-gray-200">
+                                                        <div>
+                                                            <p class="text-sm font-medium text-gray-900">@post.Document.UserFullName</p>
+                                                            <p class="text-xs text-gray-500">Document Author</p>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Action Buttons -->
+                                                    <div class="flex items-center gap-2">
+                                                        <!-- View Button -->
+                                                        <a asp-controller="Document" asp-action="DetailUser"
+                                                           asp-route-id="@post.Document.DocumentId"
+                                                           class="flex-1 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium py-2.5 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center">
+                                                            <i class="bx bx-show mr-2"></i>
+                                                            View
+                                                        </a>
+
+                                                        <!-- Download Button -->
+                                                        <a href="@post.Document.FilePath"
+                                                           download
+                                                           class="flex-1 bg-green-500 hover:bg-green-600 text-white text-sm font-medium py-2.5 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center">
+                                                            <i class="bx bx-download mr-2"></i>
+                                                            Download
+                                                        </a>
+
+                                                        <!-- Share Button -->
+                                                        <a asp-controller="Document" asp-action="ShareDocument"
+                                                           asp-route-documentId="@post.Document.DocumentId"
+                                                           class="bg-gray-100 hover:bg-gray-200 text-gray-700 p-2.5 rounded-lg transition-colors duration-200"
+                                                           title="Share Document">
+                                                            <i class="bx bx-share text-lg"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Subtle Bottom Accent -->
+                                                <div class="h-1 bg-gradient-to-r @bgGradient"></div>
+                                            </div>
+                                        }
+                                        else if (post.SharedPostId.HasValue)
+                                        {
+                                            <!-- Shared Post Content -->
+                                            @if (!string.IsNullOrEmpty(post.CustomContent))
+                                            {
+                                                <p class="text-gray-800 mb-4">@post.CustomContent</p>
+                                            }
+
+                                            <!-- Original Post Preview -->
+                                            <div class="border rounded p-4 bg-gray-50">
+                                                <div class="flex items-center mb-2">
+                                                    <img
+                                                        src="@(post.OriginalPost?.UserProfilePicture ?? "/img/avatar_main.jpg")"
+                                                        alt="Original poster"
+                                                        class="w-8 h-8 rounded-full object-cover">
+                                                    <span class="ml-2 font-medium text-sm">
+                                                        @(post.OriginalPost?.UserFullName ?? "Original User")
+                                                    </span>
+                                                </div>
+                                                <p class="text-gray-800 text-sm">
+                                                    @(post.OriginalPost?.Content ?? "Original post no longer exists")
+                                                </p>
+
+                                                <!-- Original Post Images ONLY -->
+                                                @if (post.OriginalPost?.ImageUrls != null && post.OriginalPost.ImageUrls.Any())
+                                                {
+                                                    <div class="post-images-container mt-3"
+                                                         data-post-id="@post.OriginalPost.PostId">
+                                                        @{
+                                                            var originalImages = post.OriginalPost.ImageUrls ?? new List<string>();
+                                                            if (!string.IsNullOrEmpty(post.OriginalPost.MediaUrl) && !originalImages.Contains(post.OriginalPost.MediaUrl))
+                                                            {
+                                                                originalImages.Insert(0, post.OriginalPost.MediaUrl);
+                                                            }
+                                                        }
+
+                                                        @switch (originalImages.Count)
+                                                        {
+                                                            case 1:
+                                                                <img src="@originalImages[0]" alt="Post Image"
+                                                                     class="w-full rounded object-cover max-h-96"
+                                                                     onclick="openImageGallery(@post.OriginalPost.PostId, 0)">
+                                                                break;
+                                                            case 2:
+                                                                <div class="grid grid-cols-2 gap-2">
+                                                                    @for (var i = 0; i < originalImages.Count; i++)
+                                                                    {
+                                                                        <img src="@originalImages[i]" alt="Post Image"
+                                                                             class="w-full rounded object-cover h-64"
+                                                                             onclick="openImageGallery(@post.OriginalPost.PostId, @i)">
+                                                                    }
+                                                                </div>
+                                                                break;
+                                                            case 3:
+                                                                <div class="grid grid-cols-2 gap-2">
+                                                                    <img src="@originalImages[0]" alt="Post Image"
+                                                                         class="w-full rounded object-cover h-full row-span-2"
+                                                                         onclick="openImageGallery(@post.OriginalPost.PostId, 0)">
+                                                                    <img src="@originalImages[1]" alt="Post Image"
+                                                                         class="w-full rounded object-cover h-40"
+                                                                         onclick="openImageGallery(@post.OriginalPost.PostId, 1)">
+                                                                    <img src="@originalImages[2]" alt="Post Image"
+                                                                         class="w-full rounded object-cover h-40"
+                                                                         onclick="openImageGallery(@post.OriginalPost.PostId, 2)">
+                                                                </div>
+                                                                break;
+                                                            case 4:
+                                                                <div class="grid grid-cols-2 gap-2">
+                                                                    @for (var i = 0; i < originalImages.Count; i++)
+                                                                    {
+                                                                        <img src="@originalImages[i]" alt="Post Image"
+                                                                             class="w-full rounded object-cover h-48"
+                                                                             onclick="openImageGallery(@post.OriginalPost.PostId, @i)">
+                                                                    }
+                                                                </div>
+                                                                break;
+                                                            default:
+                                                                if (originalImages.Count > 4)
+                                                                {
+                                                                    <div class="grid grid-cols-2 gap-2">
+                                                                        @for (var i = 0; i < 3; i++)
+                                                                        {
+                                                                            <img src="@originalImages[i]"
+                                                                                 alt="Post Image"
+                                                                                 class="w-full rounded object-cover h-48"
+                                                                                 onclick="openImageGallery(@post.OriginalPost.PostId, @i)">
+                                                                        }
+                                                                        <div class="relative"
+                                                                             onclick="openImageGallery(@post.OriginalPost.PostId, 3)">
+                                                                            <img src="@originalImages[3]"
+                                                                                 alt="Post Image"
+                                                                                 class="w-full rounded object-cover h-48 brightness-75">
+                                                                            <div
+                                                                                class="absolute inset-0 flex items-center justify-center text-white text-2xl font-bold bg-black bg-opacity-50 rounded">
+                                                                                +@(originalImages.Count - 4) more
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+
+                                                                break;
+                                                        }
+
+                                                        <!-- Store image URLs for gallery -->
+                                                        <script>
+                                                            if (!window.postImagesMap) window.postImagesMap = {};
+                                                            window.postImagesMap['@post.OriginalPost.PostId'] = @Html.Raw(Json.Serialize(originalImages));
+                                                        </script>
+                                                    </div>
+                                                }
+                                                else if (!string.IsNullOrEmpty(post.OriginalPost?.MediaUrl))
+                                                {
+                                                    <img src="@post.OriginalPost.MediaUrl" alt="Original Post Image"
+                                                         class="w-full rounded mt-2 max-h-96 object-cover">
+                                                }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <!-- Regular Post Content -->
+                                            @if (!string.IsNullOrEmpty(post.Content))
+                                            {
+                                                <p class="text-gray-800 mb-2">@post.Content</p>
+                                            }
+
+                                            <!-- Post Images -->
+                                            @if (post.ImageUrls != null && post.ImageUrls.Any())
+                                            {
+                                                <div class="post-images-container mt-3" data-post-id="@post.PostId">
+                                                    <!-- Main Image Container -->
+                                                    <div
+                                                        class="main-img-container rounded shadow-lg w-full overflow-hidden mb-2"
+                                                        style="aspect-ratio: 14/9;">
+                                                        @{
+                                                            var images = post.ImageUrls ?? new List<string>();
+                                                            if (!string.IsNullOrEmpty(post.MediaUrl) && !images.Contains(post.MediaUrl))
+                                                            {
+                                                                images.Insert(0, post.MediaUrl);
+                                                            }
+                                                        }
+
+                                                        @if (images.Any())
+                                                        {
+                                                            <img id="mainPostImage-@post.PostId" src="@images[0]"
+                                                                 alt="Post Image"
+                                                                 class="w-full h-full object-cover cursor-pointer"
+                                                                 onclick="openImageGallery(@post.PostId, 0)">
+                                                        }
+                                                    </div>
+
+                                                    <!-- Thumbnails -->
+                                                    @if (images.Count > 1)
+                                                    {
+                                                        <div class="flex justify-center space-x-2 overflow-x-auto py-2">
+                                                            @for (var i = 0; i < images.Count; i++)
+                                                            {
+                                                                <div class="h-16 w-16 overflow-hidden rounded border cursor-pointer hover:shadow-md transition
+                                                     @(i == 0 ? "ring-2 ring-blue-500" : "")"
+                                                                     onclick="changePostMainImage(@post.PostId, @i)">
+                                                                    <img src="@images[i]"
+                                                                         data-src="@images[i]"
+                                                                         data-index="@i"
+                                                                         alt="Thumbnail @i"
+                                                                         class="object-cover w-full h-full thumbnail-@post.PostId">
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    }
+
+                                                    <!-- Store image URLs for gallery -->
+                                                    <script>
+                                                        if (!window.postImagesMap) window.postImagesMap = {};
+                                                        window.postImagesMap['@post.PostId'] = @Html.Raw(Json.Serialize(images));
+                                                    </script>
+                                                </div>
+                                            }
+                                            else if (!string.IsNullOrEmpty(post.MediaUrl))
+                                            {
+                                                <img src="@post.MediaUrl" alt="Post Image"
+                                                     class="w-full rounded mt-2 max-h-96 object-cover">
+                                            }
+                                        }
+                                    </div>
+
+                                    <!-- Reaction count -->
+                                    <div class="flex justify-between items-center mb-3">
+                                        <span data-target="likersModal" data-post-id="@post.PostId"
+                                              class="like-count open-modal cursor-pointer inline-flex items-center px-3 py-1 text-xs font-semibold text-pink-600 bg-pink-50 rounded-full">
+                                            <span>❤️ @post.LikeCount Likes</span>
+                                        </span>
+
+                                        <div class="flex gap-12 mr-2">
+                                            <!-- Only show Share count for regular posts, not for Event or Document posts -->
+                                            <div class="flex gap-12 mr-2">
+                                                <!-- Only show Share count for regular posts, not for Event or Document posts -->
+                                                @if (post.Event == null && post.Document == null)
+                                                {
+                                                    <span
+                                                        class="comment-count items-center px-3 py-1 text-xs font-semibold text-yellow-600 bg-yellow-50 rounded-full">
+                                                        💬 @post.CommentCount Comments
+                                                    </span>
+                                                    <span
+                                                        class="inline-flex items-center px-3 py-1 text-xs font-semibold text-indigo-600 bg-indigo-50 rounded-full">
+                                                        🔁 @post.ShareCount Shares
+                                                    </span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Action Buttons -->
+                                    @if (post.Event == null && post.Document == null)
+                                    {
+                                        <!-- Regular Posts: Like, Comment, Share -->
+                                        <div
+                                            class="flex justify-around border-t border-gray-200 pt-3 text-gray-500 text-sm font-medium">
+                                            <!-- FIXED: Added proper data attributes and server state -->
+                                            <button
+                                                class="like-button flex items-center gap-1 hover:text-pink-600 transition @(post.IsLikedByCurrentUser ? "liked text-blue-500" : "")"
+                                                data-post-id="@post.PostId"
+                                                data-is-liked="@(post.IsLikedByCurrentUser ? "true" : "false")"
+                                                data-server-liked="@(post.IsLikedByCurrentUser ? "true" : "false")">
+                                                <!-- FIXED: Icon shows correct state based on server data -->
+                                                <i class="bx @(post.IsLikedByCurrentUser ? "bxs-like text-blue-500" : "bx-like") text-2xl"></i>
+                                                Like
+                                            </button>
+                                            <button
+                                                class="comment-button flex items-center gap-1 hover:text-sky-600 transition"
+                                                data-post-id="@post.PostId">
+                                                <i class="bx bx-comment text-2xl"></i>
+                                                <span>Comment</span>
+                                            </button>
+                                            <button data-target="shareModal" data-post-id="@post.PostId"
+                                                    class="open-modal flex items-center gap-1 -mr-10 hover:text-indigo-600 transition">
+                                                <i class="bx bx-share text-2xl"></i> Share
+                                            </button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <!-- Event/Document Posts: Only Like and Comment -->
+                                        <div
+                                            class="flex justify-around border-t border-gray-200 pt-3 text-gray-500 text-sm font-medium">
+                                            <!-- FIXED: Added proper data attributes and server state -->
+                                            <button
+                                                class="like-button flex items-center gap-1 hover:text-pink-600 transition @(post.IsLikedByCurrentUser ? "liked text-blue-500" : "")"
+                                                data-post-id="@post.PostId"
+                                                data-is-liked="@(post.IsLikedByCurrentUser ? "true" : "false")"
+                                                data-server-liked="@(post.IsLikedByCurrentUser ? "true" : "false")">
+                                                <!-- FIXED: Icon shows correct state based on server data -->
+                                                <i class="bx @(post.IsLikedByCurrentUser ? "bxs-like text-blue-500" : "bx-like") text-2xl"></i>
+                                                Like
+                                            </button>
+                                            <button
+                                                class="comment-button flex items-center gap-1 hover:text-sky-600 transition"
+                                                data-post-id="@post.PostId">
+                                                <i class="bx bx-comment text-2xl"></i>
+                                                <span>Comment</span>
+                                            </button>
+                                        </div>
+                                    }
+                                </article>
+                            }
+                        }
+                        else
+                        {
+                            <div class="bg-white rounded-3xl shadow-xl p-12 text-center border border-gray-100">
+                                <i class="bx bx-file text-6xl text-gray-300 mb-4"></i>
+                                <h3 class="text-xl font-semibold text-gray-600 mb-2">No Posts Found</h3>
+                                <p class="text-gray-500">Try different keywords</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Image Gallery Modal -->
+<div id="imageGalleryModal"
+     class="modal fixed inset-0 bg-black bg-opacity-90 flex justify-center items-center z-50 hidden">
+    <div class="relative w-full max-w-6xl h-full max-h-[90vh] flex flex-col">
+        <!-- Close Button -->
+        <button id="closeGalleryBtn"
+                class="absolute top-4 right-4 text-white bg-black bg-opacity-50 rounded-full p-2 z-10">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        <!-- Image Container với tỷ lệ 14:9 -->
+        <div class="flex-1 flex items-center justify-center">
+            <div style="aspect-ratio: 14/9; max-width: 80%;" class="relative">
+                <img id="galleryImage" src="" alt="Gallery Image"
+                     class="w-full h-full object-contain">
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between absolute inset-x-0 top-1/2 transform -translate-y-1/2 px-4">
+            <button id="prevImageBtn" class="bg-black bg-opacity-50 text-white rounded-full p-3 hover:bg-opacity-70">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <button id="nextImageBtn" class="bg-black bg-opacity-50 text-white rounded-full p-3 hover:bg-opacity-70">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Image Counter -->
+        <div
+            class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-full">
+            <span id="currentImageIndex">1</span> / <span id="totalImages">5</span>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Post Modal -->
+<div id="editPostModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4 sm:p-6 overflow-y-auto hidden">
+    <div class="bg-white w-full max-w-xl rounded shadow-2xl p-4 sm:p-6 transform transition-all scale-100">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center border-b pb-4">
+            <h2 class="text-lg sm:text-xl font-bold text-gray-800">Edit Post</h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <form id="editPostForm" class="space-y-5 mt-4">
+            @Html.AntiForgeryToken()
+            <!-- Hidden fields -->
+            <input type="hidden" id="editPostId" name="PostId" value="">
+            <input type="hidden" id="editIsShare" name="IsShare" value="false">
+
+            <!-- User Info -->
+            <div class="flex items-center">
+                <img src="@(Model.User?.ProfilePicture ?? "/img/avatar_main.jpg")" alt="Avatar"
+                     class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-gray-500 shadow-sm">
+                <div class="ml-3">
+                    <h3 class="font-semibold text-sm text-gray-800">@(Model.User?.FullName ?? "User")</h3>
+                    <select id="editAccessModifier" name="AccessModifier"
+                            class="text-sm text-gray-600 bg-transparent border-none focus:ring-0 focus:outline-none">
+                        <option value="Public">🌍 Public</option>
+                        <option value="Friends">👥 Friends</option>
+                        <option value="Private">🔒 Only Me</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Post Content -->
+            <textarea name="Content" id="editPostContent" rows="4"
+                      class="w-full border border-gray-300 rounded p-3 text-sm text-gray-700 placeholder-gray-400 resize-none"
+                      placeholder="Edit your post..."></textarea>
+
+            <!-- Current Image Preview (if exists) -->
+            <div id="editImagePreview" class="hidden">
+                <p class="text-sm font-medium text-gray-700 mb-2">Current image:</p>
+                <!-- Main Image Container -->
+                <div class="main-img-container rounded shadow-lg w-full aspect-video overflow-hidden mb-2">
+                    <img id="currentPostImage" src="" alt="Current Post Image" class="w-full h-full object-cover">
+                </div>
+                <!-- Thumbnails Container (will be populated dynamically) -->
+                <div id="editImageThumbnails" class="flex justify-center space-x-2 overflow-x-auto py-2"></div>
+
+                <p class="text-xs text-gray-500 mt-1">Note: Images cannot be changed when editing posts.</p>
+            </div>
+        </form>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t flex justify-end gap-3">
+            <button type="button"
+                    class="close-modal bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition">
+                Cancel
+            </button>
+            <button id="saveEdit" type="button"
+                    class="primary primary primary-hover text-white px-4 py-2 rounded font-semibold transition">
+                Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Share Post Modal -->
+<div id="shareModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4 sm:p-6 overflow-y-auto hidden">
+    <div class="bg-white w-full max-w-xl rounded shadow-2xl p-4 sm:p-6 transform transition-all scale-100">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center border-b pb-4">
+            <h2 class="text-lg sm:text-xl font-bold text-gray-800">Share Post</h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <form id="shareForm" class="space-y-5 mt-4">
+            @Html.AntiForgeryToken()
+            <!-- Hidden fields -->
+            <input type="hidden" id="originalPostId" name="OriginalPostId" value=""/>
+
+            <!-- User Info -->
+            <div class="flex items-center">
+                <img src="@(Model.User?.ProfilePicture ?? "/img/avatar_main.jpg")" alt="Avatar"
+                     class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-gray-500 shadow-sm">
+                <div class="ml-3">
+                    <h3 class="font-semibold text-sm text-gray-800">@(Model.User?.FullName ?? User.Identity.Name)</h3>
+                    <select name="AccessModifier"
+                            class="text-sm text-gray-600 bg-transparent border-none focus:ring-0 focus:outline-none">
+                        <option value="Public">🌍 Public</option>
+                        <option value="Friends">👥 Friends</option>
+                        <option value="Private">🔒 Only Me</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Comment Textarea -->
+            <textarea name="CustomContent" id="shareComment" rows="3"
+                      class="w-full border border-gray-300 rounded p-3 text-sm text-gray-700 placeholder-gray-400 resize-none"
+                      placeholder="Say something about this post..."></textarea>
+
+            <!-- Original Post Preview -->
+            <div id="originalPostPreview"
+                 class="p-4 bg-gray-50 border border-gray-200 rounded hover:shadow-sm transition">
+                <p class="text-center text-gray-500">Loading post content...</p>
+            </div>
+
+            <!-- Error Message -->
+            <p id="shareErrorMessage" class="text-red-500 text-sm hidden"></p>
+
+            <!-- Share Button -->
+            <div class="mt-4 flex justify-end space-x-3">
+                <button type="button"
+                        class="close-modal bg-gray-200 text-gray-700 py-2 px-4 rounded hover:bg-gray-300 transition-colors">
+                    Cancel
+                </button>
+                <button type="button" id="shareSubmitBtn"
+                        class="primary primary-hover text-white py-2 px-6 rounded transition-colors">
+                    Share Now
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Post Confirmation Modal -->
+<div id="deletePostModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4 sm:p-6 overflow-y-auto hidden">
+    <div class="bg-white w-full max-w-md rounded shadow-2xl overflow-hidden animate-fadeIn max-h-[90vh] flex flex-col">
+        <!-- Modal Header -->
+        <div class="px-4 sm:px-6 py-4 border-b flex justify-between items-center">
+            <h2 class="text-lg sm:text-xl font-bold text-gray-800">🗑️ Delete Post</h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="px-4 sm:px-6 py-6 space-y-3 overflow-y-auto">
+            <div class="flex items-start gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500 mt-1" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M13 16h-1v-4h-1m0-4h.01M12 18h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
+                </svg>
+                <p class="text-gray-700 text-base">
+                    Are you sure you want to delete this post?
+                    <span class="block mt-1 text-sm text-red-500 font-semibold">
+                        This action cannot be undone.
+                    </span>
+                </p>
+            </div>
+            <!-- Important: Fixed ID to match JavaScript functionality -->
+            <input type="hidden" id="postIdToDelete" value="">
+            @Html.AntiForgeryToken()
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t flex justify-end gap-3">
+            <button type="button"
+                    class="close-modal bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition">
+                Cancel
+            </button>
+            <!-- Important: Fixed ID to match JavaScript functionality -->
+            <button id="confirmDelete" type="button"
+                    class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded font-semibold transition">
+                Delete Post
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- View Like Post Modal -->
+<div id="likeModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4 sm:p-6 overflow-y-auto hidden">
+    <div class="bg-white w-full max-w-md rounded shadow-2xl overflow-hidden animate-fadeIn max-h-[90vh] flex flex-col">
+
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center px-4 sm:px-6 py-3 border-b">
+            <h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2">
+                ❤️ List of Likes
+            </h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- User List -->
+        <div class="overflow-y-auto divide-y flex-1">
+            <!-- User Item -->
+            <div class="flex items-center justify-between px-4 sm:px-6 py-3 hover:bg-gray-50 transition gap-2">
+                <a href="#" class="flex items-center gap-3 min-w-0">
+                    <img src="/img/avatar_main.jpg"
+                         class="w-10 h-10 rounded-full object-cover border-2 border-gray-500 shadow-md"/>
+                    <span class="text-sm font-semibold text-gray-800 truncate">Minh Quý</span>
+                </a>
+                <button
+                    class="primary bg-primary-hover text-white text-sm px-3 py-1.5 rounded transition flex-shrink-0">
+                    Add Friend
+                </button>
+            </div>
+
+            <!-- Another User -->
+            <div class="flex items-center justify-between px-4 sm:px-6 py-3 hover:bg-gray-50 transition gap-2">
+                <a href="#" class="flex items-center gap-3 min-w-0">
+                    <img src="/img/avatar_main.jpg"
+                         class="w-10 h-10 rounded-full object-cover border-2 border-gray-500 shadow-md"/>
+                    <span class="text-sm font-semibold text-gray-800 truncate">Lê Thị Ngọc Trúc</span>
+                </a>
+                <button
+                    class="primary bg-primary-hover text-white text-sm px-3 py-1.5 rounded-lg transition flex-shrink-0">
+                    Add Friend
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Hidden Comment Modal -->
+<div id="hiddenCommentModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 hidden">
+    <div class="bg-white w-full max-w-md rounded shadow-2xl animate-fadeIn">
+
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center px-6 py-4 border-b">
+            <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                👁️ How the hidden feature works
+            </h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <div class="px-6 py-4 space-y-4 text-sm text-gray-700">
+            <!-- Info 1 -->
+            <div class="flex items-start gap-3">
+                <div class="text-blue-500 text-xl mt-0.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <p>
+                    When you hide a comment, the commenter and their friends can still see it. This helps reduce
+                    unwanted content without alerting them.
+                </p>
+            </div>
+
+            <!-- Info 2 -->
+            <div class="flex items-start gap-3">
+                <div class="text-red-500 text-xl mt-0.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M13 16h-1v-4h-1m1-4h.01M12 20c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8z"/>
+                    </svg>
+                </div>
+                <p>
+                    Other users will no longer see this comment in the post.
+                </p>
+            </div>
+
+            <!-- Info 3 -->
+            <div class="flex items-start gap-3">
+                <div class="text-green-500 text-xl mt-0.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <p>
+                    You can manage or unhide hidden comments anytime via the <strong>"Hidden Comments"</strong> section.
+                </p>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t flex justify-center">
+            <button id="hiddenComment"
+                    class="primary bg-primary-hover text-light px-6 py-2 rounded font-medium transition">
+                Got it!
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Comment Modal -->
+<div id="editCommentModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 hidden">
+    <div class="bg-white w-full max-w-md rounded shadow-2xl overflow-hidden animate-fadeIn">
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b flex justify-between items-center">
+            <h2 class="text-xl font-bold text-gray-800">Edit Comment</h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <form id="editCommentForm" class="px-6 py-6 space-y-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="editCommentId" name="CommentId" value="">
+
+            <div>
+                <label for="editCommentContent" class="block text-sm font-medium text-gray-700 mb-2">Comment</label>
+                <textarea id="editCommentContent" name="Content" rows="4"
+                          class="w-full border border-gray-300 rounded p-3 text-sm text-gray-700 resize-none"
+                          placeholder="Edit your comment..."></textarea>
+            </div>
+        </form>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t flex justify-end gap-3">
+            <button type="button"
+                    class="close-modal bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition">
+                Cancel
+            </button>
+            <button id="saveCommentEdit" type="button"
+                    class="primary primary-hover text-white px-4 py-2 rounded font-semibold transition">
+                Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Comment Confirmation Modal -->
+<div id="deleteCommentModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 hidden">
+    <div class="bg-white w-full max-w-md rounded shadow-2xl overflow-hidden animate-fadeIn">
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b flex justify-between items-center">
+            <h2 class="text-xl font-bold text-gray-800">🗑️ Confirm Comment Deletion</h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="px-6 py-6 space-y-3">
+            <div class="flex items-start gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500 mt-1" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M13 16h-1v-4h-1m0-4h.01M12 18h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
+                </svg>
+                <p>
+                    Are you sure you want to delete this comment? This action
+                    <span class="font-bold text-red-500">cannot be undone</span>.
+                </p>
+            </div>
+            <input type="hidden" id="commentIdToDelete" value="">
+            @Html.AntiForgeryToken()
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t flex justify-end gap-3">
+            <button type="button"
+                    class="close-modal bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition">
+                Cancel
+            </button>
+            <button id="confirmDeleteComment" type="button"
+                    class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded font-semibold transition">
+                Delete Comment
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- View Comment Modal -->
+<div id="viewCommentPostModal"
+     class="modal fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center hidden z-40">
+    <div
+        class="bg-white w-full max-w-5xl h-full max-h-[90vh] rounded shadow-xl p-5 transform transition-all scale-95 flex flex-col">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center border-b pb-3">
+            <h2 class="text-lg font-bold items-center flex-1 text-center">Loading post...</h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <article class="flex-1 overflow-y-auto p-2">
+            <!-- Post content will be loaded here dynamically -->
+        </article>
+
+        <!-- Comment Input (Fixed at Bottom) -->
+        <div class="border-t p-2 bg-white sticky bottom-0 flex items-start mt-4 space-x-3">
+            <!-- Avatar -->
+            <img src="@(Model.User?.ProfilePicture ?? "/img/avatar_main.jpg")" alt="User Avatar"
+                 class="w-10 h-10 rounded-full object-cover border-2 border-gray-500 shadow-md flex-shrink-0">
+
+            <!-- Input Comment Box -->
+            <div class="relative flex-grow">
+                <input type="text" placeholder="Write a comment..."
+                       class="commentInput w-full p-2 pl-4 pr-14 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+
+
+                <!-- Smile Icon -->
+                <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 transition"
+                        onclick="toggleEmojiDropdown(this)">
+                    <i class="bx bx-smile"></i>
+                </button>
+
+                <!-- Emoji Dropdown -->
+                <div
+                    class="emojiDropdown absolute right-3 bottom-full mb-2 bg-white border border-gray-200 rounded-lg shadow-lg w-48 p-2 grid grid-cols-5 gap-2 hidden z-10">
+                    <button class="p-1 text-xl hover:bg-gray-100 rounded" onclick="addEmoji('😊', this)">😊</button>
+                    <button class="p-1 text-xl hover:bg-gray-100 rounded" onclick="addEmoji('😂', this)">😂</button>
+                    <button class="p-1 text-xl hover:bg-gray-100 rounded" onclick="addEmoji('❤️', this)">❤️</button>
+                    <button class="p-1 text-xl hover:bg-gray-100 rounded" onclick="addEmoji('👍', this)">👍</button>
+                    <button class="p-1 text-xl hover:bg-gray-100 rounded" onclick="addEmoji('🎉', this)">🎉</button>
+                    <button class="p-1 text-xl hover:bg-gray-100 rounded" onclick="addEmoji('😍', this)">😍</button>
+                    <button class="p-1 text-xl hover:bg-gray-100 rounded" onclick="addEmoji('😎', this)">😎</button>
+                    <button class="p-1 text-xl hover:bg-gray-100 rounded" onclick="addEmoji('🔥', this)">🔥</button>
+                    <button class="p-1 text-xl hover:bg-gray-100 rounded" onclick="addEmoji('👏', this)">👏</button>
+                    <button class="p-1 text-xl hover:bg-gray-100 rounded" onclick="addEmoji('🙏', this)">🙏</button>
+                </div>
+
+                <!-- Hidden file input for image selection -->
+                <input type="file" id="imageCommentUpload1" class="hidden" accept="image/*"
+                       onchange="displayCommentImage(event, this)">
+
+                <!-- Image Preview (will be populated when an image is selected) -->
+                <div class="imagePreview mt-2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Report Post Modal - Updated Version -->
+<div id="reportPostModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4 sm:p-6 overflow-y-auto hidden">
+    <div class="bg-white w-full max-w-md rounded- shadow-2xl overflow-hidden animate-fadeIn max-h-[90vh] flex flex-col">
+
+        <!-- Modal Header -->
+        <div class="px-4 sm:px-6 py-4 border-b flex justify-between items-center">
+            <h2 class="text-lg sm:text-xl font-bold text-gray-800">🚩 Report Post</h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <form id="reportForm" class="px-4 sm:px-6 py-5 space-y-5 overflow-y-auto">
+            @Html.AntiForgeryToken()
+            <!-- Hidden fields -->
+            <input type="hidden" id="reportTargetId" name="TargetId" value=""/>
+            <input type="hidden" id="reportTargetType" name="TargetType" value="Post"/>
+
+            <!-- Reason Field -->
+            <div>
+                <label for="reportDescription" class="block text-sm font-semibold text-gray-700 mb-2">
+                    Reason for reporting
+                </label>
+                <textarea id="reportDescription" name="Reason" rows="4" required minlength="10" maxlength="500"
+                          class="w-full border border-gray-300 rounded p-3 text-sm text-gray-700 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500 resize-none"
+                          placeholder="Please describe the reason for reporting this post..."></textarea>
+                <p class="text-xs text-gray-500 mt-1">Min 10 - Max 500 characters</p>
+                <div id="reportDescriptionError" class="text-red-500 text-sm mt-2 hidden">
+                    Please enter a reason with at least 10 characters.
+                </div>
+            </div>
+        </form>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t flex justify-end gap-3">
+            <button type="button"
+                    class="close-modal bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition">
+                Cancel
+            </button>
+            <button id="submitReport" type="button"
+                    class="primary primary primary-hover text-white px-4 py-2 rounded-lg font-semibold transition">
+                Submit Report
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Report Comment Modal -->
+<div id="reportCommentModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 hidden">
+    <div class="bg-white w-full max-w-md rounded shadow-2xl animate-fadeIn">
+
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center px-6 py-4 border-b">
+            <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                🚩 Report Comment
+            </h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Modal Content -->
+        <form id="reportCommentForm" class="px-6 py-4 space-y-4">
+            @Html.AntiForgeryToken()
+            <!-- Hidden Field -->
+            <input type="hidden" id="reportCommentId" name="TargetId" value=""/>
+            <input type="hidden" name="TargetType" value="Comment"/>
+
+            <!-- Reason -->
+            <div>
+                <label for="reportCommentDescription" class="block text-sm font-medium text-gray-700 mb-2">
+                    Please describe the issue
+                </label>
+                <textarea id="reportCommentDescription" name="Reason"
+                          class="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent text-sm"
+                          rows="4" required minlength="10" maxlength="500"
+                          placeholder="e.g. This comment contains inappropriate or offensive language..."></textarea>
+                <p class="text-xs text-gray-500 mt-1">
+                    Must be at least 10 characters. Max 500.
+                </p>
+                <div id="reportCommentDescriptionError" class="text-red-500 text-sm mt-2 hidden">
+                    Please enter a reason with at least 10 characters.
+                </div>
+            </div>
+        </form>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t flex justify-end space-x-2">
+            <button class="close-modal bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition">
+                Cancel
+            </button>
+            <button id="submitCommentReport" type="button"
+                    class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition">
+                Submit Report
+            </button>
+        </div>
+    </div>
+</div>
+<!-- 🆕 NEW: Enhanced Likers Modal with proper ID -->
+<div id="likersModal"
+     class="modal fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4 sm:p-6 overflow-y-auto hidden">
+    <div class="bg-white w-full max-w-md rounded shadow-2xl overflow-hidden animate-fadeIn max-h-[90vh] flex flex-col">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center px-4 sm:px-6 py-3 border-b">
+            <h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2">
+                ❤️ People who liked this
+            </h2>
+            <button class="close-modal text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+                     viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Likers List Container -->
+        <div id="likersContent" class="overflow-y-auto divide-y flex-1">
+            <div class="text-center p-4">Loading...</div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    const postImages = @Html.Raw(tmpJson);
+</script>
+<script>
+    window.currentUserId = @Model.User.UserId;
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.0/signalr.min.js"></script>
+
+<script>
+    const connectionFriends = new signalR.HubConnectionBuilder()
+        .withUrl("/friendHub")
+        .build();
+
+    connectionFriends.start().then(() => {
+        console.log("Connected to SignalR hub");
+    }).catch(err => {
+        console.error("SignalR Connection Error: ", err);
+    });
+
+    connectionFriends.onclose(() => {
+        alert("Mất kết nối với máy chủ, vui lòng kiểm tra kết nối mạng.");
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const suggestionsAside = document.getElementById('friendSuggestions');
+        const container = document.getElementById('suggested-users');
+
+        // Ẩn phần Friend Suggestions mặc định
+        suggestionsAside.style.display = 'none';
+
+        // Biến theo dõi xem có người dùng phù hợp để đề xuất không
+        let hasEligibleUsers = false;
+
+        fetch('https://localhost:9999/api/User/GetUsersRandom?count=5', {
+            method: 'GET',
+            credentials: 'include'
+        })
+            .then(response => response.json())
+            .then(data => {
+                const users = data.result || [];
+                container.innerHTML = '';
+
+                // Mảng chứa tất cả các promise kiểm tra bạn bè
+                const friendCheckPromises = users.map(user => {
+                    if (user.userId === window.currentUserId) return null;
+
+                    return fetch(`https://localhost:9999/api/Friend/isFriend/${window.currentUserId}vs${user.userId}`, {
+                        method: 'GET',
+                        credentials: 'include'
+                    })
+                        .then(res => res.ok ? res.json() : null)
+                        .then(friendData => {
+                            // Chỉ hiển thị nếu không phải bạn bè và không có lời mời đang chờ
+                            if (!friendData || (friendData.status !== "Accepted" && friendData.status !== "Pending")) {
+                                // Đánh dấu có người dùng phù hợp
+                                hasEligibleUsers = true;
+
+                                const buttonHtml = `
+                                <button class="add-friend-btn bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg shadow transition flex items-center justify-center"
+                                        data-user-id="${user.userId}" title="Kết bạn">
+                                    <i class="bx bx-user-plus text-lg"></i>
+                                </button>
+                            `;
+
+                                const userHtml = `
+                                <div class="flex items-center justify-between p-3 rounded-md transition group" style="margin-top: 0px;">
+                                    <a href="/User/Profile/${user.userId}" class="flex items-center gap-3 flex-1">
+                                        <div class="relative">
+                                            <img src="${user.profilePicture || '/img/avatar_main.jpg'}" alt="User Avatar"
+                                                 class="w-10 h-10 rounded-full border border-gray-300"/>
+                                            <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-semibold text-gray-800 group-hover:text-yellow-600">${user.fullName}</p>
+                                        </div>
+                                    </a>
+                                    ${buttonHtml}
+                                </div>
+                            `;
+                                container.insertAdjacentHTML('beforeend', userHtml);
+
+                                // Gắn sự kiện click cho nút kết bạn
+                                const btn = container.querySelector(`.add-friend-btn[data-user-id="${user.userId}"]`);
+                                if (btn) {
+                                    btn.addEventListener('click', function () {
+                                        addFriend(user.userId, this);
+                                    });
+                                }
+                            }
+                        });
+                }).filter(Boolean); // Lọc bỏ các promise null
+
+                // Đợi tất cả các kiểm tra bạn bè hoàn tất
+                Promise.all(friendCheckPromises)
+                    .then(() => {
+                        // Hiển thị phần Friend Suggestions nếu có người dùng phù hợp
+                        if (hasEligibleUsers) {
+                            suggestionsAside.style.display = 'block';
+                        }
+                    });
+            })
+            .catch(error => {
+                console.error('Lỗi khi tải danh sách người dùng:', error);
+            });
+    });
+
+    @* function addFriend(userId, btn) {
+        // Lấy senderId từ biến toàn cục hoặc Razor
+        const senderId = window.currentUserId;
+
+        fetch(`https://localhost:9999/api/Friend/send-request?senderId=${senderId}&receiverId=${userId}`, {
+        method: 'POST',
+        credentials: 'include'
+        })
+        .then(res => {
+        if (!res.ok) throw new Error('Request failed');
+        return res.json();
+        })
+        .then(data => {
+        await connection.invoke("SendFriendRequest", Number(userId));
+
+        btn.innerHTML = '<i class="bx bx-time text-lg"></i>';
+        btn.disabled = true;
+        btn.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
+        btn.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+        btn.title = "Đã gửi lời mời";
+        })
+        .catch(() => alert('Error sending friend request!'));
+        } *@
+
+
+    // FIXED: Sửa hàm addFriend trong Home page
+    function addFriend(userId, btn) {
+        // Lấy senderId từ biến toàn cục
+        const senderId = window.currentUserId;
+        const receiverId = userId; // userId từ parameter
+
+        // CRITICAL FIX: Lấy tên CHÍNH XÁC của người gửi (current user)
+        // Trong Home page, Model.User là current user nên có thể dùng trực tiếp
+        const senderName = '@(Model.User?.FullName ?? "Someone")';
+
+        console.log('DEBUG Home AddFriend:', {
+            senderId: senderId,
+            receiverId: receiverId,
+            senderName: senderName
+        });
+
+        // Gọi API với đúng tham số
+        fetch(`https://localhost:9999/api/Friend/send-request?senderId=${senderId}&receiverId=${receiverId}&senderName=${encodeURIComponent(senderName)}`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                }
+                return res.json();
+            })
+            .then(async data => {
+                console.log('Home Friend request API response:', data);
+
+                // Gửi SignalR notification
+                try {
+                    await connectionFriends.invoke("SendFriendRequest", Number(receiverId));
+                    console.log('SignalR notification sent successfully');
+                } catch (signalRError) {
+                    console.error('SignalR error:', signalRError);
+                }
+
+                // Cập nhật UI
+                btn.innerHTML = '<i class="bx bx-check"></i> Sent';
+                btn.disabled = true;
+                btn.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
+                btn.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                btn.title = "Friend request sent";
+
+                if (typeof showNotification === 'function') {
+                    showNotification('Friend request sent successfully!', 'success');
+                }
+            })
+            .catch(error => {
+                console.error('Error sending friend request:', error);
+                alert('Error sending friend request: ' + error.message);
+
+                // Reset button state if error
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bx bx-user-plus text-lg"></i>';
+            });
+    }
+</script>
+
+<script>
+    //Slide của sinh nhật (Chưa chỉnh đúng)
+    const slidesContainer = document.getElementById("eventSlides");
+    const slideCount = slidesContainer.children.length;
+    let currentSlide = 0;
+
+    function showSlide(index) {
+        const offset = index * slidesContainer.clientWidth;
+        slidesContainer.style.transform = `translateX(-${offset}px)`;
+        currentSlide = index;
+    }
+
+    document.getElementById("prevButton").addEventListener("click", () => {
+        currentSlide = (currentSlide - 1 + slideCount) % slideCount;
+        showSlide(currentSlide);
+    });
+
+    document.getElementById("nextButton").addEventListener("click", () => {
+        currentSlide = (currentSlide + 1) % slideCount;
+        showSlide(currentSlide);
+    });
+
+    // Auto slide every 6s
+    setInterval(() => {
+        currentSlide = (currentSlide + 1) % slideCount;
+        showSlide(currentSlide);
+    }, 6000);
+
+    // Responsive on load
+    window.addEventListener("resize", () => showSlide(currentSlide));
+    window.addEventListener("DOMContentLoaded", () => showSlide(currentSlide));
+</script>
+
+<script>
+    // 🆕 NEW: Enhanced post management initialization
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log('Initializing enhanced post management with soft delete support...');
+
+        // Initialize enhanced deletion monitoring if the function exists
+        if (typeof initializeEnhancedDeletion === 'function') {
+            initializeEnhancedDeletion();
+        }
+
+        // Set up periodic check for soft-deleted posts (every 60 seconds)
+        if (typeof monitorSoftDeletedPosts === 'function') {
+            setInterval(monitorSoftDeletedPosts, 60000);
+        }
+
+        console.log('Enhanced post management initialized successfully');
+    });
+
+    // 🆕 NEW: Enhanced shared post detection
+    document.addEventListener('DOMContentLoaded', function () {
+        // Mark shared posts with data attributes for easier tracking
+        document.querySelectorAll('article[data-post-id]').forEach(post => {
+            // Check if this is a shared post
+            const originalPostPreview = post.querySelector('.border.rounded.p-4.bg-gray-50');
+            if (originalPostPreview) {
+                // Try to extract original post info from the content
+                const userSpan = originalPostPreview.querySelector('span.ml-2.font-medium.text-sm');
+                if (userSpan && userSpan.textContent.includes('Original User')) {
+                    // This is a shared post with deleted original - mark it
+                    post.setAttribute('data-has-deleted-original', 'true');
+                    post.classList.add('shared-post-deleted');
+                }
+            }
+        });
+    });
+
+    // 🆕 NEW: Enhanced error handling for deleted posts
+    window.addEventListener('error', function (e) {
+        if (e.message && e.message.includes('post') && e.message.includes('not found')) {
+            console.log('Detected post-related error, checking for soft-deleted posts...');
+            if (typeof monitorSoftDeletedPosts === 'function') {
+                setTimeout(monitorSoftDeletedPosts, 1000);
+            }
+        }
+    });
+</script>
